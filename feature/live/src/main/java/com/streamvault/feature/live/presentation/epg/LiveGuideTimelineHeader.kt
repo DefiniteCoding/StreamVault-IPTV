@@ -30,20 +30,20 @@ import java.time.ZoneId
 
 const val LIVE_GUIDE_MARKER_STEP_MS = 30 * 60 * 1000L
 
+// Markers stay inside the window: a marker clamped onto the window edge would sit on top of the
+// next real boundary when the window start is not aligned to the step (the start is "now - lookback").
 fun liveGuideTimelineMarkers(
     windowStart: Long,
     windowEnd: Long,
     markerStepMs: Long = LIVE_GUIDE_MARKER_STEP_MS
 ): List<Long> {
-    val firstMarker = windowStart - (windowStart % markerStepMs)
+    val remainder = windowStart % markerStepMs
+    val firstMarker = if (remainder == 0L) windowStart else windowStart + (markerStepMs - remainder)
     return buildList {
         var marker = firstMarker
         while (marker <= windowEnd) {
             add(marker)
             marker += markerStepMs
-        }
-        if (lastOrNull() != windowEnd) {
-            add(windowEnd)
         }
     }
 }
@@ -97,7 +97,7 @@ fun LiveGuideTimelineHeader(
                             .height(20.dp)
                     ) {
                         hourMarkers.forEach { marker ->
-                            val markerRatio = ((marker - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
+                            val markerRatio = (marker - windowStart).toFloat() / totalDuration.toFloat()
                             val markerOffset = totalTimelineWidth * markerRatio
                             Column(
                                 modifier = Modifier.padding(start = markerOffset),
