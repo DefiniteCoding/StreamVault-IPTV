@@ -171,7 +171,8 @@ internal fun SourceTypeCard(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (selected) BrowseColors.OnSelectedContainer else OnSurfaceDim,
-                maxLines = 2
+                maxLines = 3,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
     }
