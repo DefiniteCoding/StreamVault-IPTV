@@ -1,7 +1,14 @@
 package com.streamvault.feature.live.presentation.epg
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.tv.material3.Icon
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
-import androidx.compose.foundation.BorderStroke
+import com.streamvault.core.ui.design.selectableFocusBorder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,17 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.design.browse.FocusBorder
-import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
-import com.streamvault.core.ui.design.browse.Primary
-import com.streamvault.core.ui.design.browse.SurfaceElevated
-import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.feature.live.presentation.components.LiveSelectionChip
 import com.streamvault.feature.live.presentation.components.LiveSelectionChipRow
 import java.text.SimpleDateFormat
@@ -129,6 +130,7 @@ fun LiveGuideDensityRow(
             LiveSelectionChip(GuideDensity.CINEMATIC.name, labels.cinematic, labels.cinematicHint)
         ),
         selectedKey = selectedDensity.name,
+        showSelectedCheck = true,
         onChipSelected = { key -> GuideDensity.entries.firstOrNull { it.name == key }?.let(onDensitySelected) }
     )
 }
@@ -148,6 +150,7 @@ fun LiveGuideModeRow(
             LiveSelectionChip(GuideChannelMode.ARCHIVE_READY.name, labels.archiveReady, labels.archiveReadyHint)
         ),
         selectedKey = selectedMode.name,
+        showSelectedCheck = true,
         onChipSelected = { key -> GuideChannelMode.entries.firstOrNull { it.name == key }?.let(onModeSelected) }
     )
 }
@@ -217,27 +220,12 @@ fun LiveGuideDayRow(
         ) {
             items(dayAnchors, key = { it }) { dayStart ->
                 val isSelected = dayStart == selectedDayStart
-                TvClickableSurface(
-                    onClick = { onDaySelected(dayStart) },
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = if (isSelected) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight,
-                        contentColor = if (isSelected) Primary else OnSurface,
-                        focusedContentColor = OnSurface
-                    ),
-                    shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
-                    border = ClickableSurfaceDefaults.border(
-                        focusedBorder = Border(
-                            border = BorderStroke(2.dp, FocusBorder),
-                            shape = BrowseShapes.Control
-                        )
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(text = dayRelativeLabel(dayStart, labels), style = MaterialTheme.typography.labelLarge)
-                        Text(text = dayFormat.format(Date(dayStart)), style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
-                    }
-                }
+                LiveGuideSelectableChip(
+                    selected = isSelected,
+                    label = dayRelativeLabel(dayStart, labels),
+                    hint = dayFormat.format(Date(dayStart)),
+                    onClick = { onDaySelected(dayStart) }
+                )
             }
         }
     }
@@ -258,27 +246,12 @@ fun LiveGuideViewOptionsRow(
             edgeGutterEnd = ViewOptionsHorizontalPadding
         ) {
             item {
-                TvClickableSurface(
-                    onClick = onToggleScheduledOnly,
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = if (showScheduledOnly) Primary.copy(alpha = 0.18f) else SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight,
-                        contentColor = if (showScheduledOnly) Primary else OnSurface,
-                        focusedContentColor = OnSurface
-                    ),
-                    shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
-                    border = ClickableSurfaceDefaults.border(
-                        focusedBorder = Border(
-                            border = BorderStroke(2.dp, FocusBorder),
-                            shape = BrowseShapes.Control
-                        )
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(text = if (showScheduledOnly) labels.scheduledOnlyOn else labels.scheduledOnlyOff, style = MaterialTheme.typography.labelLarge)
-                        Text(text = labels.scheduledOnlyHint, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
-                    }
-                }
+                LiveGuideSelectableChip(
+                    selected = showScheduledOnly,
+                    label = if (showScheduledOnly) labels.scheduledOnlyOn else labels.scheduledOnlyOff,
+                    hint = labels.scheduledOnlyHint,
+                    onClick = onToggleScheduledOnly
+                )
             }
         }
     }
@@ -298,6 +271,7 @@ fun LiveGuideFavoritesRow(
             LiveSelectionChip("favorites", labels.favorites, labels.favoritesHint)
         ),
         selectedKey = if (showFavoritesOnly) "favorites" else "all",
+        showSelectedCheck = true,
         onChipSelected = { key ->
             val shouldShowFavorites = key == "favorites"
             if (shouldShowFavorites != showFavoritesOnly) onToggleFavoritesOnly()
@@ -315,5 +289,42 @@ private fun dayRelativeLabel(dayStart: Long, labels: LiveGuideDayLabels): String
         0L -> labels.today
         1L -> labels.tomorrow
         else -> remember { SimpleDateFormat("EEE", Locale.getDefault()) }.format(Date(dayStart))
+    }
+}
+
+// Same tonal selected fill as LiveChipRowSection, plus a check so selection never rides on color alone (rule 10).
+@Composable
+private fun LiveGuideSelectableChip(
+    selected: Boolean,
+    label: String,
+    hint: String,
+    onClick: () -> Unit
+) {
+    TvClickableSurface(
+        onClick = onClick,
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.ControlContainer,
+            focusedContainerColor = if (selected) BrowseColors.SelectedContainer else BrowseColors.SurfaceAccent,
+            contentColor = if (selected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary,
+            focusedContentColor = if (selected) BrowseColors.OnSelectedContainer else BrowseColors.TextPrimary
+        ),
+        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Control),
+        border = selectableFocusBorder(BrowseShapes.Control)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (selected) {
+                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                }
+                Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (selected) Color.Unspecified else BrowseColors.TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
