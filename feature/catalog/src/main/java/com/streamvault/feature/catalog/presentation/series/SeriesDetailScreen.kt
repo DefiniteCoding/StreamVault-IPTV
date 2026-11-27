@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -79,6 +80,7 @@ import com.streamvault.feature.catalog.presentation.components.DetailFavoriteBut
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
+import com.streamvault.feature.catalog.presentation.components.SelectedChipCheck
 import com.streamvault.feature.catalog.presentation.components.formatVodRatingLabel
 import com.streamvault.feature.catalog.presentation.components.TraktWatchlistActionButton
 import com.streamvault.feature.catalog.presentation.components.TraktRatingActionButton
@@ -783,6 +785,7 @@ fun SeasonChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val labelStyle = MaterialTheme.typography.labelLarge
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier.semantics { selected = isSelected },
@@ -797,12 +800,22 @@ fun SeasonChip(
         border = selectableFocusBorder(BrowseShapes.Control),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
-        Text(
-            text = season.name,
+        Row(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-        )
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (isSelected) {
+                // Sized to the label, so the selected chip keeps the height of the unselected ones.
+                SelectedChipCheck(size = with(LocalDensity.current) { labelStyle.fontSize.toDp() })
+            }
+            Text(
+                text = season.name,
+                style = labelStyle,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
