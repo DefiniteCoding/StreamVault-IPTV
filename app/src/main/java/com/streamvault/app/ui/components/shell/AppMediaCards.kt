@@ -502,8 +502,12 @@ private fun PosterCard(
                 .fillMaxHeight(0.52f)
                 .align(Alignment.BottomCenter)
                 .background(
+                    // Opaque over the lower part where the title sits: a plain two-stop fade leaves the text region half
+                    // transparent, so the artwork's own lettering showed through the title in light themes.
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, AppColors.HeroBottom)
+                        0f to Color.Transparent,
+                        0.45f to AppColors.HeroBottom,
+                        1f to AppColors.HeroBottom,
                     )
                 )
         )
