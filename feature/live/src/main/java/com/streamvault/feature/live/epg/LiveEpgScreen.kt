@@ -5,6 +5,7 @@ import android.view.inputmethod.InputMethodManager
 import com.streamvault.domain.playback.ArchiveReplayMechanism
 import com.streamvault.domain.playback.archivePlaybackCapability
 import com.streamvault.domain.playback.isArchivePlayable
+import com.streamvault.feature.live.home.localizedName
 import com.streamvault.feature.live.presentation.epg.resolveLiveGuideFocus
 import com.streamvault.feature.live.presentation.epg.isLiveGuideChannelLocked
 import com.streamvault.feature.live.presentation.epg.isLiveGuideCategoryLocked
@@ -425,7 +426,7 @@ fun LiveEpgScreen(
             density = uiState.selectedDensity,
             selectedCategoryName = uiState.categories
                 .firstOrNull { it.id == uiState.selectedCategoryId }
-                ?.name
+                ?.localizedName()
                 ?: stringResource(R.string.epg_filter_short),
             isRefreshing = uiState.isRefreshing,
             previewPlayerEngine = uiState.previewPlayerEngine,
