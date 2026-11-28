@@ -21,9 +21,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.shellHorizontalInset
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -198,14 +200,14 @@ internal fun StremioCatalogBrowseContent(
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = AppColors.TextTertiary
             )
             if (selected.supportsSearch) {
                 TvButton(
                     onClick = { showSearch = true },
                     enabled = !selected.isLocked && !selected.selectedGenreLocked,
-                    modifier = Modifier.height(32.dp).width(220.dp),
+                    modifier = Modifier.height(32.dp).widthIn(min = 220.dp, max = 320.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -213,7 +215,7 @@ internal fun StremioCatalogBrowseContent(
                     Text(
                         selected.search.ifBlank { stringResource(R.string.stremio_search_catalog) },
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall
+                        style = LocalAppTypeTokens.current.labelReadable
                     )
                 }
             }
@@ -233,7 +235,7 @@ internal fun StremioCatalogBrowseContent(
                         Spacer(Modifier.width(4.dp))
                     }
                     Text(selected.genre.ifBlank { stringResource(R.string.stremio_all_genres) },
-                        style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                        style = LocalAppTypeTokens.current.labelReadable, maxLines = 1)
                 }
             }
             TvButton(onClick = { showLibrary = true }) { Text(stringResource(R.string.stremio_library)) }
@@ -314,7 +316,7 @@ internal fun StremioCatalogBrowseContent(
                     }
                     Text(
                         catalogLabel(row, state.rows.map { it.key.addonId }.distinct().size > 1),
-                        maxLines = 1, style = MaterialTheme.typography.labelMedium
+                        maxLines = 1, style = LocalAppTypeTokens.current.labelReadable
                     )
                 }
             }
@@ -335,7 +337,7 @@ internal fun StremioCatalogBrowseContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(error, modifier = Modifier.weight(1f), color = AppColors.Live, style = MaterialTheme.typography.bodySmall)
+                Text(error, modifier = Modifier.weight(1f), color = AppColors.Live, style = MaterialTheme.typography.bodyMedium)
                 TvButton(onClick = { viewModel.retry(selected.key) }) { Text(stringResource(R.string.stremio_retry)) }
             }
         }
@@ -664,7 +666,7 @@ private fun CatalogMetaCard(
                 )
                 (meta.releaseInfo?.takeIf(String::isNotBlank) ?: label.year)?.let {
                     Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f))
+                        style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.75f))
                 }
             }
         }
@@ -690,7 +692,7 @@ private fun CatalogMessage(message: String, error: Boolean = false) {
         Text(
             message,
             color = if (error) AppColors.Live else AppColors.TextSecondary,
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
