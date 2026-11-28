@@ -363,4 +363,16 @@
     <string name="live_order_jump_to_position">Перейти к этой позиции</string>
     <string name="home_recent_ordering_hint">Каналы расположены по времени последнего просмотра: недавно просмотренные — сверху. При просмотре канал перемещается в начало списка.</string>
     <string name="live_channel_count">Количество каналов: %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d совпадение</item>
+        <item quantity="few">%d совпадения</item>
+        <item quantity="many">%d совпадений</item>
+        <item quantity="other">%d совпадения</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="few">%d канала</item>
+        <item quantity="many">%d каналов</item>
+        <item quantity="other">%d канала</item>
+    </plurals>
 </resources>

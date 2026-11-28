@@ -363,4 +363,14 @@
     <string name="live_order_jump_to_position">Idi na ovaj položaj</string>
     <string name="home_recent_ordering_hint">Kanali su poredani prema vremenu posljednjeg gledanja, od najnovijeg. Gledanjem kanala premješta se na vrh popisa.</string>
     <string name="live_channel_count">Broj kanala: %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d podudaranje</item>
+        <item quantity="few">%d podudaranja</item>
+        <item quantity="other">%d podudaranja</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="few">%d kanala</item>
+        <item quantity="other">%d kanala</item>
+    </plurals>
 </resources>

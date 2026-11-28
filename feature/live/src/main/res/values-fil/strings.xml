@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Pumunta sa posisyong ito</string>
     <string name="home_recent_ordering_hint">Inayos ang mga channel ayon sa pinakahuling panonood, at nauuna ang pinakabago. Kapag nanood ka ng channel, mapupunta ito sa itaas.</string>
     <string name="live_channel_count">%1$d channel</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d tugma</item>
+        <item quantity="other">%d tugma</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d channel</item>
+        <item quantity="other">%d channel</item>
+    </plurals>
 </resources>

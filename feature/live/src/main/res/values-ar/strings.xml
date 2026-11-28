@@ -363,4 +363,20 @@
     <string name="live_order_jump_to_position">الانتقال إلى هذا الموضع</string>
     <string name="home_recent_ordering_hint">تُرتَّب القنوات حسب وقت آخر مشاهدة، من الأحدث إلى الأقدم. تؤدي مشاهدة قناة إلى نقلها إلى الأعلى.</string>
     <string name="live_channel_count">%1$d قناة</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="zero">%d نتيجة</item>
+        <item quantity="one">%d نتيجة</item>
+        <item quantity="two">%d نتيجة</item>
+        <item quantity="few">%d نتائج</item>
+        <item quantity="many">%d نتيجة</item>
+        <item quantity="other">%d نتيجة</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="zero">%d قناة</item>
+        <item quantity="one">%d قناة</item>
+        <item quantity="two">%d قناة</item>
+        <item quantity="few">%d قنوات</item>
+        <item quantity="many">%d قناة</item>
+        <item quantity="other">%d قناة</item>
+    </plurals>
 </resources>

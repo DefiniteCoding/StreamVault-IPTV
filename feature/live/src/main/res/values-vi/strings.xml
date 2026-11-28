@@ -363,4 +363,10 @@
     <string name="live_order_jump_to_position">Chuyển đến vị trí này</string>
     <string name="home_recent_ordering_hint">Kênh được sắp xếp theo lần xem gần nhất, kênh mới xem nhất ở đầu. Khi xem một kênh, kênh đó sẽ chuyển lên đầu danh sách.</string>
     <string name="live_channel_count">%1$d kênh</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="other">%d kết quả</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="other">%d kênh</item>
+    </plurals>
 </resources>

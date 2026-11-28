@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Shko te ky pozicion</string>
     <string name="home_recent_ordering_hint">Kanalet renditen sipas kohës së shikimit të fundit, me më të fundit në krye. Kur shikoni një kanal, ai kalon në krye të listës.</string>
     <string name="live_channel_count">%1$d kanale</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d rezultat</item>
+        <item quantity="other">%d rezultate</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanale</item>
+    </plurals>
 </resources>

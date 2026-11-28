@@ -363,4 +363,16 @@
     <string name="live_order_jump_to_position">Přejít na tuto pozici</string>
     <string name="home_recent_ordering_hint">Kanály jsou seřazeny podle posledního sledování, nejnovější jsou nahoře. Sledováním kanálu se přesune na začátek.</string>
     <string name="live_channel_count">Počet kanálů: %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d shoda</item>
+        <item quantity="few">%d shody</item>
+        <item quantity="many">%d shody</item>
+        <item quantity="other">%d shod</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanál</item>
+        <item quantity="few">%d kanály</item>
+        <item quantity="many">%d kanálu</item>
+        <item quantity="other">%d kanálů</item>
+    </plurals>
 </resources>

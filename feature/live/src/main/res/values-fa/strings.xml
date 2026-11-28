@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">رفتن به این موقعیت</string>
     <string name="home_recent_ordering_hint">کانال‌ها بر اساس آخرین زمان تماشا مرتب می‌شوند و تازه‌ترین مورد اول است. با تماشای یک کانال، به بالای فهرست می‌آید.</string>
     <string name="live_channel_count">%1$d کانال</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d نتیجه</item>
+        <item quantity="other">%d نتیجه</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d کانال</item>
+        <item quantity="other">%d کانال</item>
+    </plurals>
 </resources>

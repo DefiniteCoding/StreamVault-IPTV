@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Gå till den här positionen</string>
     <string name="home_recent_ordering_hint">Kanalerna sorteras efter när de senast visades, med den senaste först. När du tittar på en kanal flyttas den högst upp.</string>
     <string name="live_channel_count">%1$d kanaler</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d träff</item>
+        <item quantity="other">%d träffar</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanaler</item>
+    </plurals>
 </resources>

@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Lompat ke posisi ini</string>
     <string name="home_recent_ordering_hint">Saluran diurutkan berdasarkan waktu terakhir ditonton, dengan yang terbaru di atas. Saat Anda menonton saluran, saluran itu pindah ke urutan teratas.</string>
     <string name="live_channel_count">%1$d saluran</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d hasil</item>
+        <item quantity="other">%d hasil</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d saluran</item>
+        <item quantity="other">%d saluran</item>
+    </plurals>
 </resources>

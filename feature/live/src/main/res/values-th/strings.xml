@@ -363,4 +363,10 @@
     <string name="live_order_jump_to_position">ไปยังตำแหน่งนี้</string>
     <string name="home_recent_ordering_hint">ช่องจะเรียงตามเวลาที่ดูล่าสุด โดยรายการที่ดูล่าสุดจะแสดงก่อน เมื่อคุณดูช่อง ช่องนั้นจะย้ายไปอยู่บนสุด</string>
     <string name="live_channel_count">%1$d ช่อง</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="other">%d รายการที่ตรงกัน</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="other">%d ช่อง</item>
+    </plurals>
 </resources>

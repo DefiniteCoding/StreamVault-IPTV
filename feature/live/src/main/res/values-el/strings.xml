@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Μετάβαση σε αυτήν τη θέση</string>
     <string name="home_recent_ordering_hint">Τα κανάλια ταξινομούνται με βάση την τελευταία προβολή, με το πιο πρόσφατο πρώτο. Όταν παρακολουθείτε ένα κανάλι, μετακινείται στην κορυφή.</string>
     <string name="live_channel_count">%1$d κανάλια</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d αποτέλεσμα</item>
+        <item quantity="other">%d αποτελέσματα</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d κανάλι</item>
+        <item quantity="other">%d κανάλια</item>
+    </plurals>
 </resources>

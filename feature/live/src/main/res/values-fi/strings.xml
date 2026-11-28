@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Siirry tähän kohtaan</string>
     <string name="home_recent_ordering_hint">Kanavat järjestetään viimeisimmän katselun mukaan uusimmasta alkaen. Kun katsot kanavaa, se siirtyy listan kärkeen.</string>
     <string name="live_channel_count">Kanavia: %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d osuma</item>
+        <item quantity="other">%d osumaa</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanava</item>
+        <item quantity="other">%d kanavaa</item>
+    </plurals>
 </resources>

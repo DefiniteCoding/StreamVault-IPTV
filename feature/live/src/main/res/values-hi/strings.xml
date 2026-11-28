@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">इस स्थान पर जाएँ</string>
     <string name="home_recent_ordering_hint">चैनल पिछली बार देखे जाने के समय के अनुसार क्रम में हैं, सबसे नया पहले। किसी चैनल को देखने पर वह सूची में सबसे ऊपर आ जाता है।</string>
     <string name="live_channel_count">%1$d चैनल</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d परिणाम</item>
+        <item quantity="other">%d परिणाम</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d चैनल</item>
+        <item quantity="other">%d चैनल</item>
+    </plurals>
 </resources>

@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Премини към тази позиция</string>
     <string name="home_recent_ordering_hint">Каналите са подредени според последното гледане, като най-скоро гледаните са най-отгоре. При гледане каналът се премества най-отгоре.</string>
     <string name="live_channel_count">%1$d канала</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d съвпадение</item>
+        <item quantity="other">%d съвпадения</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="other">%d канала</item>
+    </plurals>
 </resources>

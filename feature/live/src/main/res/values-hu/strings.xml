@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Ugrás erre a pozícióra</string>
     <string name="home_recent_ordering_hint">A csatornák az utolsó megtekintés ideje szerint vannak sorba rendezve, a legutóbb nézettel kezdve. Megtekintéskor a csatorna a lista elejére kerül.</string>
     <string name="live_channel_count">%1$d csatorna</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d találat</item>
+        <item quantity="other">%d találat</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d csatorna</item>
+        <item quantity="other">%d csatorna</item>
+    </plurals>
 </resources>

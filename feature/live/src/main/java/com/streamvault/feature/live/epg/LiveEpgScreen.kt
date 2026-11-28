@@ -536,8 +536,8 @@ fun LiveEpgScreen(
                 searchPlaceholder = stringResource(R.string.epg_search_placeholder),
                 clearSearch = stringResource(R.string.epg_clear_search),
                 parentalControl = stringResource(R.string.settings_parental_control),
-                matchesCount = { count -> "$count matches" },
-                channelCount = { count -> if (count == 1) "1 channel" else "$count channels" },
+                matchesCount = { count -> context.resources.getQuantityString(R.plurals.epg_picker_matches_count, count, count) },
+                channelCount = { count -> context.resources.getQuantityString(R.plurals.epg_picker_channels_count, count, count) },
                 jumpNow = stringResource(R.string.epg_jump_now)
             ),
             isCategoryLocked = { category -> isGuideCategoryLocked(category, uiState.parentalControlLevel) },

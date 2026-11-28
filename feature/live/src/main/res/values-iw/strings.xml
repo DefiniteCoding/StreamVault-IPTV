@@ -363,4 +363,14 @@
     <string name="live_order_jump_to_position">קפיצה למיקום הזה</string>
     <string name="home_recent_ordering_hint">הערוצים מסודרים לפי מועד הצפייה האחרון, כשהאחרון מופיע ראשון. צפייה בערוץ מעבירה אותו לראש הרשימה.</string>
     <string name="live_channel_count">%1$d ערוצים</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d התאמה</item>
+        <item quantity="two">%d התאמות</item>
+        <item quantity="other">%d התאמות</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d ערוץ</item>
+        <item quantity="two">%d ערוצים</item>
+        <item quantity="other">%d ערוצים</item>
+    </plurals>
 </resources>

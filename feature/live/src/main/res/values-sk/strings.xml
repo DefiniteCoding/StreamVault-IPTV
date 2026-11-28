@@ -363,4 +363,16 @@
     <string name="live_order_jump_to_position">Prejsť na túto pozíciu</string>
     <string name="home_recent_ordering_hint">Kanály sú zoradené podľa posledného sledovania, najnovší je navrchu. Počas sledovania sa kanál presunie na začiatok zoznamu.</string>
     <string name="live_channel_count">Počet kanálov: %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d zhoda</item>
+        <item quantity="few">%d zhody</item>
+        <item quantity="many">%d zhody</item>
+        <item quantity="other">%d zhôd</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanál</item>
+        <item quantity="few">%d kanály</item>
+        <item quantity="many">%d kanála</item>
+        <item quantity="other">%d kanálov</item>
+    </plurals>
 </resources>

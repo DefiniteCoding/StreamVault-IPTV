@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Ir a esta posición</string>
     <string name="home_recent_ordering_hint">Los canales se ordenan por la última vez que los viste, con el más reciente primero. Al ver un canal, este pasa al principio.</string>
     <string name="live_channel_count">%1$d canales</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d coincidencia</item>
+        <item quantity="other">%d coincidencias</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d canal</item>
+        <item quantity="other">%d canales</item>
+    </plurals>
 </resources>

@@ -363,4 +363,16 @@
     <string name="live_order_jump_to_position">Перейти до цієї позиції</string>
     <string name="home_recent_ordering_hint">Канали впорядковано за часом останнього перегляду: найновіший — першим. Після перегляду канал переміщується на початок списку.</string>
     <string name="live_channel_count">Кількість каналів: %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d збіг</item>
+        <item quantity="few">%d збіги</item>
+        <item quantity="many">%d збігів</item>
+        <item quantity="other">%d збігу</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="few">%d канали</item>
+        <item quantity="many">%d каналів</item>
+        <item quantity="other">%d каналу</item>
+    </plurals>
 </resources>

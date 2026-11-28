@@ -363,4 +363,16 @@
     <string name="live_order_jump_to_position">Przejdź do tej pozycji</string>
     <string name="home_recent_ordering_hint">Kanały są uporządkowane według ostatniego oglądania, od najnowszego. Obejrzenie kanału przenosi go na początek listy.</string>
     <string name="live_channel_count">Liczba kanałów: %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d dopasowanie</item>
+        <item quantity="few">%d dopasowania</item>
+        <item quantity="many">%d dopasowań</item>
+        <item quantity="other">%d dopasowania</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanał</item>
+        <item quantity="few">%d kanały</item>
+        <item quantity="many">%d kanałów</item>
+        <item quantity="other">%d kanału</item>
+    </plurals>
 </resources>

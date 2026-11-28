@@ -363,4 +363,10 @@
     <string name="live_order_jump_to_position">Pergi ke kedudukan ini</string>
     <string name="home_recent_ordering_hint">Saluran disusun mengikut masa terakhir ditonton, dengan yang terkini di atas. Apabila anda menonton saluran, saluran itu akan berpindah ke bahagian atas.</string>
     <string name="live_channel_count">%1$d saluran</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="other">%d padanan</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="other">%d saluran</item>
+    </plurals>
 </resources>

@@ -363,4 +363,14 @@
     <string name="live_order_jump_to_position">Пређи на ову позицију</string>
     <string name="home_recent_ordering_hint">Канали су поређани према последњем гледању, од најскоријег. Када гледате канал, он се премешта на врх листе.</string>
     <string name="live_channel_count">Број канала: %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d поклапање</item>
+        <item quantity="few">%d поклапања</item>
+        <item quantity="other">%d поклапања</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d канал</item>
+        <item quantity="few">%d канала</item>
+        <item quantity="other">%d канала</item>
+    </plurals>
 </resources>

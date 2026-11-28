@@ -363,4 +363,12 @@
     <string name="live_order_jump_to_position">Zu dieser Position springen</string>
     <string name="home_recent_ordering_hint">Die Sender werden nach dem letzten Ansehen sortiert, der zuletzt gesehene steht zuerst. Wenn du einen Sender ansiehst, rückt er nach oben.</string>
     <string name="live_channel_count">%1$d Kanäle</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d Treffer</item>
+        <item quantity="other">%d Treffer</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d Kanal</item>
+        <item quantity="other">%d Kanäle</item>
+    </plurals>
 </resources>
