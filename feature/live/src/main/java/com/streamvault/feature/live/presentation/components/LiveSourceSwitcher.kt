@@ -146,9 +146,9 @@ private fun LiveSourceItem(
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = option.title, style = MaterialTheme.typography.bodyMedium, color = if (isFocused || isSelected) Primary else OnBackground)
-                option.subtitle?.takeIf { it.isNotBlank() }?.let { Text(text = it, style = MaterialTheme.typography.labelSmall, color = OnSurfaceDim) }
+                option.subtitle?.takeIf { it.isNotBlank() }?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium, color = OnSurfaceDim) }
             }
-            Text(text = when { isSelected -> selectedLabel; !option.isEnabled -> unavailableLabel; else -> "" }, style = MaterialTheme.typography.labelSmall, color = if (isSelected) Primary else OnSurfaceDim)
+            Text(text = when { isSelected -> selectedLabel; !option.isEnabled -> unavailableLabel; else -> "" }, style = MaterialTheme.typography.bodyMedium, color = if (isSelected) Primary else OnSurfaceDim)
         }
     }
 }
