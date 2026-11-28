@@ -103,6 +103,17 @@ class AppTypeTokensTest {
         assertThat(kicker.fontSize).isEqualTo(14.sp)
     }
 
+    @Test
+    fun `readable label is medium weight at the tv minimum size in every app locale`() {
+        appLocaleTags().forEach { tag ->
+            val readable = tokensFor(tag).labelReadable
+
+            assertThat(readable.fontWeight).isEqualTo(FontWeight.Medium)
+            assertThat(readable.fontSize).isEqualTo(14.sp)
+            assertThat(readable.letterSpacing).isEqualTo(TextUnit.Unspecified)
+        }
+    }
+
     private fun tokensFor(tag: String) = appTypeTokensFor(Locale.forLanguageTag(tag))
 
     private fun appLocaleTags(): List<String> {
