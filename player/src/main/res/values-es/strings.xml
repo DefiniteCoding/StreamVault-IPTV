@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">No se pudo iniciar la reproducción. Prueba otra transmisión.</string>
     <string name="player_track_closed_captions">Subtítulos ocultos</string>
     <string name="player_track_closed_captions_numbered">Subtítulos ocultos %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externos)</string>
 </resources>

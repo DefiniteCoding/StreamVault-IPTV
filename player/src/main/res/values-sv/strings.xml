@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">Uppspelningen kunde inte starta. Prova en annan ström.</string>
     <string name="player_track_closed_captions">Dolda undertexter</string>
     <string name="player_track_closed_captions_numbered">Dolda undertexter %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (extern)</string>
 </resources>

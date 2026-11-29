@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">Die Wiedergabe konnte nicht gestartet werden. Versuche einen anderen Stream.</string>
     <string name="player_track_closed_captions">Untertitel für Hörgeschädigte</string>
     <string name="player_track_closed_captions_numbered">Untertitel für Hörgeschädigte %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (extern)</string>
 </resources>

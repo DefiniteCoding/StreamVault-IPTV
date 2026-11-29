@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">Riprodhimi nuk mund të fillonte. Provoni një transmetim tjetër.</string>
     <string name="player_track_closed_captions">Titra të mbyllura</string>
     <string name="player_track_closed_captions_numbered">Titra të mbyllura %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (të jashtme)</string>
 </resources>

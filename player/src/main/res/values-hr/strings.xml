@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">Reprodukcija se nije mogla pokrenuti. Pokušajte s drugim prijenosom.</string>
     <string name="player_track_closed_captions">Skriveni titlovi</string>
     <string name="player_track_closed_captions_numbered">Skriveni titlovi %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (vanjski)</string>
 </resources>

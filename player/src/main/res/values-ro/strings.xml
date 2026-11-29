@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">Redarea nu a putut începe. Încercați alt flux.</string>
     <string name="player_track_closed_captions">Subtitrări închise</string>
     <string name="player_track_closed_captions_numbered">Subtitrări închise %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (externe)</string>
 </resources>

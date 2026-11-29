@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">再生を開始できませんでした。別のストリームをお試しください。</string>
     <string name="player_track_closed_captions">クローズドキャプション</string>
     <string name="player_track_closed_captions_numbered">クローズドキャプション %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (外部)</string>
 </resources>

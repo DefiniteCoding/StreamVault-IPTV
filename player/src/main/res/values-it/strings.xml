@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">Impossibile avviare la riproduzione. Prova un altro flusso.</string>
     <string name="player_track_closed_captions">Sottotitoli per non udenti</string>
     <string name="player_track_closed_captions_numbered">Sottotitoli per non udenti %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (esterni)</string>
 </resources>

@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">प्लेबैक शुरू नहीं हो सका। कोई दूसरी स्ट्रीम आज़माएँ।</string>
     <string name="player_track_closed_captions">क्लोज़्ड कैप्शन</string>
     <string name="player_track_closed_captions_numbered">क्लोज़्ड कैप्शन %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (बाहरी)</string>
 </resources>

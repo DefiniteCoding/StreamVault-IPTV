@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">Pemutaran tidak dapat dimulai. Coba siaran lain.</string>
     <string name="player_track_closed_captions">Teks tertutup</string>
     <string name="player_track_closed_captions_numbered">Teks tertutup %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (eksternal)</string>
 </resources>

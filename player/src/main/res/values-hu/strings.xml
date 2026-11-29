@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">A lejátszás nem indult el. Próbáljon másik adatfolyamot.</string>
     <string name="player_track_closed_captions">Zárt feliratok</string>
     <string name="player_track_closed_captions_numbered">Zárt feliratok %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (külső)</string>
 </resources>

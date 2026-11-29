@@ -3,4 +3,5 @@
     <string name="player_error_live_startup_timeout">Не вдалося почати відтворення. Спробуйте інший потік.</string>
     <string name="player_track_closed_captions">Приховані субтитри</string>
     <string name="player_track_closed_captions_numbered">Приховані субтитри %1$d</string>
+    <string name="player_track_external_subtitle">%1$s (зовнішні)</string>
 </resources>
