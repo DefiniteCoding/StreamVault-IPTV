@@ -476,6 +476,13 @@ class PlayerTrackController(
 
     fun selectAudioTrack(player: ExoPlayer, trackId: String) {
         val override = findOverride(player.currentTracks, C.TRACK_TYPE_AUDIO, trackId) ?: return
+        // ExoPlayer fires onTracksChanged after this override lands, and that re-applies the
+        // stored preference. Update it now, or the previous audio choice is restored.
+        _availableAudioTracks.value.firstOrNull { it.id == trackId }?.let { track ->
+            vodTrackPreferences = (vodTrackPreferences ?: VodTrackPreferences()).copy(
+                audio = VodTrackPreference(trackId = track.id, language = track.language, label = track.name)
+            )
+        }
         player.trackSelectionParameters = player.trackSelectionParameters
             .buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
