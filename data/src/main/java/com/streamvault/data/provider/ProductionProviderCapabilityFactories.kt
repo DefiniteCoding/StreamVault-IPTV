@@ -8,6 +8,7 @@ import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.remote.http.buildGenericProviderRequestProfile
 import com.streamvault.data.remote.jellyfin.JellyfinPage
 import com.streamvault.data.remote.jellyfin.buildJellyfinAuthorizationHeader
+import com.streamvault.data.remote.jellyfin.jellyfinItemIdOfStreamUrl
 import com.streamvault.data.remote.jellyfin.toJellyfinDirectPlayUrl
 import com.streamvault.data.remote.xtream.XtreamStreamKind
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
@@ -428,6 +429,9 @@ private class JellyfinCapabilityAdapter(
         if (request.sourceUrl.isBlank()) return Result.error("Jellyfin playback URL is missing")
         val config = context.provider
         val playbackUrl = toJellyfinDirectPlayUrl(request.sourceUrl)
+        val sidecarSubtitles = jellyfinItemIdOfStreamUrl(playbackUrl)
+            ?.let { itemId -> context.client.fetchSidecarSubtitles(config, itemId) }
+            .orEmpty()
         return Result.success(
             ResolvedPlayback(
                 url = playbackUrl,
@@ -439,7 +443,8 @@ private class JellyfinCapabilityAdapter(
                         config.username,
                         config.password
                     )
-                )
+                ),
+                sidecarSubtitles = sidecarSubtitles
             )
         )
     }

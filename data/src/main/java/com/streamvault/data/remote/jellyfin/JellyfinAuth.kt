@@ -33,10 +33,16 @@ internal fun buildJellyfinDeviceId(serverUrl: String, username: String): String 
  */
 internal fun toJellyfinDirectPlayUrl(streamUrl: String): String {
     val url = streamUrl.toHttpUrlOrNull() ?: return streamUrl
-    val itemId = url.pathSegments.dropLast(1).lastOrNull()
-    if (url.pathSegments.lastOrNull() != "stream" || itemId.isNullOrBlank()) return streamUrl
+    val itemId = jellyfinItemIdOfStreamUrl(streamUrl) ?: return streamUrl
     val builder = url.newBuilder()
     if (url.queryParameter("static") == null) builder.addQueryParameter("static", "true")
     if (url.queryParameter("MediaSourceId") == null) builder.addQueryParameter("MediaSourceId", itemId)
     return builder.build().toString()
+}
+
+/** The item id of a `/Videos/{id}/stream` URL, or null for any other URL. */
+internal fun jellyfinItemIdOfStreamUrl(streamUrl: String): String? {
+    val segments = streamUrl.toHttpUrlOrNull()?.pathSegments ?: return null
+    if (segments.lastOrNull() != "stream") return null
+    return segments.dropLast(1).lastOrNull()?.takeIf { it.isNotBlank() }
 }
