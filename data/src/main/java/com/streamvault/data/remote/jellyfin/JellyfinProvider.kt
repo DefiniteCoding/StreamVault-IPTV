@@ -460,7 +460,7 @@ class JellyfinProvider @Inject constructor(
     }
 
     private fun buildStreamUrl(baseUrl: String, itemId: String): String =
-        "${baseUrl.trimEnd('/')}/Videos/$itemId/stream"
+        toJellyfinDirectPlayUrl("${baseUrl.trimEnd('/')}/Videos/$itemId/stream")
 
     private fun buildImageUrl(baseUrl: String, providerId: Long, itemId: String, imageType: String, tag: String?, imageIndex: Int? = null): String {
         val qs = buildList {
