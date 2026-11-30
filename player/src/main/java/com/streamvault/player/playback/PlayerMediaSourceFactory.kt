@@ -136,7 +136,7 @@ class PlayerMediaSourceFactory(
         preload: Boolean = false,
         handoffGate: PreloadHandoffGate? = null
     ): Pair<PlayerTimeoutProfile, MediaSource.Factory> {
-        val factories = createFactories(streamInfo, resolvedStreamType, retryPolicy, vodHttpProtocolMode, preload)
+        val factories = createFactories(streamInfo, resolvedStreamType, retryPolicy, vodHttpProtocolMode, preload, handoffGate)
         return factories.timeoutProfile to factories.mediaSourceFactory
     }
 
@@ -151,7 +151,8 @@ class PlayerMediaSourceFactory(
         resolvedStreamType: ResolvedStreamType,
         retryPolicy: PlayerRetryPolicy,
         vodHttpProtocolMode: VodHttpProtocolMode,
-        preload: Boolean
+        preload: Boolean,
+        handoffGate: PreloadHandoffGate?
     ): Factories {
         val (timeoutProfile, upstreamDataSourceFactory) = dataSourceFactoryProvider.createFactory(
             streamInfo = streamInfo,
