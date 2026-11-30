@@ -2,13 +2,10 @@ package com.streamvault.feature.settings.presentation
 
 import com.streamvault.feature.settings.presentation.*
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -22,8 +19,8 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogActionButton
+import com.streamvault.core.ui.components.dialogs.PremiumDialogCheckRow
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
-import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.OnSurface
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderType
@@ -115,24 +112,11 @@ public fun ProviderCustomSyncDialog(
                     color = OnSurface
                 )
                 availableSyncSelections(provider).forEach { option ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onToggle(option) }
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Checkbox(
-                            checked = option in selected,
-                            onCheckedChange = { onToggle(option) }
-                        )
-                        Text(
-                            text = syncSelectionLabel(option),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = OnBackground
-                        )
-                    }
+                    PremiumDialogCheckRow(
+                        label = syncSelectionLabel(option),
+                        checked = option in selected,
+                        onToggle = { onToggle(option) }
+                    )
                 }
             }
         },
@@ -148,7 +132,8 @@ public fun ProviderCustomSyncDialog(
                 PremiumDialogFooterButton(
                     label = stringResource(R.string.settings_sync_btn),
                     onClick = onConfirm,
-                    enabled = selected.isNotEmpty()
+                    enabled = selected.isNotEmpty(),
+                    emphasized = true
                 )
             }
         }

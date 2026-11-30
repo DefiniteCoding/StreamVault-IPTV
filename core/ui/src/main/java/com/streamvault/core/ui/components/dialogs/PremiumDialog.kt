@@ -13,12 +13,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -458,6 +470,81 @@ fun PremiumDialogActionButton(
             text = label,
             style = MaterialTheme.typography.labelLarge
         )
+    }
+}
+
+/**
+ * A full-width secondary row that toggles [checked]. The box shows state by shape (brand fill with a check versus an
+ * empty box), and focus is the same ring and tonal change as [PremiumDialogActionButton].
+ */
+@Composable
+fun PremiumDialogCheckRow(
+    label: String,
+    checked: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val canInteract = LocalDialogCanInteract.current
+    val palette = dialogPalette
+    val buttonColors = premiumDialogButtonColors(
+        palette = palette,
+        browseVisuals = LocalBrowseVisuals.current,
+        destructive = false,
+        emphasized = false,
+        destructiveRestAlpha = ActionButtonDestructiveAlpha
+    )
+
+    Button(
+        onClick = { if (canInteract) onToggle() },
+        modifier = modifier
+            .fillMaxWidth()
+            .mouseClickable(onClick = { if (canInteract) onToggle() })
+            .semantics {
+                role = Role.Checkbox
+                // The platform announces On and Off itself, so no new string is needed.
+                toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
+            },
+        shape = if (LocalBrowseVisuals.current) ButtonDefaults.shape(BrowseShapes.Control) else ButtonDefaults.shape(),
+        colors = buttonColors.toButtonColors(),
+        border = ButtonDefaults.border(
+            focusedBorder = androidx.tv.material3.Border(
+                border = BorderStroke(if (LocalBrowseVisuals.current) BrowseFocusSpec.SelectableRingWidth else FocusSpec.BorderWidth, palette.focus)
+            )
+        ),
+        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            val boxShape = RoundedCornerShape(6.dp)
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(boxShape)
+                    // The outline holds 3:1 on the row fill in every theme; the brand fill alone fell to 2.8:1 on vintage.
+                    .then(if (checked) Modifier.background(palette.brand) else Modifier)
+                    .border(2.dp, palette.textSecondary, boxShape),
+                contentAlignment = Alignment.Center
+            ) {
+                if (checked) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = contentOnColor(palette.brand),
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
     }
 }
 
