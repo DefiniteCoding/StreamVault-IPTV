@@ -17,6 +17,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animate
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.Stable
 import kotlinx.coroutines.CoroutineScope
@@ -71,6 +76,17 @@ fun FocusRequester.requestFocusSafely(tag: String = FOCUS_TAG, target: String = 
         false
     }
 }
+
+/**
+ * Sends Down from anything inside this node to [target]. Compose weighs 2D focus moves by the distance between item
+ * centers, so a narrow, start-aligned chip above a full-width field loses to a card that sits nearly under it and
+ * Down skips the field. A null [target] leaves the default search.
+ */
+fun Modifier.focusDownTo(target: FocusRequester?): Modifier =
+    if (target == null) this else onPreviewKeyEvent { event ->
+        val isDown = event.key == Key.DirectionDown && event.type == KeyEventType.KeyDown
+        isDown && target.requestFocusSafely(target = "Down target")
+    }
 
 /**
  * Marks this node as the initial-focus target inside a lazy list. Focus is requested only after the node's first
