@@ -136,7 +136,9 @@ fun SeriesDetailScreen(
         }
     }
 
-    if (uiState.isLoading) {
+    // Switching versions reloads the details; keeping the old page on screen keeps focus on the chip instead of
+    // tearing the whole screen down for a spinner.
+    if (uiState.isLoading && series == null) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -277,8 +279,9 @@ private fun SeriesDetailContent(
         }
     }
     // Rule 17: initial focus goes to Play/Resume, or to the first control (My list) when there is nothing to play.
+    // Picking another version swaps the series id; keying on the version group keeps focus on the chip.
     val initialFocusModifier = Modifier.initialFocusTarget(
-        key = series.id,
+        key = series.logicalGroupId.takeIf { it.isNotBlank() } ?: series.id,
         tag = "SeriesDetailScreen",
         target = if (resumeEpisode != null) "Play button" else "My list button"
     )
