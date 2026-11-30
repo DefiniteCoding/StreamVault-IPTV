@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -148,16 +150,15 @@ private fun VodButtonWithTooltip(
     val isFocused = remember { mutableStateOf(false) }
     val tooltipVisible = remember { mutableStateOf(false) }
     val suppressed = LocalVodTooltipsSuppressed.current
+    val currentSuppression = rememberUpdatedState(suppressed)
     val buttonLeftInWindow = remember { mutableIntStateOf(0) }
-    // The button keeps its focus state while a panel window has focus, so hide explicitly.
-    LaunchedEffect(suppressed) { if (suppressed) tooltipVisible.value = false }
     LaunchedEffect(Unit) {
-        snapshotFlow { isFocused.value }.collectLatest { focused ->
-            if (focused) {
+        // The underlying button can retain focus while a panel owns the window.
+        snapshotFlow { isFocused.value && !currentSuppression.value }.collectLatest { canShow ->
+            tooltipVisible.value = false
+            if (canShow) {
                 delay(TooltipDelayMillis)
-                if (!suppressed) tooltipVisible.value = true
-            } else {
-                tooltipVisible.value = false
+                tooltipVisible.value = true
             }
         }
     }
@@ -196,7 +197,8 @@ private fun VodTooltip(label: String, buttonLeftInWindow: () -> Int) {
             .padding(horizontal = spacing.sm, vertical = spacing.xs / 2),
         style = MaterialTheme.typography.bodyMedium,
         color = Color.Black,
-        maxLines = 1
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
     )
 }
 
@@ -211,7 +213,12 @@ private fun Modifier.floatAbove(
     screenWidth: Int,
     edgeMargin: Int
 ): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(Constraints())
+    val maxTooltipWidth = if (screenWidth > 0) {
+        (screenWidth - 2 * edgeMargin).coerceAtLeast(0)
+    } else {
+        Constraints.Infinity
+    }
+    val placeable = measurable.measure(Constraints(maxWidth = maxTooltipWidth))
     val gapPx = gap.roundToPx()
     layout(constraints.maxWidth, 0) {
         val parentLeft = parentLeftInWindow()

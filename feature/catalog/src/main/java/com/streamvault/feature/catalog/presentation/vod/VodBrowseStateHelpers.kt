@@ -1,6 +1,9 @@
 ﻿package com.streamvault.feature.catalog.presentation.vod
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.streamvault.domain.model.LibraryFilterType
+import com.streamvault.feature.catalog.R
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.domain.model.ProviderType
 import com.streamvault.feature.catalog.presentation.components.labelRes
@@ -9,13 +12,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 
 inline fun <State> selectVodCategory(
-    categoryName: String?,
+    categoryKey: VodCategoryKey?,
     selectedCategoryLoadLimit: MutableStateFlow<Int>,
     selectedLibraryFilterType: StateFlow<LibraryFilterType>,
     selectedLibrarySortBy: StateFlow<LibrarySortBy>,
     uiState: MutableStateFlow<State>,
     crossinline updateState: State.(
-        selectedCategory: String?,
+        selectedCategory: VodCategoryKey?,
         filterType: LibraryFilterType,
         sortBy: LibrarySortBy,
         isLoadingSelectedCategory: Boolean
@@ -24,10 +27,10 @@ inline fun <State> selectVodCategory(
     selectedCategoryLoadLimit.value = VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE
     uiState.update { state ->
         state.updateState(
-            categoryName,
+            categoryKey,
             selectedLibraryFilterType.value,
             selectedLibrarySortBy.value,
-            categoryName != null
+            categoryKey != null
         )
     }
 }
@@ -45,7 +48,7 @@ fun incrementVodSelectedCategoryLoadLimit(
  * selected. Reorder mode is a distinct grid surface even when it was entered
  * from the preview's category picker.
  */
-fun shouldShowVodPreview(selectedCategory: String?, isReorderMode: Boolean): Boolean =
+fun shouldShowVodPreview(selectedCategory: VodCategoryKey?, isReorderMode: Boolean): Boolean =
     selectedCategory == null && !isReorderMode
 
 /** Keeps a provider-wide Stalker bucket when it is the only available category. */

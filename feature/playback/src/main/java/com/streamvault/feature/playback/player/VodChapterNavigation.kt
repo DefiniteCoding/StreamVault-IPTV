@@ -7,12 +7,10 @@ internal fun currentChapter(
     chapters: List<PlayerChapter>,
     positionMs: Long
 ): PlayerChapter? = chapters
-    .sortedBy(PlayerChapter::startTimeMs)
-    .firstOrNull { chapter ->
-        val endTimeMs = chapter.endTimeMs
-        positionMs >= chapter.startTimeMs &&
-            (endTimeMs == null || positionMs < endTimeMs)
-    }
+    .asSequence()
+    .filter { it.startTimeMs <= positionMs }
+    .maxByOrNull(PlayerChapter::startTimeMs)
+    ?.takeIf { chapter -> chapter.endTimeMs?.let { positionMs < it } ?: true }
 
 /** A press of "previous chapter" within this long of a chapter start goes to the chapter before it. */
 internal const val CHAPTER_RESTART_THRESHOLD_MS = 3_000L

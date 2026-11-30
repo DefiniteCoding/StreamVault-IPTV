@@ -3,6 +3,7 @@ package com.streamvault.feature.catalog.presentation.favorites
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.feature.catalog.presentation.vod.sortedByVodTitle
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -213,7 +214,7 @@ fun FavoritesScreen(
                         when (uiState.selectedSort) {
                             SavedLibrarySort.DEFAULT -> filteredItems
                             SavedLibrarySort.RECENT -> filteredItems.sortedByDescending { it.lastWatchedAt }
-                            SavedLibrarySort.TITLE -> filteredItems.sortedBy { it.title.lowercase() }
+                            SavedLibrarySort.TITLE -> filteredItems.sortedByVodTitle { it.title }
                         }
                     }
                     section.copy(
@@ -235,7 +236,7 @@ fun FavoritesScreen(
                         }
                     }.let { recentSorted ->
                         if (uiState.selectedSort == SavedLibrarySort.TITLE) {
-                            sections.sortedBy { it.title.lowercase() }
+                            sections.sortedByVodTitle { it.title }
                         } else {
                             recentSorted
                         }

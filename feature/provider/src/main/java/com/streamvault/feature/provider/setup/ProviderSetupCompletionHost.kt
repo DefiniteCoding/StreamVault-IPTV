@@ -18,7 +18,7 @@ import kotlin.coroutines.resume
 @Composable
 internal fun ProviderSetupCompletionLayer(
     uiState: ProviderSetupState,
-    knownLocalM3uUrls: Set<String>,
+    knownLocalM3uUrls: Set<String>?,
     selectedM3uUrl: String,
     filesDir: java.io.File,
     onProviderAdded: () -> Unit,
@@ -27,7 +27,7 @@ internal fun ProviderSetupCompletionLayer(
     cleanupImportedFiles: suspend (java.io.File, Set<String>, Int) -> Unit = ::cleanupOldImportedM3uFilesAsync
 ) {
     val context = LocalContext.current
-    val savedSyncPendingMessage = stringResource(R.string.setup_completion_saved_sync_pending)
+    val savedSyncPendingMessage = stringResource(R.string.setup_provider_saved_resume)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(uiState.onboardingCompletion, uiState.completionWarning, uiState.pendingCombinedAttachProfileId) {
         if (
@@ -39,13 +39,16 @@ internal fun ProviderSetupCompletionLayer(
             }
             val previousLocal = uiState.m3uUrl.takeIf { it.startsWith("file://") }
             val selectedLocal = selectedM3uUrl.takeIf { it.startsWith("file://") }
-            val protectedUris = buildSet {
-                knownLocalM3uUrls.forEach { knownUri ->
-                    if (knownUri != previousLocal || previousLocal == selectedLocal) add(knownUri)
+            // Saved providers not loaded yet (null): skip cleanup rather than delete referenced files.
+            if (knownLocalM3uUrls != null) {
+                val protectedUris = buildSet {
+                    knownLocalM3uUrls.forEach { knownUri ->
+                        if (knownUri != previousLocal || previousLocal == selectedLocal) add(knownUri)
+                    }
+                    selectedLocal?.let(::add)
                 }
-                selectedLocal?.let(::add)
+                cleanupImportedFiles(filesDir, protectedUris, 20)
             }
-            cleanupImportedFiles(filesDir, protectedUris, 20)
             lifecycle.awaitResumedForProviderSetup()
             onProviderAdded()
         }
@@ -55,16 +58,16 @@ internal fun ProviderSetupCompletionLayer(
         PremiumDialog(
             title = stringResource(R.string.setup_combined_attach_title),
             subtitle = stringResource(
-                R.string.setup_combined_attach_message,
-                uiState.createdProviderName ?: stringResource(R.string.setup_combined_attach_fallback_playlist),
+                R.string.setup_combined_attach_body,
+                uiState.createdProviderName ?: stringResource(R.string.setup_combined_attach_default_playlist),
                 uiState.pendingCombinedAttachProfileName
-                    ?: stringResource(R.string.setup_combined_attach_fallback_source)
+                    ?: stringResource(R.string.setup_combined_attach_default_source)
             ),
             onDismissRequest = onSkipCreatedProviderCombinedAttach,
             content = {},
             footer = {
                 PremiumDialogFooterButton(
-                    label = stringResource(R.string.setup_combined_attach_skip),
+                    label = stringResource(R.string.setup_combined_attach_not_now),
                     onClick = onSkipCreatedProviderCombinedAttach
                 )
                 PremiumDialogFooterButton(

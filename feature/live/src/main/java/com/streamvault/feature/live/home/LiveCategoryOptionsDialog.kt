@@ -84,7 +84,7 @@ fun LiveCategoryOptionsDialog(
     onReorderCategories: (() -> Unit)? = null
 ) {
     var canInteract by remember { mutableStateOf(false) }
-    val blockOpenGesture = rememberDialogOpenGestureBlocker(canInteract)
+    val blockOpenGesture = rememberDialogOpenGestureBlocker()
     LaunchedEffect(Unit) {
         delay(500)
         canInteract = true

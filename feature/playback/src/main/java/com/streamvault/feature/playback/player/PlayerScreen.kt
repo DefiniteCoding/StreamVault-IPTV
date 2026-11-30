@@ -201,7 +201,11 @@ fun PlayerScreen(
     val displayChannelNumber by viewModel.displayChannelNumber.collectAsStateWithLifecycle()
     val showChannelInfoOverlay by viewModel.showChannelInfoOverlay.collectAsStateWithLifecycle()
     val aspectRatio by viewModel.aspectRatio.collectAsStateWithLifecycle()
-    val aspectRatioChangeLabels = remember(viewModel) { viewModel.aspectRatioChanges.map { it.modeName } }
+    val aspectRatioContext = androidx.compose.ui.platform.LocalContext.current
+    val aspectRatioChangeLabels = remember(viewModel, aspectRatioContext) {
+        viewModel.aspectRatioChanges.map { aspectRatioContext.getString(it.labelRes) }
+    }
+    val aspectRatioName = stringResource(aspectRatio.labelRes)
     val showDiagnostics by viewModel.showDiagnostics.collectAsStateWithLifecycle()
     val playerNotice by viewModel.playerNotice.collectAsStateWithLifecycle()
     val preventStandbyDuringPlayback by viewModel.preventStandbyDuringPlayback.collectAsStateWithLifecycle()
@@ -226,6 +230,7 @@ fun PlayerScreen(
     // Remote Back is consumed here before the overlay's BackHandler sees it, so panel closes are signalled down.
     var channelInfoPanelCloseRequests by remember { mutableIntStateOf(0) }
     var showClosePlaybackConfirmation by rememberSaveable { mutableStateOf(false) }
+    val connectionPrompt by viewModel.connectionPromptController.prompt.collectAsStateWithLifecycle()
     var showScheduleByTimeDialog by remember { mutableStateOf(false) }
     var closePlaybackConfirmationOpenedAtMs by remember { mutableStateOf(0L) }
     var showTransientTraktStatus by remember { mutableStateOf(false) }
@@ -267,7 +272,7 @@ fun PlayerScreen(
         }
     }
 
-    LaunchedEffect(playbackPlatformHost, streamUrl, playbackState, isPlaying, videoFormat.width, videoFormat.height, videoFormat.pixelWidthHeightRatio) {
+    LaunchedEffect(playbackPlatformHost, streamUrl, playbackState, playbackQualityGate, isPlaying, videoFormat.width, videoFormat.height, videoFormat.pixelWidthHeightRatio) {
         playbackPlatformHost?.updatePictureInPictureState(
             PlaybackPictureInPictureState(
                 enabled = streamUrl.isNotBlank()
@@ -323,7 +328,10 @@ fun PlayerScreen(
     val liveOverlayVisible = contentType == "LIVE" && (showChannelListOverlay || showCategoryListOverlay || showEpgOverlay || showChannelInfoOverlay)
     val channelInfoOverlayVisible = contentType == "LIVE" && showChannelInfoOverlay
     val nextEpisodeCountdownVisible = !isInPictureInPictureMode && autoPlayCountdown != null
-    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation
+    // The error panel owns focus (its Retry button), so the root must not take it back.
+    val errorOverlayVisible = playbackResolutionUiState is PlaybackResolutionUiState.Failure ||
+        (playbackResolutionUiState == PlaybackResolutionUiState.Idle && playbackState == PlaybackState.ERROR)
+    val anyOverlayVisible = liveOverlayVisible || nextEpisodeCountdownVisible || modalState.hasVisibleModal || showDiagnostics || showClosePlaybackConfirmation || connectionPrompt != null || errorOverlayVisible
     val backButtonHasBlockingOverlay =
         (liveOverlayVisible && !channelInfoOverlayVisible) ||
             nextEpisodeCountdownVisible ||
@@ -408,32 +416,36 @@ fun PlayerScreen(
     )
 
     LaunchedEffect(prepareIdentity, startMode, externalLaunchId) {
-        viewModel.prepare(
-            streamUrl = streamUrl,
-            epgChannelId = epgChannelId,
-            internalChannelId = internalChannelId,
-            categoryId = categoryId ?: -1,
-            providerId = providerId ?: -1,
-            isVirtual = isVirtual,
-            combinedProfileId = combinedProfileId,
-            combinedSourceFilterProviderId = combinedSourceFilterProviderId,
-            contentType = contentType,
-            title = title,
-            artworkUrl = artworkUrl,
-            archiveStartMs = archiveStartMs,
-            archiveEndMs = archiveEndMs,
-            archiveTitle = archiveTitle,
-            seriesId = seriesId,
-            seasonNumber = seasonNumber,
-            episodeNumber = episodeNumber,
-            episodeId = episodeId,
-            remoteContentId = remoteContentId,
-            remoteSeriesId = remoteSeriesId,
-            startMode = startMode,
-            stremioPlaybackReference = stremioPlaybackReference,
-            stremioMediaRequestHeaders = stremioMediaRequestHeaders,
-            stremioInlineSubtitles = stremioInlineSubtitles
-        )
+        // Re-entering composition for the same route resumes what is on screen (a zapped channel,
+        // an auto-advanced episode) instead of restarting the route's original item.
+        viewModel.prepareFromRoute(Triple(prepareIdentity, startMode, externalLaunchId)) {
+            viewModel.prepare(
+                streamUrl = streamUrl,
+                epgChannelId = epgChannelId,
+                internalChannelId = internalChannelId,
+                categoryId = categoryId ?: -1,
+                providerId = providerId ?: -1,
+                isVirtual = isVirtual,
+                combinedProfileId = combinedProfileId,
+                combinedSourceFilterProviderId = combinedSourceFilterProviderId,
+                contentType = contentType,
+                title = title,
+                artworkUrl = artworkUrl,
+                archiveStartMs = archiveStartMs,
+                archiveEndMs = archiveEndMs,
+                archiveTitle = archiveTitle,
+                seriesId = seriesId,
+                seasonNumber = seasonNumber,
+                episodeNumber = episodeNumber,
+                episodeId = episodeId,
+                remoteContentId = remoteContentId,
+                remoteSeriesId = remoteSeriesId,
+                startMode = startMode,
+                stremioPlaybackReference = stremioPlaybackReference,
+                stremioMediaRequestHeaders = stremioMediaRequestHeaders,
+                stremioInlineSubtitles = stremioInlineSubtitles
+            )
+        }
     }
 
     LaunchedEffect(title, artworkUrl, archiveTitle, seriesId, seasonNumber, episodeNumber, prepareIdentity) {
@@ -526,6 +538,7 @@ fun PlayerScreen(
     val handleBackPress: () -> Unit = {
             when (playerBackActionAtEvent {
                 PlayerBackNavigationState(
+                    hasConnectionPrompt = connectionPrompt != null,
                     showClosePlaybackConfirmation = showClosePlaybackConfirmation,
                     hasPendingNumericChannelInput = viewModel.hasPendingNumericChannelInput(),
                     hasAutoPlayCountdown = autoPlayCountdown != null,
@@ -553,6 +566,7 @@ fun PlayerScreen(
                     showControls = showControls
                 )
             }) {
+                PlayerBackAction.ANSWER_CONNECTION_PROMPT -> viewModel.connectionPromptController.onBack()
                 PlayerBackAction.CLEAR_NUMERIC_CHANNEL_INPUT -> viewModel.clearNumericChannelInput()
                 PlayerBackAction.CANCEL_AUTO_PLAY -> viewModel.cancelAutoPlay()
                 PlayerBackAction.DISMISS_PLAYER_NOTICE -> viewModel.dismissPlayerNotice()
@@ -624,7 +638,9 @@ fun PlayerScreen(
                 viewModel.currentSeries.value?.seasons.sanitizedForPlayer()
                     ?.any { it.episodes.isNotEmpty() } == true,
             showClosePlaybackConfirmation = showClosePlaybackConfirmation,
-            showResumePrompt = resumePrompt.show
+            showConnectionPrompt = connectionPrompt != null,
+            showResumePrompt = resumePrompt.show,
+            showErrorOverlay = errorOverlayVisible
         )
     }
 
@@ -767,6 +783,18 @@ fun PlayerScreen(
                     }
                     PlayerInputAction.TogglePlayback -> {
                         if (isPlaying) viewModel.pause() else viewModel.play()
+                        true
+                    }
+                    PlayerInputAction.Play -> {
+                        viewModel.play()
+                        true
+                    }
+                    PlayerInputAction.Pause -> {
+                        viewModel.pause()
+                        true
+                    }
+                    PlayerInputAction.PlayNextEpisode -> {
+                        viewModel.playNextEpisodeNow()
                         true
                     }
                     PlayerInputAction.ToggleMute -> {
@@ -951,7 +979,7 @@ fun PlayerScreen(
             currentChannel = currentChannel,
             currentChannelName = currentChannel?.name,
             displayChannelNumber = displayChannelNumber,
-            aspectRatioLabel = aspectRatio.modeName,
+            aspectRatioLabel = aspectRatioName,
             playButtonFocusRequester = playButtonFocusRequester,
             vodPanelOpenerFocus = vodPanelOpenerFocus,
             quickActionsFocusRequester = quickActionsFocusRequester,
@@ -990,6 +1018,7 @@ fun PlayerScreen(
 
         PlayerAspectRatioToast(
             aspectRatioChanges = aspectRatioChangeLabels,
+            allowVisible = !showControls || isVodPlayback(contentType, isCatchUpPlayback),
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 32.dp)
@@ -1070,6 +1099,17 @@ fun PlayerScreen(
                 onStartOver = { viewModel.dismissResumePrompt(resume = false) },
                 onResume = { viewModel.dismissResumePrompt(resume = true) }
             )
+        }
+
+        if (!isInPictureInPictureMode) {
+            PlayerParentalPinDialogHost(viewModel = viewModel)
+            connectionPrompt?.let { prompt ->
+                PlayerConnectionPromptDialog(
+                    prompt = prompt,
+                    onPrimary = viewModel.connectionPromptController::confirmPrimary,
+                    onSecondary = viewModel.connectionPromptController::confirmSecondary,
+                )
+            }
         }
 
         // Close Playback Confirmation
@@ -1166,7 +1206,7 @@ fun PlayerScreen(
                 categoryListFocusRequester = categoryListFocusRequester,
                 channelInfoFocusRequester = channelInfoFocusRequester,
                 isPlaying = isPlaying,
-                aspectRatioLabel = aspectRatio.modeName,
+                aspectRatioLabel = aspectRatioName,
                 showDiagnostics = showDiagnostics,
                 videoFormat = videoFormat,
                 onOpenModal = { modal -> modalState = modalState.open(modal) },
@@ -1209,6 +1249,12 @@ private fun playerInputKey(event: KeyEvent): PlayerInputKey = when (event.keyCod
     KeyEvent.KEYCODE_DPAD_DOWN_LEFT -> PlayerInputKey.DpadDownLeft
     KeyEvent.KEYCODE_BACK -> PlayerInputKey.Back
     KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> PlayerInputKey.MediaPlayPause
+    KeyEvent.KEYCODE_MEDIA_PLAY -> PlayerInputKey.MediaPlay
+    KeyEvent.KEYCODE_MEDIA_PAUSE -> PlayerInputKey.MediaPause
+    KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> PlayerInputKey.MediaFastForward
+    KeyEvent.KEYCODE_MEDIA_REWIND -> PlayerInputKey.MediaRewind
+    KeyEvent.KEYCODE_MEDIA_NEXT -> PlayerInputKey.MediaNext
+    KeyEvent.KEYCODE_MEDIA_STOP -> PlayerInputKey.MediaStop
     KeyEvent.KEYCODE_MUTE,
     KeyEvent.KEYCODE_VOLUME_MUTE -> PlayerInputKey.Mute(event.repeatCount > 0)
     KeyEvent.KEYCODE_CHANNEL_UP -> PlayerInputKey.ChannelUp

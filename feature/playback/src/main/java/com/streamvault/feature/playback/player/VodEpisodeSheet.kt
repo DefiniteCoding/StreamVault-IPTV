@@ -39,6 +39,7 @@ import com.streamvault.core.ui.design.AppSpacing
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.localization.seasonDisplayName
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Season
 import com.streamvault.feature.playback.R
@@ -152,14 +153,14 @@ private fun SeasonChips(
             val season = seasons[index]
             val selected = season.seasonNumber == selectedSeasonNumber
             VodPanelChip(
-                label = stringResource(R.string.player_season_label, season.seasonNumber),
+                label = seasonDisplayName(season.name, season.seasonNumber),
                 selected = selected,
                 modifier = Modifier
                     .then(if (selected) Modifier.focusRequester(selectedChipFocus) else Modifier)
-                    // The row ends at the frame edge: Left and Right at its ends must not search beyond it.
+                    // Keep the physical edge keys inside the row in both layout directions.
                     .focusProperties {
-                        if (index == 0) left = FocusRequester.Cancel
-                        if (index == seasons.lastIndex) right = FocusRequester.Cancel
+                        if (index == 0) start = FocusRequester.Cancel
+                        if (index == seasons.lastIndex) end = FocusRequester.Cancel
                     },
                 onClick = { onSelect(season.seasonNumber) },
             )

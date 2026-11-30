@@ -91,7 +91,7 @@ internal fun StalkerProviderForm(
     ProviderTextField(
         value = serverUrl,
         onValueChange = onServerUrlChange,
-        placeholder = stringResource(R.string.setup_portal_url_placeholder),
+        placeholder = stringResource(R.string.setup_stalker_portal_url_hint),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,

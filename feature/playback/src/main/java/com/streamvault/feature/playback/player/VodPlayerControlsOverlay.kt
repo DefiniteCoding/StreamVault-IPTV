@@ -4,8 +4,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +16,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.ClosedCaption
@@ -149,35 +153,57 @@ internal fun VodPlayerControlsOverlay(
                 )
                 VodTimeRow(positionMs = currentPositionMs, durationMs = durationMs)
 
-                Row(
+                BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(VOD_BUTTON_ROW_HEIGHT),
-                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    VodTransportControls(
-                        isPlaying = isPlaying,
-                        showChapterSkip = overlayState.showChapterSkipActions,
-                        playButtonFocusRequester = playButtonFocusRequester,
-                        timelineFocusRequester = timelineFocusRequester,
-                        onPreviousChapter = onPreviousChapter,
-                        onSeekBackward = onSeekBackward,
-                        onTogglePlayPause = onTogglePlayPause,
-                        onSeekForward = onSeekForward,
-                        onNextChapter = onNextChapter
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    VodActionButtons(
-                        overlayState = overlayState,
-                        panelOpenerFocus = panelOpenerFocus,
-                        onPlayPreviousEpisode = onPlayPreviousEpisode,
-                        onPlayNextEpisode = onPlayNextEpisode,
-                        onOpenAudioTracks = onOpenAudioTracks,
-                        onOpenSubtitleTracks = onOpenSubtitleTracks,
-                        onOpenChapters = onOpenChapters,
-                        onOpenEpisodes = onOpenEpisodes,
-                        onOpenSettings = onOpenSettings
-                    )
+                    val transportCount = if (overlayState.showChapterSkipActions) 5 else 3
+                    val actionCount = 1 + listOf(
+                        overlayState.showPreviousEpisodeAction,
+                        overlayState.showNextEpisodeAction,
+                        overlayState.showAudioAction,
+                        overlayState.showSubtitleAction,
+                        overlayState.showChapterAction,
+                        overlayState.showEpisodesAction
+                    ).count { it }
+                    val roundButtonCount = transportCount + actionCount - 1
+                    val requiredWidth = VOD_PLAY_BUTTON_SIZE +
+                        (VOD_ROUND_BUTTON_SIZE + spacing.sm) * roundButtonCount
+                    val scrollControls = requiredWidth > maxWidth
+                    val controlsModifier = if (scrollControls) {
+                        Modifier.horizontalScroll(rememberScrollState())
+                    } else {
+                        Modifier.fillMaxWidth()
+                    }
+                    Row(
+                        modifier = controlsModifier,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        VodTransportControls(
+                            isPlaying = isPlaying,
+                            showChapterSkip = overlayState.showChapterSkipActions,
+                            playButtonFocusRequester = playButtonFocusRequester,
+                            timelineFocusRequester = timelineFocusRequester,
+                            onPreviousChapter = onPreviousChapter,
+                            onSeekBackward = onSeekBackward,
+                            onTogglePlayPause = onTogglePlayPause,
+                            onSeekForward = onSeekForward,
+                            onNextChapter = onNextChapter
+                        )
+                        Spacer(modifier = if (scrollControls) Modifier.width(spacing.sm) else Modifier.weight(1f))
+                        VodActionButtons(
+                            overlayState = overlayState,
+                            panelOpenerFocus = panelOpenerFocus,
+                            onPlayPreviousEpisode = onPlayPreviousEpisode,
+                            onPlayNextEpisode = onPlayNextEpisode,
+                            onOpenAudioTracks = onOpenAudioTracks,
+                            onOpenSubtitleTracks = onOpenSubtitleTracks,
+                            onOpenChapters = onOpenChapters,
+                            onOpenEpisodes = onOpenEpisodes,
+                            onOpenSettings = onOpenSettings
+                        )
+                    }
                 }
             }
 

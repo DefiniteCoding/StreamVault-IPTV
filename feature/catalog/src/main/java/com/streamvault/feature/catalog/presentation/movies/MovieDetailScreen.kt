@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +60,7 @@ import com.streamvault.feature.catalog.presentation.components.DetailActionButto
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
+import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailInfoPanel
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
 import com.streamvault.feature.catalog.presentation.components.formatVodRatingLabel
@@ -135,7 +137,9 @@ fun MovieDetailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = uiState.error ?: stringResource(R.string.movie_not_found),
+                    text = uiState.error
+                        ?: uiState.errorResId?.let { stringResource(it) }
+                        ?: stringResource(R.string.movie_not_found),
                     color = AppColors.Live
                 )
             }
@@ -599,6 +603,7 @@ private fun MovieVersionSelector(
     edgeGutterEnd: Dp = 0.dp
 ) {
     if (variants.size <= 1) return
+    val labels = vodVersionLabels(variants, VodMovieVariant::label, VodMovieVariant::metadata)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.movie_detail_versions),
@@ -610,10 +615,10 @@ private fun MovieVersionSelector(
             edgeGutterStart = edgeGutterStart,
             edgeGutterEnd = edgeGutterEnd
         ) {
-            items(variants, key = { it.rawMovieId }) { variant ->
+            itemsIndexed(variants, key = { _, variant -> variant.rawMovieId }) { index, variant ->
                 val selected = variant.rawMovieId == selectedVariantId
                 DetailVariantButton(
-                    label = variant.label,
+                    label = labels[index],
                     selected = selected,
                     onClick = { onSelectVariant(variant.rawMovieId) }
                 )

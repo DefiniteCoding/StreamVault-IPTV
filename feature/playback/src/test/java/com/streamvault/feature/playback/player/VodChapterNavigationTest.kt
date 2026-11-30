@@ -30,6 +30,14 @@ class VodChapterNavigationTest {
     }
 
     @Test
+    fun `chapter without an end yields to the next chapter`() {
+        val chaptersWithoutEnds = chapters.map { it.copy(endTimeMs = null) }
+
+        assertThat(currentChapter(chaptersWithoutEnds, positionMs = 60_000L)?.title).isEqualTo("The turn")
+        assertThat(currentChapter(chaptersWithoutEnds, positionMs = 120_000L)?.title).isEqualTo("Finale")
+    }
+
+    @Test
     fun `navigation tolerates unordered input`() {
         val unordered = listOf(chapters[2], chapters[0], chapters[1])
 

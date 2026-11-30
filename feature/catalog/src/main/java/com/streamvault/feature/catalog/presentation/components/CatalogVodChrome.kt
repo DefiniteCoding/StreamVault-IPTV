@@ -410,7 +410,9 @@ data class VodCategoryOption(
     val count: Int,
     val onClick: () -> Unit,
     val onLongClick: (() -> Unit)? = null,
-    val isLocked: Boolean = false
+    val isLocked: Boolean = false,
+    /** Stable list key; distinct categories may share [name]. */
+    val key: String = name
 )
 
 @Composable
@@ -471,7 +473,7 @@ fun VodCategoryPickerDialog(
                         modifier = Modifier.height(listHeight),
                         verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
                     ) {
-                        items(filteredCategories, key = { it.name }) { category ->
+                        items(filteredCategories, key = { it.key }) { category ->
                             TvClickableSurface(
                                 onClick = {
                                     category.onClick()

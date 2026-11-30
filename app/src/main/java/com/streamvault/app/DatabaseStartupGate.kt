@@ -24,7 +24,10 @@ import javax.inject.Singleton
 sealed interface DatabaseStartupState {
     data object Opening : DatabaseStartupState
     data object Ready : DatabaseStartupState
-    data class Failed(val errorType: String) : DatabaseStartupState
+    /** [errorType] is diagnostic only; the user-facing text is a localized string resource. */
+    data class Failed(
+        val errorType: String
+    ) : DatabaseStartupState
 }
 
 internal class DatabaseStartupGate(

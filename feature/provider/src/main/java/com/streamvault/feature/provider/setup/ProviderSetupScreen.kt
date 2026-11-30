@@ -31,7 +31,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -162,7 +164,14 @@ fun ProviderSetupScreen(
     var stalkerProxyEnabled by rememberSaveable { mutableStateOf(false) }
     var stalkerProxyHost by rememberSaveable { mutableStateOf("") }
     var stalkerProxyPort by rememberSaveable { mutableStateOf("") }
-    val stalkerRequestRules = remember { mutableStateListOf<StalkerRequestRuleUiState>() }
+    val stalkerRequestRules = rememberSaveable(saver = StalkerRequestRulesSaver) {
+        mutableStateListOf<StalkerRequestRuleUiState>()
+    }
+    // Id of the provider whose stored values already seeded the form; survives recreation so
+    // restored edits are not overwritten by a re-seed.
+    var seededProviderId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val initialFocus = remember { FocusRequester() }
+    val isTelevisionDevice = rememberIsTelevisionDevice()
     var jellyfinQuickConnectCode by rememberSaveable { mutableStateOf("") }
     var fileImportError by rememberSaveable { mutableStateOf<String?>(null) }
     var handledInitialImportUri by rememberSaveable { mutableStateOf<String?>(null) }
@@ -195,11 +204,14 @@ fun ProviderSetupScreen(
                     val ext = if (uri.toString().substringBefore('?').lowercase().endsWith(".m3u8")) "m3u8" else "m3u"
                     val outFile = java.io.File(context.filesDir, "m3u_${System.currentTimeMillis()}.$ext")
                     outFile.outputStream().use { out -> inputStream.copyTo(out) }
-                    cleanupOldImportedM3uFiles(
-                        filesDir = context.filesDir,
-                        protectedFileUris = knownLocalM3uUrls + "file://${outFile.absolutePath}",
-                        keepLatest = 20
-                    )
+                    // Skip cleanup until saved providers have loaded (null = unknown).
+                    knownLocalM3uUrls?.let { savedProviderFiles ->
+                        cleanupOldImportedM3uFiles(
+                            filesDir = context.filesDir,
+                            protectedFileUris = savedProviderFiles + "file://${outFile.absolutePath}",
+                            keepLatest = 20
+                        )
+                    }
                     withContext(Dispatchers.Main) {
                         viewModel.updateM3uTab(1)
                         m3uUrl = "file://${outFile.absolutePath}"
@@ -227,7 +239,9 @@ fun ProviderSetupScreen(
 
     // ?? Effects ???????????????????????????????????????????????????????????????
     LaunchedEffect(knownLocalM3uUrls) {
-        cleanupOldImportedM3uFilesAsync(context.filesDir, knownLocalM3uUrls, 20)
+        // null means the saved providers have not loaded yet: never clean up without them.
+        val savedProviderFiles = knownLocalM3uUrls ?: return@LaunchedEffect
+        cleanupOldImportedM3uFilesAsync(context.filesDir, savedProviderFiles, 20)
     }
 
     LaunchedEffect(initialImportUri) {
@@ -274,8 +288,26 @@ fun ProviderSetupScreen(
         if (editProviderId != null) viewModel.loadProvider(editProviderId)
     }
 
+    // Field values captured right after an edit form is seeded; Back compares against them.
+    var editFormBaseline by rememberSaveable { mutableStateOf<String?>(null) }
+    fun providerFormSnapshot(): List<Any?> = listOf(
+        selectedTab, name, m3uUrl, serverUrl, username, password, httpUserAgent, httpHeaders,
+        stalkerMacAddress, stalkerAuthMode, stalkerDeviceProfile, stalkerDeviceTimezone,
+        stalkerDeviceLocale, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature,
+        stalkerHwVersion, stalkerApiUserAgent, stalkerPlayerUserAgent, stalkerPlayerHeaders,
+        stalkerXUserAgentLink, stalkerProxyEnabled, stalkerProxyHost, stalkerProxyPort,
+        stalkerRequestRules.toList()
+    )
+    fun providerFormFingerprint(): String = providerFormSnapshot().joinToString("") { it.toString() }
+
     LaunchedEffect(uiState.isEditing, uiState.existingProviderId) {
         if (uiState.isEditing) {
+            val editedProviderId = uiState.existingProviderId
+            if (editedProviderId != null && seededProviderId == editedProviderId) {
+                // Already seeded before a recreation: keep the restored (possibly edited) values.
+                return@LaunchedEffect
+            }
+            seededProviderId = editedProviderId
             selectedTab = uiState.selectedTab
             name = uiState.name
             serverUrl = uiState.serverUrl
@@ -319,6 +351,7 @@ fun ProviderSetupScreen(
             stalkerProxyPort = advanced.proxyPort?.toString() ?: legacy.proxyPort?.toString().orEmpty()
             stalkerRequestRules.clear()
             stalkerRequestRules.addAll(advanced.requestRules.map { it.toUiState() })
+            editFormBaseline = providerFormFingerprint()
         }
     }
 
@@ -392,8 +425,9 @@ fun ProviderSetupScreen(
         }
     }
 
-    val hasUnsavedDraft = !uiState.isEditing && name.isBlank() && (
-        serverUrl.isNotBlank() ||
+    val hasUnsavedNewDraft = !uiState.isEditing && (
+        name.isNotBlank() ||
+            serverUrl.isNotBlank() ||
             username.isNotBlank() ||
             password.isNotBlank() ||
             httpUserAgent.isNotBlank() ||
@@ -417,6 +451,9 @@ fun ProviderSetupScreen(
             stalkerRequestRules.isNotEmpty() ||
             m3uUrl.isNotBlank()
         )
+    val hasUnsavedEdits = uiState.isEditing &&
+        editFormBaseline.let { baseline -> baseline != null && baseline != providerFormFingerprint() }
+    val hasUnsavedDraft = hasUnsavedNewDraft || hasUnsavedEdits
 
     BackHandler {
         if (hasUnsavedDraft) {
@@ -424,6 +461,12 @@ fun ProviderSetupScreen(
         } else {
             onBack()
         }
+    }
+
+    LaunchedEffect(initialFocus, isTelevisionDevice) {
+        // Explicit entry focus (AGENTS rule 17): the first field. Skipped on phones so the
+        // soft keyboard does not open on entry.
+        if (isTelevisionDevice) runCatching { initialFocus.requestFocus() }
     }
 
     // ?? Layout ????????????????????????????????????????????????????????????????
@@ -509,6 +552,7 @@ fun ProviderSetupScreen(
                         onSelectXtreamLiveSyncMode = viewModel::updateXtreamLiveSyncMode,
                         onSelectGuideSourcePolicy = viewModel::updateGuideSourcePolicy,
                         onSelectChannelLogoSourcePolicy = viewModel::updateChannelLogoSourcePolicy,
+                        initialFocusRequester = initialFocus,
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
@@ -577,6 +621,7 @@ fun ProviderSetupScreen(
                         onSelectXtreamLiveSyncMode = viewModel::updateXtreamLiveSyncMode,
                         onSelectGuideSourcePolicy = viewModel::updateGuideSourcePolicy,
                         onSelectChannelLogoSourcePolicy = viewModel::updateChannelLogoSourcePolicy,
+                        initialFocusRequester = initialFocus,
                         modifier = Modifier.weight(1f).fillMaxWidth()
                     )
                 }
@@ -609,11 +654,13 @@ fun ProviderSetupScreen(
                 null
             },
             serverUrl = serverUrl.takeIf { !isPhonePairingSubmitting },
+            // Every provider type (Xtream, Stalker, M3U, Jellyfin) can be cancelled; the VM tracks
+            // the running job, so this no longer depends on uiState.selectedTab.
             onCancel = if (isPhonePairingSubmitting) null else when {
                 uiState.jellyfinQuickConnectCode.isNotBlank() ->
                     ({ viewModel.cancelJellyfinQuickConnect() })
-                uiState.selectedTab == 1 && uiState.isLoading ->
-                    ({ viewModel.cancelStalkerSetup() })
+                uiState.isLoading ->
+                    ({ viewModel.cancelProviderSetup() })
                 else -> null
             }
         )
@@ -749,3 +796,20 @@ fun ProviderSetupScreen(
 // ׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬ File cleanup helpers ׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬
 
 // ??? Jellyfin form ?????????????????????????????????????????????????????????????
+
+private val StalkerRequestRulesSaver = listSaver<SnapshotStateList<StalkerRequestRuleUiState>, Any>(
+    save = { rules -> rules.flatMap { listOf(it.action, it.blockRequest, it.paramsText) } },
+    restore = { flat ->
+        mutableStateListOf<StalkerRequestRuleUiState>().also { list ->
+            flat.chunked(3).forEach { (action, block, params) ->
+                list.add(
+                    StalkerRequestRuleUiState(
+                        action = action as String,
+                        blockRequest = block as Boolean,
+                        paramsText = params as String
+                    )
+                )
+            }
+        }
+    }
+)

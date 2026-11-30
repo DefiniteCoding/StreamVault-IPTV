@@ -74,14 +74,16 @@ class PlayerMediaSourceFactory(
         resolvedStreamType: ResolvedStreamType,
         retryPolicy: PlayerRetryPolicy,
         vodHttpProtocolMode: VodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
-        preload: Boolean = false
+        preload: Boolean = false,
+        handoffGate: PreloadHandoffGate? = null
     ): Pair<PlayerTimeoutProfile, MediaSource> {
         val factories = createFactories(
             streamInfo = streamInfo,
             resolvedStreamType = resolvedStreamType,
             retryPolicy = retryPolicy,
             vodHttpProtocolMode = vodHttpProtocolMode,
-            preload = preload
+            preload = preload,
+            handoffGate = handoffGate
         )
         val mediaItem = mediaItemFor(streamInfo, resolvedStreamType)
         val mediaSource = withSidecarSubtitles(
@@ -131,7 +133,8 @@ class PlayerMediaSourceFactory(
         resolvedStreamType: ResolvedStreamType,
         retryPolicy: PlayerRetryPolicy,
         vodHttpProtocolMode: VodHttpProtocolMode = VodHttpProtocolMode.COMPATIBILITY_HTTP1,
-        preload: Boolean = false
+        preload: Boolean = false,
+        handoffGate: PreloadHandoffGate? = null
     ): Pair<PlayerTimeoutProfile, MediaSource.Factory> {
         val factories = createFactories(streamInfo, resolvedStreamType, retryPolicy, vodHttpProtocolMode, preload)
         return factories.timeoutProfile to factories.mediaSourceFactory
@@ -154,7 +157,8 @@ class PlayerMediaSourceFactory(
             streamInfo = streamInfo,
             resolvedStreamType = resolvedStreamType,
             vodHttpProtocolMode = vodHttpProtocolMode,
-            preload = preload
+            preload = preload,
+            handoffGate = handoffGate
         )
         val dataSourceFactory = if (isLivePlayback(streamInfo.playbackContentKind, resolvedStreamType) &&
             streamInfo.drmInfo == null && resolvedStreamType != ResolvedStreamType.RTSP
@@ -269,7 +273,14 @@ class PlayerMediaSourceFactory(
         stableHash(mediaIdentityKeyFor(streamInfo))
 
     private fun mediaIdentityKeyFor(streamInfo: StreamInfo): String {
-        val drmKey = streamInfo.drmInfo?.let { "${it.scheme}:${it.licenseUrl}" }.orEmpty()
+        val drmKey = streamInfo.drmInfo?.let { drmInfo ->
+            listOf(
+                drmInfo.scheme,
+                drmInfo.licenseUrl,
+                drmInfo.useManifestLicenseUrl,
+                drmInfo.staticClearKeyLicense?.fingerprint.orEmpty()
+            ).joinToString(":")
+        }.orEmpty()
         return "${streamInfo.url}|${streamInfo.title.orEmpty()}|$drmKey"
     }
 

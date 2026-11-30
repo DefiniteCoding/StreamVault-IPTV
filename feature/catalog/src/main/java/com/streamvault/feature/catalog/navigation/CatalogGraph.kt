@@ -201,7 +201,7 @@ fun NavGraphBuilder.registerCatalogGraph(
                     episode,
                     series,
                     AppDestination.SeriesDetail(
-                        seriesId = episode.seriesId.takeIf { it > 0L } ?: seriesId,
+                        seriesId = seriesId.takeIf { it > 0L } ?: series.id,
                         returnDestination = returnDestination,
                     )
                 )

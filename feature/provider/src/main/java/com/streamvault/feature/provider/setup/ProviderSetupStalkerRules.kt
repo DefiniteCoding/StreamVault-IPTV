@@ -12,6 +12,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -23,7 +24,6 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.provider.R
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.design.browse.*
@@ -97,7 +97,7 @@ internal fun StalkerRequestRulesEditor(
                     color = OnSurfaceDim
                 )
             }
-            RequestRuleActionButton(text = stringResource(R.string.setup_stalker_rules_add), onClick = onAddRule)
+            RequestRuleActionButton(text = stringResource(R.string.setup_stalker_rule_add), onClick = onAddRule)
         }
         rules.forEachIndexed { index, rule ->
             Column(
@@ -129,7 +129,7 @@ internal fun StalkerRequestRulesEditor(
                 ProviderTextField(
                     value = rule.action,
                     onValueChange = { onUpdateRule(index, rule.copy(action = it.trim())) },
-                    placeholder = stringResource(R.string.setup_stalker_rule_action_placeholder)
+                    placeholder = stringResource(R.string.setup_stalker_rule_action_hint)
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -152,7 +152,7 @@ internal fun StalkerRequestRulesEditor(
                 ProviderTextField(
                     value = rule.paramsText,
                     onValueChange = { onUpdateRule(index, rule.copy(paramsText = it)) },
-                    placeholder = stringResource(R.string.setup_stalker_rule_params_placeholder)
+                    placeholder = stringResource(R.string.setup_stalker_rule_params_hint)
                 )
             }
         }

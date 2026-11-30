@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.localization.episodeDisplayName
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -479,7 +480,7 @@ fun EpisodeCard(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = episode.title,
+                        text = episodeDisplayName(episode.title, episode.episodeNumber),
                         style = MaterialTheme.typography.titleMedium,
                         color = AppColors.TextPrimary,
                         // Provider titles often share a long prefix; two lines keep the episode part visible and
@@ -529,7 +530,7 @@ fun EpisodeCard(
         ) {
             Icon(
                 imageVector = Icons.Filled.Download,
-                contentDescription = stringResource(R.string.series_episode_download_cd, episode.title)
+                contentDescription = stringResource(R.string.series_episode_download_cd, episodeDisplayName(episode.title, episode.episodeNumber))
             )
         }
     }

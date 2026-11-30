@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Border
+import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -60,7 +60,12 @@ import coil3.compose.AsyncImage
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.browsePrimaryButtonColors
+import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.feature.playback.player.PlayerNoticeAction
 import com.streamvault.feature.playback.player.PlayerNoticeState
@@ -186,70 +191,92 @@ fun PlayerErrorOverlay(
         if (contentType == "LIVE" && hasAlternateStream) add(PlayerNoticeAction.ALTERNATE_STREAM)
         if (contentType == "LIVE" && hasLastChannel) add(PlayerNoticeAction.LAST_CHANNEL)
     }
+    val spacing = LocalAppSpacing.current
+    // The root player Box consumes D-pad keys for seeking, so the primary CTA takes focus on
+    // entry (AGENTS.md rule 17); the screen lets navigation keys through while this is shown.
+    val retryFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        retryFocusRequester.requestFocusSafely(tag = "PlayerErrorOverlay", target = "Retry")
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // Opaque themed panel limited to the content region, so text never sits on video.
+        Column(
+            modifier = Modifier
+                .widthIn(max = 760.dp)
+                .clip(BrowseShapes.Control)
+                .background(AppColors.Surface)
+                .padding(horizontal = spacing.lg, vertical = spacing.md)
+                .focusGroup(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(
                 text = stringResource(R.string.player_error_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = ErrorColor
+                color = AppColors.TextPrimary
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(spacing.xs))
             Text(
                 text = errorMessage,
                 style = MaterialTheme.typography.bodyMedium,
-                color = OnSurface
+                color = AppColors.TextPrimary,
+                textAlign = TextAlign.Center,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(spacing.md))
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 recoveryActions.forEach { action ->
-                    TvClickableSurface(
+                    val isPrimary = action == PlayerNoticeAction.RETRY
+                    TvButton(
                         onClick = { onAction(action) },
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = if (action == PlayerNoticeAction.RETRY) Primary else Color.White.copy(alpha = 0.08f),
-                            focusedContainerColor = if (action == PlayerNoticeAction.RETRY) PrimaryLight else Color.White.copy(alpha = 0.18f)
-                        )
+                        modifier = if (isPrimary) Modifier.focusRequester(retryFocusRequester) else Modifier,
+                        shape = ButtonDefaults.shape(BrowseShapes.Control),
+                        colors = if (isPrimary) browsePrimaryButtonColors() else secondaryButtonColors(),
+                        border = focusRingButtonBorder(BrowseShapes.Control),
+                        scale = ButtonDefaults.scale(focusedScale = 1.035f)
                     ) {
                         Text(
                             text = playerNoticeActionLabel(action),
-                            color = if (action == PlayerNoticeAction.RETRY) OnBackground else Color.White,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
                 onBack?.let { back ->
-                    TvClickableSurface(
+                    TvButton(
                         onClick = back,
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                        colors = ClickableSurfaceDefaults.colors(
-                            containerColor = Color.White.copy(alpha = 0.08f),
-                            focusedContainerColor = Color.White.copy(alpha = 0.18f)
-                        )
+                        shape = ButtonDefaults.shape(BrowseShapes.Control),
+                        colors = secondaryButtonColors(),
+                        border = focusRingButtonBorder(BrowseShapes.Control),
+                        scale = ButtonDefaults.scale(focusedScale = 1.035f)
                     ) {
                         Text(
-                            text = "Back",
-                            color = Color.White,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                            text = stringResource(R.string.player_back_to_menu),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(spacing.xs))
             Text(
                 text = if (contentType == "LIVE" && hasLastChannel) {
                     stringResource(R.string.player_error_live_hint)
                 } else {
                     stringResource(R.string.player_error_back)
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppColors.TextSecondary,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
