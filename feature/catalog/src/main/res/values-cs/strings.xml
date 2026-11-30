@@ -242,7 +242,6 @@
   <string name="library_load_more">Načíst další (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d položek v tomto uloženém zobrazení</string>
   <string name="library_saved_active_title">Uložená skupina</string>
-  <string name="library_saved_items_count">%1$d položek</string>
   <string name="library_saved_manage_action">Spravovat</string>
   <string name="library_saved_manage_hint">Podržte uloženou skupinu pro možnosti</string>
   <string name="library_saved_primary_hint">Návrat do úplné knihovny</string>

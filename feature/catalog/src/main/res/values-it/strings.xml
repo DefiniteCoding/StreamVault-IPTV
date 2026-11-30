@@ -242,7 +242,6 @@
   <string name="library_load_more">Carica altro (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elementi in questa vista salvata</string>
   <string name="library_saved_active_title">Gruppo salvato</string>
-  <string name="library_saved_items_count">%1$d elementi</string>
   <string name="library_saved_manage_action">Gestisci</string>
   <string name="library_saved_manage_hint">Mantieni un gruppo salvato per le opzioni</string>
   <string name="library_saved_primary_hint">Ritorna alla libreria completa</string>

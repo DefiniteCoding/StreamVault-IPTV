@@ -242,7 +242,6 @@
   <string name="library_load_more">Daha fazla yükle (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">Bu kayıtlı görünümde %1$d öğe</string>
   <string name="library_saved_active_title">Kayıtlı Grup</string>
-  <string name="library_saved_items_count">%1$d öğe</string>
   <string name="library_saved_manage_action">Yönet</string>
   <string name="library_saved_manage_hint">Seçenekler için kayıtlı bir grubu tutun</string>
   <string name="library_saved_primary_hint">Tam kütüphaneye dönün</string>

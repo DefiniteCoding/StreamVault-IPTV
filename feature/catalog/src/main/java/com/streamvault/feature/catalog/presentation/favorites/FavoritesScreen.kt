@@ -65,6 +65,7 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.presentation.components.SelectionChip
+import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
 import com.streamvault.feature.catalog.presentation.components.SelectionChipRow
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogActionButton
@@ -305,40 +306,39 @@ fun FavoritesScreen(
         SelectionChip(
             key = SavedLibraryPreset.ALL_SAVED.name,
             label = stringResource(R.string.saved_preset_all_saved),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.allSavedCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.allSavedCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.HOME_SHELF.name,
             label = stringResource(R.string.saved_preset_home_shelf),
-            supportingText = stringResource(
-                R.string.library_saved_items_count,
+            supportingText = savedItemsCountText(
                 visibleManagedGroups.count { it.isPromotedOnHome } + visibleRecentLive.size
             )
         ),
         SelectionChip(
             key = SavedLibraryPreset.WATCH_NEXT.name,
             label = stringResource(R.string.saved_preset_watch_next),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.watchNextCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.watchNextCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.LIVE_RECALL.name,
             label = stringResource(R.string.saved_preset_live_recall),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.liveRecallCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.liveRecallCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.MOVIES.name,
             label = stringResource(R.string.search_movies),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.movieCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.movieCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.SERIES.name,
             label = stringResource(R.string.search_series),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.seriesCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.seriesCount)
         ),
         SelectionChip(
             key = SavedLibraryPreset.CUSTOM_GROUPS.name,
             label = stringResource(R.string.saved_preset_custom_groups),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedPresetSummary.customGroupCount)
+            supportingText = savedItemsCountText(providerScopedPresetSummary.customGroupCount)
         )
     )
     val providerScopeChips = listOf(
@@ -357,22 +357,22 @@ fun FavoritesScreen(
         SelectionChip(
             key = SavedLibraryFilter.ALL.name,
             label = stringResource(R.string.search_all),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedSummary.totalItems)
+            supportingText = savedItemsCountText(providerScopedSummary.totalItems)
         ),
         SelectionChip(
             key = SavedLibraryFilter.LIVE.name,
             label = stringResource(R.string.search_live_tv),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedSummary.liveCount)
+            supportingText = savedItemsCountText(providerScopedSummary.liveCount)
         ),
         SelectionChip(
             key = SavedLibraryFilter.MOVIE.name,
             label = stringResource(R.string.search_movies),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedSummary.movieCount)
+            supportingText = savedItemsCountText(providerScopedSummary.movieCount)
         ),
         SelectionChip(
             key = SavedLibraryFilter.SERIES.name,
             label = stringResource(R.string.search_series),
-            supportingText = stringResource(R.string.library_saved_items_count, providerScopedSummary.seriesCount)
+            supportingText = savedItemsCountText(providerScopedSummary.seriesCount)
         )
     )
 
@@ -561,10 +561,7 @@ fun FavoritesScreen(
                                         SelectionChip(
                                             key = section.key,
                                             label = section.title,
-                                            supportingText = stringResource(
-                                                R.string.library_saved_items_count,
-                                                section.items.size
-                                            )
+                                            supportingText = savedItemsCountText(section.items.size)
                                         )
                                     },
                                     selectedKey = null,

@@ -242,7 +242,6 @@
   <string name="library_load_more">Charger plus (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d éléments dans cette vue enregistrée</string>
   <string name="library_saved_active_title">Groupe enregistré</string>
-  <string name="library_saved_items_count">%1$d articles</string>
   <string name="library_saved_manage_action">Gérer</string>
   <string name="library_saved_manage_hint">Conservez un groupe enregistré pour les options</string>
   <string name="library_saved_primary_hint">Revenir à la bibliothèque complète</string>

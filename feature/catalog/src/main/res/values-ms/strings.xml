@@ -242,7 +242,6 @@
   <string name="library_load_more">Muat lebih banyak (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d item dalam paparan tersimpan ini</string>
   <string name="library_saved_active_title">Kumpulan Tersimpan</string>
-  <string name="library_saved_items_count">%1$d item</string>
   <string name="library_saved_manage_action">Urus</string>
   <string name="library_saved_manage_hint">Tahan kumpulan tersimpan untuk pilihan</string>
   <string name="library_saved_primary_hint">Kembali ke pustaka penuh</string>

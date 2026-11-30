@@ -242,7 +242,6 @@
   <string name="library_load_more">تحميل المزيد (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d عناصر في هذا العرض المحفوظ</string>
   <string name="library_saved_active_title">المجموعة المحفوظة</string>
-  <string name="library_saved_items_count">%1$d عناصر</string>
   <string name="library_saved_manage_action">إدارة</string>
   <string name="library_saved_manage_hint">اضغط مطولًا على مجموعة محفوظة لعرض الخيارات</string>
   <string name="library_saved_primary_hint">العودة إلى المكتبة الكاملة</string>

@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
+import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
 import com.streamvault.feature.catalog.presentation.components.firstUnlockedHeroTitle
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
@@ -751,7 +752,7 @@ private fun SeriesVodContent(
                                 VodActionChip(
                                     key = "favorites",
                                     label = stringResource(R.string.favorites_title),
-                                    detail = stringResource(R.string.library_saved_items_count, favoriteSeries.size),
+                                    detail = savedItemsCountText(favoriteSeries.size),
                                     onClick = { onSelectCategory(uiState.favoriteCategoryKey) }
                                 )
                             )

@@ -282,7 +282,6 @@
   <string name="library_load_more">Load more (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d items in this saved view</string>
   <string name="library_saved_active_title">Saved Group</string>
-  <string name="library_saved_items_count">%1$d items</string>
   <string name="library_saved_manage_action">Manage</string>
   <string name="library_saved_manage_hint">Hold a saved group for options</string>
   <string name="library_saved_primary_hint">Return to the full library</string>

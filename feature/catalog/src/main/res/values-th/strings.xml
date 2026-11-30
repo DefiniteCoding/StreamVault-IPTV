@@ -242,7 +242,6 @@
   <string name="library_load_more">โหลดเพิ่มเติม (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d รายการในมุมมองที่บันทึกไว้</string>
   <string name="library_saved_active_title">กลุ่มที่บันทึกไว้</string>
-  <string name="library_saved_items_count">%1$d รายการ</string>
   <string name="library_saved_manage_action">จัดการ</string>
   <string name="library_saved_manage_hint">กดค้างที่กลุ่มที่บันทึกไว้เพื่อดูตัวเลือก</string>
   <string name="library_saved_primary_hint">กลับไปยังคลังทั้งหมด</string>

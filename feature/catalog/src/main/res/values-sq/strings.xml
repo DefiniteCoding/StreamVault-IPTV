@@ -242,7 +242,6 @@
   <string name="library_load_more">Ngarko më shumë (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elemente në këtë pamje të ruajtur</string>
   <string name="library_saved_active_title">Grup i ruajtur</string>
-  <string name="library_saved_items_count">%1$d elemente</string>
   <string name="library_saved_manage_action">Menaxho</string>
   <string name="library_saved_manage_hint">Mban shtypur një grup të ruajtur për opsionet</string>
   <string name="library_saved_primary_hint">Kthehu te biblioteka e plotë</string>

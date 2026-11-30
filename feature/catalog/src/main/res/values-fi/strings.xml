@@ -242,7 +242,6 @@
   <string name="library_load_more">Lataa lisää (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d kohdetta tässä tallennetussa näkymässä</string>
   <string name="library_saved_active_title">Tallennettu ryhmä</string>
-  <string name="library_saved_items_count">%1$d kohdetta</string>
   <string name="library_saved_manage_action">Hallitse</string>
   <string name="library_saved_manage_hint">Pidä tallennettua ryhmää vaihtoehtoja varten</string>
   <string name="library_saved_primary_hint">Palaa koko kirjastoon</string>

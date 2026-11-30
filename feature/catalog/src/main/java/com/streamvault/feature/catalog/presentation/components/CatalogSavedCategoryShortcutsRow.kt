@@ -22,6 +22,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -203,7 +204,7 @@ fun SavedCategoryShortcutsRow(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = stringResource(R.string.library_saved_items_count, shortcut.count),
+                            text = savedItemsCountText(shortcut.count),
                             style = MaterialTheme.typography.bodySmall,
                             color = OnSurfaceDim,
                             maxLines = 1
@@ -215,3 +216,7 @@ fun SavedCategoryShortcutsRow(
     }
 }
 
+/** Singular and plural forms differ in ru, ar and others, so a count never goes through a plain `%d items` string. */
+@Composable
+internal fun savedItemsCountText(count: Int): String =
+    pluralStringResource(R.plurals.vod_chip_items_count, count, count)

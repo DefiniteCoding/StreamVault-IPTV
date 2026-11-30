@@ -242,7 +242,6 @@
   <string name="library_load_more">さらに読み込む（%1$d/%2$d）</string>
   <string name="library_saved_active_summary">この保存済み表示には %1$d 件あります</string>
   <string name="library_saved_active_title">保存済みグループ</string>
-  <string name="library_saved_items_count">%1$d アイテム</string>
   <string name="library_saved_manage_action">管理</string>
   <string name="library_saved_manage_hint">保存済みグループを長押しするとオプションが表示されます</string>
   <string name="library_saved_primary_hint">完全なライブラリに戻る</string>

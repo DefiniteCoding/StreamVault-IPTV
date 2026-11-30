@@ -242,7 +242,6 @@
   <string name="library_load_more">Учитај још (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d ставки у овом сачуваном приказу</string>
   <string name="library_saved_active_title">Сачувана група</string>
-  <string name="library_saved_items_count">%1$d ставки</string>
   <string name="library_saved_manage_action">Управљај</string>
   <string name="library_saved_manage_hint">Задржите сачувану групу за опције</string>
   <string name="library_saved_primary_hint">Вратите се на целу библиотеку</string>
