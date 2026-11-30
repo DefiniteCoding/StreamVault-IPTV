@@ -586,8 +586,12 @@ private fun PosterCard(
                 .fillMaxHeight(0.52f)
                 .align(Alignment.BottomCenter)
                 .background(
+                    // The caption starts about 60% down this fade; a linear ramp left 40% of the artwork
+                    // under it (3.7:1 title over busy posters), so the scrim is solid from the midpoint.
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, AppColors.HeroBottom)
+                        0f to Color.Transparent,
+                        0.5f to AppColors.HeroBottom,
+                        1f to AppColors.HeroBottom
                     )
                 )
         )
