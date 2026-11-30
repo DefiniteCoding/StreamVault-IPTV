@@ -420,10 +420,9 @@ fun EpisodeCard(
                 focusedContentColor = AppColors.TextPrimary
             ),
             // SurfaceElevated sits only 1.07 to 1.4:1 off the page (1.12 on amoled_black), which left the card body
-            // melting into the background; SurfaceEmphasis is a step further, plus the same 1dp hairline as the other
-            // catalog cards. The focus ring replaces the hairline.
+            // melting into the background; SurfaceEmphasis is a step further. No stroke at rest (rule 14): the fill
+            // tells the card apart, and the focus ring is the only border.
             border = ClickableSurfaceDefaults.border(
-                border = Border(border = BorderStroke(1.dp, AppColors.Outline), shape = BrowseShapes.Panel),
                 focusedBorder = Border(
                     border = BorderStroke(FocusSpec.SelectableRingWidth, AppColors.Focus),
                     shape = BrowseShapes.Panel
