@@ -78,7 +78,6 @@ import androidx.tv.material3.*
 import com.streamvault.feature.provider.R
 import com.streamvault.feature.provider.api.ProviderBackupPreviewContent
 import com.streamvault.feature.provider.api.ProviderBackupPreviewRequest
-import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.provider.pairing.ProviderQrPairingState
 import com.streamvault.feature.provider.pairing.ProviderQrPairingStatus
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
@@ -170,8 +169,6 @@ fun ProviderSetupScreen(
     // Id of the provider whose stored values already seeded the form; survives recreation so
     // restored edits are not overwritten by a re-seed.
     var seededProviderId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val initialFocus = remember { FocusRequester() }
-    val isTelevisionDevice = rememberIsTelevisionDevice()
     var jellyfinQuickConnectCode by rememberSaveable { mutableStateOf("") }
     var fileImportError by rememberSaveable { mutableStateOf<String?>(null) }
     var handledInitialImportUri by rememberSaveable { mutableStateOf<String?>(null) }
@@ -463,12 +460,6 @@ fun ProviderSetupScreen(
         }
     }
 
-    LaunchedEffect(initialFocus, isTelevisionDevice) {
-        // Explicit entry focus (AGENTS rule 17): the first field. Skipped on phones so the
-        // soft keyboard does not open on entry.
-        if (isTelevisionDevice) runCatching { initialFocus.requestFocus() }
-    }
-
     // ?? Layout ????????????????????????????????????????????????????????????????
     BoxWithConstraints(
         modifier = Modifier
@@ -552,7 +543,6 @@ fun ProviderSetupScreen(
                         onSelectXtreamLiveSyncMode = viewModel::updateXtreamLiveSyncMode,
                         onSelectGuideSourcePolicy = viewModel::updateGuideSourcePolicy,
                         onSelectChannelLogoSourcePolicy = viewModel::updateChannelLogoSourcePolicy,
-                        initialFocusRequester = initialFocus,
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
@@ -621,7 +611,6 @@ fun ProviderSetupScreen(
                         onSelectXtreamLiveSyncMode = viewModel::updateXtreamLiveSyncMode,
                         onSelectGuideSourcePolicy = viewModel::updateGuideSourcePolicy,
                         onSelectChannelLogoSourcePolicy = viewModel::updateChannelLogoSourcePolicy,
-                        initialFocusRequester = initialFocus,
                         modifier = Modifier.weight(1f).fillMaxWidth()
                     )
                 }

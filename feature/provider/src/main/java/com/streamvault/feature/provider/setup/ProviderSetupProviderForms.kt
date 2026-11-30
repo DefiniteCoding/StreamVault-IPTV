@@ -111,7 +111,6 @@ internal fun ProviderFormContent(
     onSelectXtreamLiveSyncMode: (ProviderXtreamLiveSyncMode) -> Unit,
     onSelectGuideSourcePolicy: (GuideSourcePolicy) -> Unit,
     onSelectChannelLogoSourcePolicy: (ChannelLogoSourcePolicy) -> Unit,
-    initialFocusRequester: FocusRequester? = null,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -194,8 +193,7 @@ internal fun ProviderFormContent(
                 modifier = Modifier.focusRequester(firstFieldFocusRequester),
                 value = name,
                 onValueChange = onNameChange,
-                placeholder = stringResource(R.string.setup_name_hint),
-                modifier = if (initialFocusRequester != null) Modifier.focusRequester(initialFocusRequester) else Modifier
+                placeholder = stringResource(R.string.setup_name_hint)
             )
             if (!uiState.isEditing) {
                 PhonePairingCard(
