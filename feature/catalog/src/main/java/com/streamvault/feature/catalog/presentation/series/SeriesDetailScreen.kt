@@ -351,7 +351,9 @@ private fun SeriesDetailContent(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.Transparent,
+                            // Light themes carry dark text up to the top edge, so a transparent start leaves it
+                            // on raw artwork (1.15:1 chips, 2.35:1 title over black). Dark themes keep the fade-in.
+                            if (AppColors.current.isLight) AppColors.HeroTop else Color.Transparent,
                             AppColors.HeroTop,
                             AppColors.HeroBottom
                         )
