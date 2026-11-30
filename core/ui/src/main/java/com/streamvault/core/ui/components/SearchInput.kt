@@ -294,7 +294,7 @@ data class InputFieldColors(
     val cursor: Color
 )
 
-fun inputFieldColors(palette: AppPalette, focused: Boolean): InputFieldColors =
+fun inputFieldColors(palette: AppPalette, focused: Boolean, extraBackdrops: List<Color> = emptyList()): InputFieldColors =
     if (focused) {
         InputFieldColors(
             container = palette.selectedContainer,
@@ -304,7 +304,7 @@ fun inputFieldColors(palette: AppPalette, focused: Boolean): InputFieldColors =
             cursor = palette.onSelectedContainer
         )
     } else {
-        restInputFieldColors(palette)
+        restInputFieldColors(palette, extraBackdrops)
     }
 
 private const val INPUT_FILL_CONTRAST = 3f
@@ -315,9 +315,11 @@ private const val SHADE_STEP = 0.01f
 // An input has no stroke at rest (rule 14), so its fill alone marks it and holds 3:1 (rule 7) against the canvas and
 // the surface it sits on. controlContainer stays the lighter fill of buttons and chips, which carry a label.
 // Ink is then pulled toward the strongest ink the fill allows, because textSecondary falls under 4.5:1 on it.
-internal fun restInputFieldColors(palette: AppPalette): InputFieldColors {
-    val container = shadeUntil(palette.controlContainer, palette.textPrimary) {
-        contrastRatio(it, palette.canvas) >= INPUT_FILL_CONTRAST && contrastRatio(it, palette.surface) >= INPUT_FILL_CONTRAST
+// [extraBackdrops] are surfaces beyond canvas and surface that the field must also hold 3:1 on (a dialog body).
+internal fun restInputFieldColors(palette: AppPalette, extraBackdrops: List<Color> = emptyList()): InputFieldColors {
+    val backdrops = listOf(palette.canvas, palette.surface) + extraBackdrops
+    val container = shadeUntil(palette.controlContainer, palette.textPrimary) { fill ->
+        backdrops.all { contrastRatio(fill, it) >= INPUT_FILL_CONTRAST }
     }
     val strongest = contentOnColor(container)
     val value = shadeUntil(palette.textPrimary, strongest) { contrastRatio(it, container) >= INPUT_VALUE_CONTRAST }

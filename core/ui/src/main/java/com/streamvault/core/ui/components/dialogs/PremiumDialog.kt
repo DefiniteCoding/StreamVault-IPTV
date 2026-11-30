@@ -33,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
@@ -89,6 +91,16 @@ private fun Modifier.clipBleed(inset: Dp): Modifier = layout { measurable, const
 
 private val dialogPalette: AppPalette
     @Composable get() = if (LocalBrowseVisuals.current) BrowseColors.current else AppColors.current
+
+/**
+ * Backdrops under a text field at the top of a [PremiumDialog] body: the plain elevated surface and the brand-tinted
+ * gradient start, halfway faded where a field below the title sits. A field in the dialog passes these to
+ * `inputFieldColors` so its fill holds 3:1 on them.
+ */
+fun premiumDialogFieldBackdrops(palette: AppPalette): List<Color> {
+    val tintedTop = palette.brandMuted.copy(alpha = 0.18f).compositeOver(palette.surfaceElevated)
+    return listOf(palette.surfaceElevated, lerp(tintedTop, palette.surfaceElevated, 0.5f))
+}
 
 @Composable
 fun PremiumDialog(

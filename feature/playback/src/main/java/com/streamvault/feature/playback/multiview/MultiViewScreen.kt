@@ -88,6 +88,10 @@ import com.streamvault.core.ui.components.dialogs.PinEntryDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogActionButton
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
+import com.streamvault.core.ui.components.dialogs.premiumDialogFieldBackdrops
+import com.streamvault.core.ui.components.inputFieldColors
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.player.PlayerRenderSurfaceType
 import com.streamvault.player.PlayerSurfaceResizeMode
@@ -819,6 +823,11 @@ private fun ReplaceSlotDialog(
             // Read inside the dialog content: out here it would be the parent window's manager and move focus
             // among the slots behind the dialog.
             val focusManager = LocalFocusManager.current
+            val palette = BrowseColors.current
+            var searchFocused by remember { mutableStateOf(false) }
+            val searchColors = remember(palette, searchFocused) {
+                inputFieldColors(palette, searchFocused, premiumDialogFieldBackdrops(palette))
+            }
             // Search bar
             BasicTextField(
                 value = searchQuery,
@@ -835,11 +844,13 @@ private fun ReplaceSlotDialog(
                             else -> false
                         }
                     }
-                    .background(Color.White.copy(alpha = 0.07f), BrowseShapes.Artwork)
+                    .onFocusChanged { searchFocused = it.isFocused }
+                    .background(searchColors.container, BrowseShapes.Artwork)
+                    .then(if (searchFocused) Modifier.border(2.dp, FocusBorder, BrowseShapes.Artwork) else Modifier)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = searchColors.text),
                 singleLine = true,
-                cursorBrush = SolidColor(Primary),
+                cursorBrush = SolidColor(searchColors.cursor),
                 decorationBox = { innerTextField ->
                     Box {
                         if (searchQuery.isEmpty()) {
@@ -847,7 +858,7 @@ private fun ReplaceSlotDialog(
                                 text = stringResource(
                                     if (selectedCategory == null) R.string.multiview_search_categories_hint else R.string.multiview_search_channels_hint
                                 ),
-                                color = Color.White.copy(alpha = 0.38f),
+                                color = searchColors.placeholder,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -874,7 +885,7 @@ private fun ReplaceSlotDialog(
                     if (filtered.isEmpty()) {
                         Text(
                             text = stringResource(R.string.multiview_no_categories),
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = palette.textSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
@@ -905,7 +916,7 @@ private fun ReplaceSlotDialog(
                     if (filtered.isEmpty() && !pickerState.isLoading) {
                         Text(
                             text = stringResource(R.string.multiview_no_channels),
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = palette.textSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
