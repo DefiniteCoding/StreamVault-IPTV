@@ -395,7 +395,8 @@ fun EpisodeCard(
     onClick: () -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
-    fallbackImageUrl: String? = null
+    fallbackImageUrl: String? = null,
+    hasVersionRowBelow: Boolean = false
 ) {
     val cardFocus = remember { FocusRequester() }
     val downloadFocus = remember { FocusRequester() }
@@ -508,10 +509,10 @@ fun EpisodeCard(
                 .padding(end = EpisodeDownloadInset, bottom = EpisodeDownloadInset)
                 .size(EpisodeDownloadSize)
                 .focusRequester(downloadFocus)
-                // The icon is the last stop: Down stays put (rule 18), Up returns to its card.
+                // Up returns to its card. Down stays put (rule 18) unless a version row sits below, which Down must reach.
                 .focusProperties {
                     up = cardFocus
-                    down = FocusRequester.Cancel
+                    if (!hasVersionRowBelow) down = FocusRequester.Cancel
                 },
             scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale),
             shape = ButtonDefaults.shape(shape = CircleShape),

@@ -646,16 +646,18 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                             modifier = Modifier.width(EpisodeCardWidth),
                             verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
                         ) {
+                            val versions = episode.slot()?.let(episodeVersions::get)
                             EpisodeCard(
                                 episode = episode,
                                 fallbackImageUrl = fallbackCover,
+                                hasVersionRowBelow = versions != null,
                                 onClick = { onEpisodeClick(episode) },
                                 onDownload = { onDownloadEpisode(episode) }
                             )
-                            episode.slot()?.let(episodeVersions::get)?.let { versions ->
+                            versions?.let { episodeVersionList ->
                                 EpisodeVersionSelector(
                                     selected = episode,
-                                    versions = versions,
+                                    versions = episodeVersionList,
                                     seriesVersions = series.variants,
                                     onSelect = onSelectEpisodeVersion
                                 )
