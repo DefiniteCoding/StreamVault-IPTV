@@ -52,7 +52,6 @@ import com.streamvault.core.ui.design.AppPalette
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
-import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.LocalBrowseVisuals
 import com.streamvault.core.ui.design.contentOnColor
@@ -67,6 +66,12 @@ import kotlinx.coroutines.launch
 internal val LocalDialogCanInteract = compositionLocalOf { true }
 
 private val ScrollFadeHeight = 16.dp
+
+/**
+ * Room a focused full-width dialog button needs around the body: half the scale growth of a ~800 px button at the
+ * 1.06 focus scale (about 24 px) plus the 3dp ring, which the shared FocusOverflowPadding of 8dp does not cover.
+ */
+private val DialogBodyFocusBleed = 16.dp
 
 /**
  * Grows the clip bounds by [inset] on every side without changing the space the node takes in its parent, so
@@ -311,7 +316,7 @@ private fun ColumnScope.PremiumDialogScrollableBody(
             .weight(1f, fill = false)
             .heightIn(max = maxHeight)
             .fillMaxWidth()
-            .clipBleed(FocusOverflowPadding)
+            .clipBleed(DialogBodyFocusBleed)
             .focusGroup()
             .then(
                 // Bodies with a hint hold text that cannot take focus, so the D-pad has to scroll them. Elsewhere
@@ -326,7 +331,7 @@ private fun ColumnScope.PremiumDialogScrollableBody(
                 .verticalScroll(scrollState)
         ) {
             Column(
-                modifier = Modifier.padding(FocusOverflowPadding),
+                modifier = Modifier.padding(DialogBodyFocusBleed),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content
             )
