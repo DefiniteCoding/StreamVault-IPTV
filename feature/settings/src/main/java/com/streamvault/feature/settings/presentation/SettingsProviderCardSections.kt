@@ -12,6 +12,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -172,7 +174,9 @@ public fun ProviderActionButtons(
     onParentalControl: () -> Unit,
     targetItemId: String? = null,
     targetFocusModifier: Modifier = Modifier,
+    primaryFocusRequester: FocusRequester? = null,
 ) {
+    val primaryModifier = primaryFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!isActive) {
             ProviderActionButton(
@@ -183,14 +187,14 @@ public fun ProviderActionButtons(
                 },
                 primary = true,
                 onClick = if (liveOnboardingIncomplete) onRefresh else onConnect,
-                modifier = if (targetItemId == "sources.sync") targetFocusModifier else Modifier,
+                modifier = (if (targetItemId == "sources.sync") targetFocusModifier else Modifier).then(primaryModifier),
             )
         } else {
             ProviderActionButton(
                 label = if (isSyncing) stringResource(R.string.settings_syncing_btn) else stringResource(R.string.settings_sync_btn),
                 primary = true,
                 onClick = onRefresh,
-                modifier = if (targetItemId == "sources.sync") targetFocusModifier else Modifier,
+                modifier = (if (targetItemId == "sources.sync") targetFocusModifier else Modifier).then(primaryModifier),
             )
         }
 
