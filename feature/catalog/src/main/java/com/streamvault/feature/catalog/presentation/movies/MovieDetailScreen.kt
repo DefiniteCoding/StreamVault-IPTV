@@ -224,8 +224,10 @@ private fun MovieDetailContent(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val isTelevisionDevice = rememberIsTelevisionDevice()
+    // Picking another version swaps the movie id; keying on the version group keeps focus on the chip instead of
+    // sending it back to Play.
     val playButtonModifier = Modifier.initialFocusTarget(
-        key = movie.id,
+        key = movie.logicalGroupId?.takeIf { it.isNotBlank() } ?: movie.id,
         tag = "MovieDetailScreen",
         target = "Play button"
     )
