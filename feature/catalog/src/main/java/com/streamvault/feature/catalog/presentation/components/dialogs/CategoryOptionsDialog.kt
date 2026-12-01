@@ -3,6 +3,7 @@ package com.streamvault.feature.catalog.presentation.components.dialogs
 import com.streamvault.feature.catalog.presentation.components.localizedName
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.focusRingButtonBorder
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
@@ -16,7 +17,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -61,7 +65,11 @@ fun CategoryOptionsDialog(
 ) {
     var canInteract by remember { mutableStateOf(false) }
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
+    val actionsFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
+        // Every action is secondary, so initial focus goes to the first row. Requesting a focus group moves focus to
+        // its first focusable child, which spares tracking which of the optional rows is present (Cancel if none).
+        actionsFocusRequester.requestFocusSafely(tag = "CategoryOptionsDialog", target = "first action")
         delay(500)
         canInteract = true
     }
@@ -94,6 +102,8 @@ fun CategoryOptionsDialog(
         ) {
             Column(
                 modifier = Modifier
+                    .focusRequester(actionsFocusRequester)
+                    .focusGroup()
                     .background(
                         Brush.verticalGradient(
                             listOf(
