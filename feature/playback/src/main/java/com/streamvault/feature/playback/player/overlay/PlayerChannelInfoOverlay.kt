@@ -261,7 +261,6 @@ fun ChannelInfoOverlay(
                 onOpenVariants = onOpenVariants,
                 onOpenStreamFormats = onOpenStreamFormats,
                 onOpenAudioVideoSync = onOpenAudioVideoSync,
-                onEnterPictureInPicture = onEnterPictureInPicture,
                 onCast = onCast,
                 onStopCasting = onStopCasting
             )
