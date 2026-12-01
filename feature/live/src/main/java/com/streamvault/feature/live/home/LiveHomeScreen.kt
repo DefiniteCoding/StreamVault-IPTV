@@ -22,6 +22,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.input.key.*
@@ -480,14 +481,11 @@ fun LiveHomeScreen(
                 val categoryFocusRequesters = remember { mutableMapOf<Long, FocusRequester>() }
                 val channelFocusRequesters = remember { mutableMapOf<Long, FocusRequester>() }
                 val categoryListState = rememberLazyListState()
-                val visibleCategories = remember(uiState.categories, uiState.categorySearchQuery) {
-                    uiState.categories
-                        .asSequence()
-                        .filter {
-                            uiState.categorySearchQuery.isEmpty() ||
-                                it.name.contains(uiState.categorySearchQuery, ignoreCase = true)
-                        }
-                        .toList()
+                val resources = LocalContext.current.resources
+                val visibleCategories = remember(uiState.categories, uiState.categorySearchQuery, resources) {
+                    uiState.categories.filter {
+                        categoryMatchesSearch(uiState.categorySearchQuery, it.name, it.localizedName(resources))
+                    }
                 }
                 val listCategories = remember(visibleCategories) { visibleCategories.withoutFilterPillCategories() }
                 val isCategoryLocked: (Category) -> Boolean = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds) {

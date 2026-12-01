@@ -33,3 +33,9 @@ fun recentCategoryName(): String = stringResource(R.string.category_name_recent)
 
 @Composable
 fun allChannelsCategoryName(): String = stringResource(R.string.category_name_all_channels)
+
+fun favoritesCategoryName(resources: Resources): String = resources.getString(R.string.category_name_favorites)
+
+fun recentCategoryName(resources: Resources): String = resources.getString(R.string.category_name_recent)
+
+fun allChannelsCategoryName(resources: Resources): String = resources.getString(R.string.category_name_all_channels)
