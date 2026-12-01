@@ -279,6 +279,57 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `partial results hidden by filters while the search failed stay filtered-empty and removable`() = runTest {
+        whenever(providerRepository.getActiveProvider()).thenReturn(
+            flowOf(Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test"))
+        )
+        whenever(searchContent.invoke(any(), any(), any(), any())).thenReturn(
+            flowOf(
+                SearchContentResult(
+                    channels = listOf(
+                        Channel(id = 1L, name = "Shop One", streamUrl = "http://stream/1", providerId = 5L, categoryId = 10L)
+                    ),
+                    isPartialResult = true,
+                    searchFailed = true
+                )
+            )
+        )
+
+        viewModel = SearchViewModel(
+            providerRepository,
+            searchContent,
+            preferencesRepository,
+            parentalControlManager,
+            favoriteRepository,
+            categoryRepository,
+            recordingManager,
+            com.streamvault.feature.catalog.presentation.NoopTraktFavorites()
+        )
+
+        val collectorJob = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        viewModel.onQueryChange("shop")
+        testScheduler.advanceTimeBy(400)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.filteredEmpty).isFalse()
+
+        viewModel.applyFilters(SearchFilters(categories = setOf("no-such-category")))
+        advanceUntilIdle()
+
+        val filtered = viewModel.uiState.value
+        assertThat(filtered.hasSearchError).isTrue()
+        assertThat(filtered.isEmpty).isTrue()
+        assertThat(filtered.filteredEmpty).isTrue()
+
+        viewModel.applyFilters(SearchFilters())
+        advanceUntilIdle()
+
+        assertThat(viewModel.uiState.value.channels.map { it.id }).containsExactly(1L)
+        assertThat(viewModel.uiState.value.filteredEmpty).isFalse()
+        collectorJob.cancel()
+    }
+
+    @Test
     fun `movie favorite action also syncs its TMDB id to Trakt`() = runTest {
         val provider = Provider(id = 5L, name = "Provider", type = ProviderType.M3U, serverUrl = "http://test")
         whenever(providerRepository.getActiveProvider()).thenReturn(flowOf(provider))
