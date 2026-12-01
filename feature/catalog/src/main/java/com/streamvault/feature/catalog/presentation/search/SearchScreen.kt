@@ -1350,7 +1350,6 @@ private fun SearchHintKeyCap(key: SearchHintKey) {
 // Width of the input and recents column. Results get the rest of the row, so the grids size from it.
 private val SearchInputPaneWidth = 240.dp
 private val SearchPaneGap = 24.dp
-private const val SearchRecentLimit = 8
 private const val REMOVE_FILTERS_FOCUS_TIMEOUT_MS = 1_000L
 
 private enum class SearchRefinementSheet { SORT, FILTERS }
@@ -1436,7 +1435,7 @@ private fun SearchInputPane(
                     onClick = onClearRecentQueries
                 )
             }
-            recentQueries.take(SearchRecentLimit).forEach { recentQuery ->
+            recentQueries.forEach { recentQuery ->
                 key(recentQuery) {
                     val recentQueryDescription = stringResource(R.string.a11y_recent_search, recentQuery)
                     val isCurrent = recentQuery.equals(query, ignoreCase = true)
