@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">포털 사용자 이름(선택 사항)</string>
     <string name="setup_stalker_portal_username">포털 사용자 이름</string>
     <string name="setup_stalker_portal_password_optional">포털 비밀번호(선택 사항)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC 주소(선택 사항)</string>
     <string name="setup_stalker_portal_password">포털 비밀번호</string>
     <string name="setup_stalker_mag_type_hint">MAG 유형(선택 사항)</string>
     <string name="setup_stalker_timezone_hint">시간대(선택 사항)</string>

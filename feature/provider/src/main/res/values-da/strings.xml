@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">Portalbrugernavn (valgfrit)</string>
     <string name="setup_stalker_portal_username">Portalbrugernavn</string>
     <string name="setup_stalker_portal_password_optional">Portaladgangskode (valgfrit)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-adresse (valgfrit)</string>
     <string name="setup_stalker_portal_password">Portaladgangskode</string>
     <string name="setup_stalker_mag_type_hint">MAG-type (valgfrit)</string>
     <string name="setup_stalker_timezone_hint">Tidszone (valgfrit)</string>

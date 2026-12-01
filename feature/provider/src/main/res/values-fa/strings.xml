@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">نام کاربری پورتال (اختیاری)</string>
     <string name="setup_stalker_portal_username">نام کاربری پورتال</string>
     <string name="setup_stalker_portal_password_optional">گذرواژه پورتال (اختیاری)</string>
+    <string name="setup_stalker_mac_optional_hint">نشانی MAC (اختیاری)</string>
     <string name="setup_stalker_portal_password">گذرواژه پورتال</string>
     <string name="setup_stalker_mag_type_hint">نوع MAG (اختیاری)</string>
     <string name="setup_stalker_timezone_hint">منطقه زمانی (اختیاری)</string>

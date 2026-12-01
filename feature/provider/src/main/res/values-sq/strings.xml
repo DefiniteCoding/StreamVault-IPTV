@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">Emri i përdoruesit të portalit (opsionale)</string>
     <string name="setup_stalker_portal_username">Emri i përdoruesit të portalit</string>
     <string name="setup_stalker_portal_password_optional">Fjalëkalimi i portalit (opsionale)</string>
+    <string name="setup_stalker_mac_optional_hint">Adresa MAC (opsionale)</string>
     <string name="setup_stalker_portal_password">Fjalëkalimi i portalit</string>
     <string name="setup_stalker_mag_type_hint">Lloji MAG (opsionale)</string>
     <string name="setup_stalker_timezone_hint">Zona kohore (opsionale)</string>

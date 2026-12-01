@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">Portál felhasználóneve (opcionális)</string>
     <string name="setup_stalker_portal_username">Portál felhasználóneve</string>
     <string name="setup_stalker_portal_password_optional">Portál jelszava (opcionális)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-cím (opcionális)</string>
     <string name="setup_stalker_portal_password">Portál jelszava</string>
     <string name="setup_stalker_mag_type_hint">MAG-típus (opcionális)</string>
     <string name="setup_stalker_timezone_hint">Időzóna (opcionális)</string>

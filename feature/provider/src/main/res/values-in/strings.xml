@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">Nama pengguna portal (opsional)</string>
     <string name="setup_stalker_portal_username">Nama pengguna portal</string>
     <string name="setup_stalker_portal_password_optional">Kata sandi portal (opsional)</string>
+    <string name="setup_stalker_mac_optional_hint">Alamat MAC (opsional)</string>
     <string name="setup_stalker_portal_password">Kata sandi portal</string>
     <string name="setup_stalker_mag_type_hint">Tipe MAG (opsional)</string>
     <string name="setup_stalker_timezone_hint">Zona waktu (opsional)</string>
