@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Icon
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
@@ -171,7 +172,8 @@ internal fun SourceTypeCard(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (selected) BrowseColors.OnSelectedContainer else OnSurfaceDim,
-                maxLines = 2
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
