@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
@@ -220,7 +221,11 @@ fun DetailFavoriteButton(
     )
 }
 
-/** Version picker entry: selected is the tonal container (never a second filled-brand button next to Play). */
+/**
+ * Version picker entry: selected is the tonal container (never a second filled-brand button next to Play).
+ * The pale selected fill cannot hold the 3:1 focus ring against itself, so a focused selected entry swaps to the
+ * focused tonal fill like its neighbours; the check keeps the selection visible without color.
+ */
 @Composable
 fun DetailVariantButton(
     label: String,
@@ -235,11 +240,19 @@ fun DetailVariantButton(
         colors = ButtonDefaults.colors(
             containerColor = if (selected) AppColors.SelectedContainer else AppColors.ControlContainer,
             contentColor = if (selected) AppColors.OnSelectedContainer else AppColors.TextPrimary,
-            focusedContainerColor = if (selected) AppColors.SelectedContainer else AppColors.SurfaceAccent,
-            focusedContentColor = if (selected) AppColors.OnSelectedContainer else AppColors.TextPrimary
+            focusedContainerColor = AppColors.SurfaceAccent,
+            focusedContentColor = AppColors.TextPrimary
         ),
         border = focusRingButtonBorder(BrowseShapes.Control)
     ) {
+        if (selected) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = stringResource(R.string.a11y_selected),
+                modifier = Modifier.size(ButtonDefaults.IconSize)
+            )
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        }
         Text(
             text = label,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

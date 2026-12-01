@@ -62,10 +62,11 @@ class BrowsePaletteContrastTest {
                 println("VOD $id $pair=$ratio")
                 assertTrue("$id $pair $ratio", ratio >= 4.5f)
             }
+            // A focused selected version button uses the SurfaceAccent fill, so the ring is never drawn on
+            // SelectedContainer here (see DetailVariantButton).
             listOf(
                 "ControlContainer" to palette.controlContainer,
                 "SurfaceAccent" to palette.surfaceAccent,
-                "SelectedContainer" to palette.selectedContainer,
                 "Canvas" to palette.canvas
             ).forEach { (token, background) ->
                 val ratio = contrast(palette.focus, background)
