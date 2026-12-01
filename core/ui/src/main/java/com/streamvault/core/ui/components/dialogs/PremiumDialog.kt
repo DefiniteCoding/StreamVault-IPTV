@@ -418,7 +418,7 @@ internal fun premiumDialogButtonColors(
             browseVisuals -> palette.textPrimary
             else -> palette.focus
         },
-        // Disabled keeps the secondary fill so the button stays visible instead of vanishing into the dialog.
+        // Disabled uses surfaceAccent, not the resting controlContainer, so the button stays visible instead of vanishing into the dialog.
         disabledContainer = palette.surfaceAccent,
         // The browse palette already lifts textTertiary toward textSecondary; the raw app palette's is too dim.
         disabledContent = if (browseVisuals) palette.textTertiary else palette.textSecondary

@@ -216,7 +216,6 @@ class SearchViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    /** Search results as returned by the use case, before the user's sort and filters. */
     @OptIn(FlowPreview::class)
     private val searchFilterParams = combine(
         searchProviderWithHiddenCategoryIds,
@@ -238,6 +237,7 @@ class SearchViewModel @Inject constructor(
         )
     }
 
+    /** Search results as returned by the use case, before the user's sort and filters. */
     val unrefinedState: StateFlow<SearchUiState> = searchFilterParams
         .distinctUntilChanged().flatMapLatest { params ->
         val provider = params.provider
