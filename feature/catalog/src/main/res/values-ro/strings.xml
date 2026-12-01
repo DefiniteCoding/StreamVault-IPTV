@@ -242,7 +242,6 @@
   <string name="library_load_more">Încarcă mai multe (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elemente în această vizualizare salvată</string>
   <string name="library_saved_active_title">Grup salvat</string>
-  <string name="library_saved_items_count">%1$d articole</string>
   <string name="library_saved_manage_action">Gestionează</string>
   <string name="library_saved_manage_hint">Ține apăsat pe un grup salvat pentru opțiuni</string>
   <string name="library_saved_primary_hint">Reveniți la biblioteca completă</string>

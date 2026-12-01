@@ -1,5 +1,6 @@
 package com.streamvault.core.ui.components
 
+import com.streamvault.core.ui.components.dialogs.premiumDialogFieldBackdrops
 import org.junit.Test
 
 /** Checks the inks [inputFieldColors] draws in every theme, at rest and focused (tonal selected fill plus ring, rule 15). */
@@ -41,6 +42,22 @@ class SearchInputContrastTest {
         pageBackdrops(browse).forEach { (where, backdrop) ->
             expect("focus ring against $where", browse.focus, backdrop, NON_TEXT_CONTRAST)
             expect("focused container against $where", focused.container, backdrop, NON_TEXT_CONTRAST)
+        }
+    }
+
+    // The multiview picker draws its search field inside PremiumDialog, whose body is surfaceElevated with a
+    // brandMuted tint fading out over the top: not a page backdrop, so it is checked here.
+    @Test
+    fun `field and focus ring hold 3 to 1 on the dialog backdrop`() = checkEveryBrowsePalette { browse ->
+        val backdrops = premiumDialogFieldBackdrops(browse)
+        val rest = inputFieldColors(browse, focused = false, backdrops)
+        val focused = inputFieldColors(browse, focused = true, backdrops)
+        expect("rest text on container", rest.text, rest.container, TEXT_CONTRAST)
+        expect("rest placeholder on container", rest.placeholder, rest.container, TEXT_CONTRAST)
+        backdrops.forEachIndexed { index, backdrop ->
+            expect("rest container against dialog backdrop $index", rest.container, backdrop, NON_TEXT_CONTRAST)
+            expect("focused container against dialog backdrop $index", focused.container, backdrop, NON_TEXT_CONTRAST)
+            expect("focus ring against dialog backdrop $index", browse.focus, backdrop, NON_TEXT_CONTRAST)
         }
     }
 

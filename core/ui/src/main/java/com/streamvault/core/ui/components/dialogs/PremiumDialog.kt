@@ -13,12 +13,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
@@ -50,7 +64,6 @@ import com.streamvault.core.ui.design.AppPalette
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
-import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.LocalBrowseVisuals
 import com.streamvault.core.ui.design.contentOnColor
@@ -65,6 +78,12 @@ import kotlinx.coroutines.launch
 internal val LocalDialogCanInteract = compositionLocalOf { true }
 
 private val ScrollFadeHeight = 16.dp
+
+/**
+ * Room a focused full-width dialog button needs around the body: half the scale growth of a ~800 px button at the
+ * 1.06 focus scale (about 24 px) plus the 3dp ring, which the shared FocusOverflowPadding of 8dp does not cover.
+ */
+private val DialogBodyFocusBleed = 16.dp
 
 /**
  * Grows the clip bounds by [inset] on every side without changing the space the node takes in its parent, so
@@ -89,6 +108,16 @@ private fun Modifier.clipBleed(inset: Dp): Modifier = layout { measurable, const
 
 private val dialogPalette: AppPalette
     @Composable get() = if (LocalBrowseVisuals.current) BrowseColors.current else AppColors.current
+
+/**
+ * Backdrops under a text field at the top of a [PremiumDialog] body: the plain elevated surface and the brand-tinted
+ * gradient start, halfway faded where a field below the title sits. A field in the dialog passes these to
+ * `inputFieldColors` so its fill holds 3:1 on them.
+ */
+fun premiumDialogFieldBackdrops(palette: AppPalette): List<Color> {
+    val tintedTop = palette.brandMuted.copy(alpha = 0.18f).compositeOver(palette.surfaceElevated)
+    return listOf(palette.surfaceElevated, lerp(tintedTop, palette.surfaceElevated, 0.5f))
+}
 
 @Composable
 fun PremiumDialog(
@@ -299,7 +328,7 @@ private fun ColumnScope.PremiumDialogScrollableBody(
             .weight(1f, fill = false)
             .heightIn(max = maxHeight)
             .fillMaxWidth()
-            .clipBleed(FocusOverflowPadding)
+            .clipBleed(DialogBodyFocusBleed)
             .focusGroup()
             .then(
                 // Bodies with a hint hold text that cannot take focus, so the D-pad has to scroll them. Elsewhere
@@ -314,7 +343,7 @@ private fun ColumnScope.PremiumDialogScrollableBody(
                 .verticalScroll(scrollState)
         ) {
             Column(
-                modifier = Modifier.padding(FocusOverflowPadding),
+                modifier = Modifier.padding(DialogBodyFocusBleed),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content
             )
@@ -441,6 +470,81 @@ fun PremiumDialogActionButton(
             text = label,
             style = MaterialTheme.typography.labelLarge
         )
+    }
+}
+
+/**
+ * A full-width secondary row that toggles [checked]. The box shows state by shape (brand fill with a check versus an
+ * empty box), and focus is the same ring and tonal change as [PremiumDialogActionButton].
+ */
+@Composable
+fun PremiumDialogCheckRow(
+    label: String,
+    checked: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val canInteract = LocalDialogCanInteract.current
+    val palette = dialogPalette
+    val buttonColors = premiumDialogButtonColors(
+        palette = palette,
+        browseVisuals = LocalBrowseVisuals.current,
+        destructive = false,
+        emphasized = false,
+        destructiveRestAlpha = ActionButtonDestructiveAlpha
+    )
+
+    Button(
+        onClick = { if (canInteract) onToggle() },
+        modifier = modifier
+            .fillMaxWidth()
+            .mouseClickable(onClick = { if (canInteract) onToggle() })
+            .semantics {
+                role = Role.Checkbox
+                // The platform announces On and Off itself, so no new string is needed.
+                toggleableState = if (checked) ToggleableState.On else ToggleableState.Off
+            },
+        shape = if (LocalBrowseVisuals.current) ButtonDefaults.shape(BrowseShapes.Control) else ButtonDefaults.shape(),
+        colors = buttonColors.toButtonColors(),
+        border = ButtonDefaults.border(
+            focusedBorder = androidx.tv.material3.Border(
+                border = BorderStroke(if (LocalBrowseVisuals.current) BrowseFocusSpec.SelectableRingWidth else FocusSpec.BorderWidth, palette.focus)
+            )
+        ),
+        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            val boxShape = RoundedCornerShape(6.dp)
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(boxShape)
+                    // The outline holds 3:1 on the row fill in every theme; the brand fill alone fell to 2.8:1 on vintage.
+                    .then(if (checked) Modifier.background(palette.brand) else Modifier)
+                    .border(2.dp, palette.textSecondary, boxShape),
+                contentAlignment = Alignment.Center
+            ) {
+                if (checked) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = contentOnColor(palette.brand),
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
     }
 }
 

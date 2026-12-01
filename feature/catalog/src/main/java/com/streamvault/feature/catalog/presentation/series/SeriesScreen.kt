@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
+import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
 import com.streamvault.feature.catalog.presentation.components.firstUnlockedHeroTitle
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
@@ -97,6 +98,7 @@ import com.streamvault.feature.catalog.presentation.components.toVodHeroModel
 import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
 import com.streamvault.core.ui.design.FocusRestoreHost
 import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
+import com.streamvault.core.ui.design.focusDownTo
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.rememberGridToTopScroller
 import com.streamvault.core.ui.design.scrollGridToTopOnFirstRowFocus
@@ -751,7 +753,7 @@ private fun SeriesVodContent(
                                 VodActionChip(
                                     key = "favorites",
                                     label = stringResource(R.string.favorites_title),
-                                    detail = stringResource(R.string.library_saved_items_count, favoriteSeries.size),
+                                    detail = savedItemsCountText(favoriteSeries.size),
                                     onClick = { onSelectCategory(uiState.favoriteCategoryKey) }
                                 )
                             )
@@ -1028,7 +1030,9 @@ private fun SeriesVodContent(
                 // A sort without a chip is set through the dialog, so the pill names it; chip sorts show on the chips.
                 val sortInDialog = selectedSortBy.takeIf { sort -> inlineSortChips.none { it.key == sort.name } }
                 VodFilterRow(
-                    modifier = Modifier.scrollGridToTopOnFocus(modernGridState),
+                    modifier = Modifier
+                        .scrollGridToTopOnFocus(modernGridState)
+                        .focusDownTo(initialFocusRequester.takeIf { showSearchBar }),
                     leadingActions = listOf(
                         VodActionChip(
                             key = "back_home",
@@ -1040,7 +1044,11 @@ private fun SeriesVodContent(
                             label = stringResource(
                                 if (showSearchBar) R.string.library_action_hide_search else R.string.search_title
                             ),
-                            onClick = { showSearchBar = !showSearchBar }
+                            onClick = {
+                                // A hidden field must not leave its query filtering the grid.
+                                if (showSearchBar) onSearchQueryChange("")
+                                showSearchBar = !showSearchBar
+                            }
                         )
                     ),
                     sortLabel = stringResource(R.string.vod_filter_sort_label),
@@ -1486,6 +1494,7 @@ private fun SeriesVodClassicContent(
         ) {
             val hasActiveFilterSortClassic = selectedFilterType != LibraryFilterType.ALL || selectedSortBy != LibrarySortBy.LIBRARY
             VodClassicContentHeader(
+                modifier = Modifier.focusDownTo(initialFocusRequester.takeIf { showSearchBar }),
                 title = when {
                     selectedKey == "all" -> allLabel
                     selectedKey == "continue" -> continueLabel
@@ -1506,7 +1515,11 @@ private fun SeriesVodClassicContent(
                             label = stringResource(
                                 if (showSearchBar) R.string.library_action_hide_search else R.string.search_title
                             ),
-                            onClick = { showSearchBar = !showSearchBar }
+                            onClick = {
+                                // A hidden field must not leave its query filtering the grid.
+                                if (showSearchBar) onSearchQueryChange("")
+                                showSearchBar = !showSearchBar
+                            }
                         )
                     )
                     add(

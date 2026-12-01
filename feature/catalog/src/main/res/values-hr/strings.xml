@@ -242,7 +242,6 @@
   <string name="library_load_more">Učitaj još (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d stavki u ovom spremljenom prikazu</string>
   <string name="library_saved_active_title">Spremljena grupa</string>
-  <string name="library_saved_items_count">%1$d stavki</string>
   <string name="library_saved_manage_action">Upravljaj</string>
   <string name="library_saved_manage_hint">Zadržite spremljenu grupu za opcije</string>
   <string name="library_saved_primary_hint">Vratite se na cijelu biblioteku</string>

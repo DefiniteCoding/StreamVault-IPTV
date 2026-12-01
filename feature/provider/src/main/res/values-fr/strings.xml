@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">Nom d\'utilisateur du portail (facultatif)</string>
     <string name="setup_stalker_portal_username">Nom d\'utilisateur du portail</string>
     <string name="setup_stalker_portal_password_optional">Mot de passe du portail (facultatif)</string>
+    <string name="setup_stalker_mac_optional_hint">Adresse MAC (facultatif)</string>
     <string name="setup_stalker_portal_password">Mot de passe du portail</string>
     <string name="setup_stalker_mag_type_hint">Type de MAG (facultatif)</string>
     <string name="setup_stalker_timezone_hint">Fuseau horaire (facultatif)</string>

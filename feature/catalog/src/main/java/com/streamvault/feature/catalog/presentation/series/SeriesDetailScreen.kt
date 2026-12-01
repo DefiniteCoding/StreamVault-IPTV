@@ -136,7 +136,9 @@ fun SeriesDetailScreen(
         }
     }
 
-    if (uiState.isLoading) {
+    // Switching versions reloads the details; keeping the old page on screen keeps focus on the chip instead of
+    // tearing the whole screen down for a spinner.
+    if (uiState.isLoading && series == null) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -277,8 +279,9 @@ private fun SeriesDetailContent(
         }
     }
     // Rule 17: initial focus goes to Play/Resume, or to the first control (My list) when there is nothing to play.
+    // Picking another version swaps the series id; keying on the version group keeps focus on the chip.
     val initialFocusModifier = Modifier.initialFocusTarget(
-        key = series.id,
+        key = series.logicalGroupId.takeIf { it.isNotBlank() } ?: series.id,
         tag = "SeriesDetailScreen",
         target = if (resumeEpisode != null) "Play button" else "My list button"
     )
@@ -348,7 +351,9 @@ private fun SeriesDetailContent(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color.Transparent,
+                            // Light themes carry dark text up to the top edge, so a transparent start leaves it
+                            // on raw artwork (1.15:1 chips, 2.35:1 title over black). Dark themes keep the fade-in.
+                            if (AppColors.current.isLight) AppColors.HeroTop else Color.Transparent,
                             AppColors.HeroTop,
                             AppColors.HeroBottom
                         )
@@ -646,16 +651,18 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                             modifier = Modifier.width(EpisodeCardWidth),
                             verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
                         ) {
+                            val versions = episode.slot()?.let(episodeVersions::get)
                             EpisodeCard(
                                 episode = episode,
                                 fallbackImageUrl = fallbackCover,
+                                hasVersionRowBelow = versions != null,
                                 onClick = { onEpisodeClick(episode) },
                                 onDownload = { onDownloadEpisode(episode) }
                             )
-                            episode.slot()?.let(episodeVersions::get)?.let { versions ->
+                            versions?.let { episodeVersionList ->
                                 EpisodeVersionSelector(
                                     selected = episode,
-                                    versions = versions,
+                                    versions = episodeVersionList,
                                     seriesVersions = series.variants,
                                     onSelect = onSelectEpisodeVersion
                                 )

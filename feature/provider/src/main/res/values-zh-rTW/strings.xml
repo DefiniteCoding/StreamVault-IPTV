@@ -188,6 +188,7 @@
     <string name="setup_stalker_portal_username_optional">入口網站使用者名稱（選填）</string>
     <string name="setup_stalker_portal_username">入口網站使用者名稱</string>
     <string name="setup_stalker_portal_password_optional">入口網站密碼（選填）</string>
+    <string name="setup_stalker_mac_optional_hint">MAC 位址（選填）</string>
     <string name="setup_stalker_portal_password">入口網站密碼</string>
     <string name="setup_stalker_mag_type_hint">MAG 類型（選填）</string>
     <string name="setup_stalker_timezone_hint">時區（選填）</string>

@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">Portaalin käyttäjänimi (valinnainen)</string>
     <string name="setup_stalker_portal_username">Portaalin käyttäjänimi</string>
     <string name="setup_stalker_portal_password_optional">Portaalin salasana (valinnainen)</string>
+    <string name="setup_stalker_mac_optional_hint">MAC-osoite (valinnainen)</string>
     <string name="setup_stalker_portal_password">Portaalin salasana</string>
     <string name="setup_stalker_mag_type_hint">MAG-tyyppi (valinnainen)</string>
     <string name="setup_stalker_timezone_hint">Aikavyöhyke (valinnainen)</string>

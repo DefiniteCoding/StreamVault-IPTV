@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -61,12 +62,14 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -85,6 +88,10 @@ import com.streamvault.core.ui.components.dialogs.PinEntryDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogActionButton
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
+import com.streamvault.core.ui.components.dialogs.premiumDialogFieldBackdrops
+import com.streamvault.core.ui.components.inputFieldColors
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.player.PlayerRenderSurfaceType
 import com.streamvault.player.PlayerSurfaceResizeMode
@@ -813,17 +820,37 @@ private fun ReplaceSlotDialog(
         onDismissRequest = onDismiss,
         widthFraction = 0.62f,
         content = {
+            // Read inside the dialog content: out here it would be the parent window's manager and move focus
+            // among the slots behind the dialog.
+            val focusManager = LocalFocusManager.current
+            val palette = BrowseColors.current
+            var searchFocused by remember { mutableStateOf(false) }
+            val searchColors = remember(palette, searchFocused) {
+                inputFieldColors(palette, searchFocused, premiumDialogFieldBackdrops(palette))
+            }
             // Search bar
             BasicTextField(
                 value = searchQuery,
                 onValueChange = onSearchChange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White.copy(alpha = 0.07f), BrowseShapes.Artwork)
+                    // Back only hides the keyboard on a TV and leaves the field consuming Up and Down, so the
+                    // results below were unreachable until Tab. Leave by direction; the text is already applied.
+                    .onPreviewKeyEvent { event ->
+                        if (event.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
+                        when (event.nativeKeyEvent.keyCode) {
+                            KeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)
+                            KeyEvent.KEYCODE_DPAD_DOWN -> focusManager.moveFocus(FocusDirection.Down)
+                            else -> false
+                        }
+                    }
+                    .onFocusChanged { searchFocused = it.isFocused }
+                    .background(searchColors.container, BrowseShapes.Artwork)
+                    .then(if (searchFocused) Modifier.border(2.dp, FocusBorder, BrowseShapes.Artwork) else Modifier)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = searchColors.text),
                 singleLine = true,
-                cursorBrush = SolidColor(Primary),
+                cursorBrush = SolidColor(searchColors.cursor),
                 decorationBox = { innerTextField ->
                     Box {
                         if (searchQuery.isEmpty()) {
@@ -831,7 +858,7 @@ private fun ReplaceSlotDialog(
                                 text = stringResource(
                                     if (selectedCategory == null) R.string.multiview_search_categories_hint else R.string.multiview_search_channels_hint
                                 ),
-                                color = Color.White.copy(alpha = 0.38f),
+                                color = searchColors.placeholder,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -858,7 +885,7 @@ private fun ReplaceSlotDialog(
                     if (filtered.isEmpty()) {
                         Text(
                             text = stringResource(R.string.multiview_no_categories),
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = palette.textSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
@@ -889,7 +916,7 @@ private fun ReplaceSlotDialog(
                     if (filtered.isEmpty() && !pickerState.isLoading) {
                         Text(
                             text = stringResource(R.string.multiview_no_channels),
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = palette.textSecondary,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {

@@ -242,7 +242,6 @@
   <string name="library_load_more">További betöltése (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d elem ebben a mentett nézetben</string>
   <string name="library_saved_active_title">Mentett csoport</string>
-  <string name="library_saved_items_count">%1$d elem</string>
   <string name="library_saved_manage_action">Kezelése</string>
   <string name="library_saved_manage_hint">Tartsa lenyomva a mentett csoportot az opciókhoz</string>
   <string name="library_saved_primary_hint">Vissza a teljes könyvtárhoz</string>

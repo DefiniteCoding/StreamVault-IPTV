@@ -242,7 +242,6 @@
   <string name="library_load_more">और लोड करें (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">इस सहेजे गए दृश्य में %1$d आइटम</string>
   <string name="library_saved_active_title">सहेजा गया समूह</string>
-  <string name="library_saved_items_count">%1$d आइटम</string>
   <string name="library_saved_manage_action">प्रबंधित करें</string>
   <string name="library_saved_manage_hint">विकल्पों के लिए सहेजे गए समूह को दबाए रखें</string>
   <string name="library_saved_primary_hint">पूरी लाइब्रेरी पर वापस जाएँ</string>

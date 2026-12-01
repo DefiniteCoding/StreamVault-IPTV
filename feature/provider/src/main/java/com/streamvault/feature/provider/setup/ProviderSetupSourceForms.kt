@@ -102,11 +102,13 @@ internal fun StalkerProviderForm(
     ProviderTextField(
         value = stalkerMacAddress,
         onValueChange = onStalkerMacAddressChange,
-        placeholder = if (stalkerAuthMode == StalkerAuthMode.CREDENTIALS_ONLY) {
-            "MAC address (optional)"
-        } else {
-            "MAC address"
-        },
+        placeholder = stringResource(
+            if (stalkerAuthMode == StalkerAuthMode.CREDENTIALS_ONLY) {
+                R.string.setup_stalker_mac_optional_hint
+            } else {
+                R.string.setup_phone_pairing_mac_label
+            }
+        ),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Characters,
             autoCorrectEnabled = false,

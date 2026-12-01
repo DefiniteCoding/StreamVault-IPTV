@@ -242,7 +242,6 @@
   <string name="library_load_more">Φόρτωση περισσότερων (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d στοιχεία σε αυτή την αποθηκευμένη προβολή</string>
   <string name="library_saved_active_title">Αποθηκευμένη ομάδα</string>
-  <string name="library_saved_items_count">%1$d στοιχεία</string>
   <string name="library_saved_manage_action">Διαχείριση</string>
   <string name="library_saved_manage_hint">Κρατήστε πατημένη μια αποθηκευμένη ομάδα για επιλογές</string>
   <string name="library_saved_primary_hint">Επιστροφή στην πλήρη βιβλιοθήκη</string>

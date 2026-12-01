@@ -242,7 +242,6 @@
   <string name="library_load_more">טען עוד (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d פריטים בתצוגה השמורה הזו</string>
   <string name="library_saved_active_title">קבוצה שמורה</string>
-  <string name="library_saved_items_count">%1$d פריטים</string>
   <string name="library_saved_manage_action">נהל</string>
   <string name="library_saved_manage_hint">החזק קבוצה שמורה לאפשרויות</string>
   <string name="library_saved_primary_hint">חזור לספרייה המלאה</string>

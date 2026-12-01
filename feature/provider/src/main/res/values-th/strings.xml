@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">ชื่อผู้ใช้พอร์ทัล (ไม่บังคับ)</string>
     <string name="setup_stalker_portal_username">ชื่อผู้ใช้พอร์ทัล</string>
     <string name="setup_stalker_portal_password_optional">รหัสผ่านพอร์ทัล (ไม่บังคับ)</string>
+    <string name="setup_stalker_mac_optional_hint">ที่อยู่ MAC (ไม่บังคับ)</string>
     <string name="setup_stalker_portal_password">รหัสผ่านพอร์ทัล</string>
     <string name="setup_stalker_mag_type_hint">ประเภท MAG (ไม่บังคับ)</string>
     <string name="setup_stalker_timezone_hint">เขตเวลา (ไม่บังคับ)</string>

@@ -189,6 +189,7 @@
     <string name="setup_stalker_portal_username_optional">Tên người dùng cổng (tùy chọn)</string>
     <string name="setup_stalker_portal_username">Tên người dùng cổng</string>
     <string name="setup_stalker_portal_password_optional">Mật khẩu cổng (tùy chọn)</string>
+    <string name="setup_stalker_mac_optional_hint">Địa chỉ MAC (tùy chọn)</string>
     <string name="setup_stalker_portal_password">Mật khẩu cổng</string>
     <string name="setup_stalker_mag_type_hint">Loại MAG (tùy chọn)</string>
     <string name="setup_stalker_timezone_hint">Múi giờ (tùy chọn)</string>

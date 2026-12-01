@@ -242,7 +242,6 @@
   <string name="library_load_more">加载更多（%1$d/%2$d）</string>
   <string name="library_saved_active_summary">此已保存视图中有 %1$d 项</string>
   <string name="library_saved_active_title">已保存分组</string>
-  <string name="library_saved_items_count">%1$d 项</string>
   <string name="library_saved_manage_action">管理</string>
   <string name="library_saved_manage_hint">长按已保存分组可查看选项</string>
   <string name="library_saved_primary_hint">返回完整库</string>

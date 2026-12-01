@@ -242,7 +242,6 @@
   <string name="library_load_more">بارگذاری بیشتر (%1$d/%2$d)</string>
   <string name="library_saved_active_summary">%1$d مورد در این نمای ذخیره‌شده</string>
   <string name="library_saved_active_title">گروه ذخیره‌شده</string>
-  <string name="library_saved_items_count">%1$d مورد</string>
   <string name="library_saved_manage_action">مدیریت</string>
   <string name="library_saved_manage_hint">برای گزینه‌ها، یک گروه ذخیره‌شده را نگه دارید</string>
   <string name="library_saved_primary_hint">بازگشت به کتابخانه کامل</string>

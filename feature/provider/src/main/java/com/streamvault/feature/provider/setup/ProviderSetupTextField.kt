@@ -16,6 +16,7 @@ import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -57,6 +58,7 @@ internal fun ProviderTextField(
     val inputFocusRequester = remember { FocusRequester() }
     val visibilityToggleFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
     val isFocused = hasContainerFocus || hasInputFocus
@@ -209,6 +211,10 @@ internal fun ProviderTextField(
                             containerFocusRequester.requestFocus()
                             true
                         }
+                        // Back only hides the keyboard on a TV, which leaves the field in edit mode with no way out
+                        // for Up and Down. Leaving by direction keeps the typed text (it is already committed).
+                        android.view.KeyEvent.KEYCODE_DPAD_UP -> focusManager.moveFocus(FocusDirection.Up)
+                        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> focusManager.moveFocus(FocusDirection.Down)
                         android.view.KeyEvent.KEYCODE_DPAD_LEFT -> {
                             val nextCursor = (cursor - 1).coerceAtLeast(0)
                             fieldValue = fieldValue.copy(selection = TextRange(nextCursor))
