@@ -102,7 +102,7 @@
   <string name="dashboard_recommended_movies">Empfohlene Filme</string>
   <string name="dashboard_resume_episode">Folge fortsetzen</string>
   <string name="dashboard_resume_episode_format">Fortsetzen S%1$d E%2$d</string>
-  <string name="dashboard_resume_live">Lebenslauf</string>
+  <string name="dashboard_resume_live">Fortsetzen</string>
   <string name="dashboard_resume_movie">Film fortsetzen</string>
   <string name="dashboard_resume_series">Serie fortsetzen</string>
   <string name="dashboard_resume_unavailable">Wiedergabeverlauf vorübergehend nicht verfügbar</string>
@@ -177,7 +177,7 @@
   <string name="favorites_content_type_episode_format">Folge S%1$d E%2$d</string>
   <string name="favorites_content_type_live">Lebe</string>
   <string name="favorites_content_type_series">Serie</string>
-  <string name="favorites_continue_short">Lebenslauf</string>
+  <string name="favorites_continue_short">Fortsetzen</string>
   <string name="favorites_continue_subtitle">Holen Sie sich unvollendete Filme und Serien vom gespeicherten Hub ab.</string>
   <string name="favorites_continue_title">Schauen Sie weiter</string>
   <string name="favorites_empty_hint">Lange auf einen Kanal, Film oder eine Serie drücken, um deine gespeicherte Bibliothek aufzubauen</string>
@@ -284,7 +284,7 @@
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">Abbrechen</string>
   <string name="pin_dialog_title">PIN eingeben</string>
-  <string name="player_resume">Lebenslauf</string>
+  <string name="player_resume">Fortsetzen</string>
   <string name="saved_group_delete_empty">Leere Gruppe löschen</string>
   <string name="saved_group_demote_home">Von Zuhause entfernen</string>
   <string name="saved_group_manage_count">%1$d Artikel</string>

@@ -102,7 +102,7 @@
   <string name="dashboard_recommended_movies">Películas recomendadas</string>
   <string name="dashboard_resume_episode">Reanudar episodio</string>
   <string name="dashboard_resume_episode_format">Reanudar S%1$d E%2$d</string>
-  <string name="dashboard_resume_live">Currículum</string>
+  <string name="dashboard_resume_live">Reanudar</string>
   <string name="dashboard_resume_movie">Reanudar película</string>
   <string name="dashboard_resume_series">Reanudar serie</string>
   <string name="dashboard_resume_unavailable">Historial de reproducción temporalmente no disponible</string>
@@ -177,7 +177,7 @@
   <string name="favorites_content_type_episode_format">Episodio S%1$d E%2$d</string>
   <string name="favorites_content_type_live">en vivo</string>
   <string name="favorites_content_type_series">Serie</string>
-  <string name="favorites_continue_short">Currículum</string>
+  <string name="favorites_continue_short">Reanudar</string>
   <string name="favorites_continue_subtitle">Elija películas y series sin terminar desde el centro guardado.</string>
   <string name="favorites_continue_title">Continuar viendo</string>
   <string name="favorites_empty_hint">Mantenga presionado cualquier canal, película o serie para crear su biblioteca guardada</string>
@@ -284,7 +284,7 @@
   <string name="nav_vod">Vídeo bajo demanda</string>
   <string name="pin_dialog_cancel">Cancelar</string>
   <string name="pin_dialog_title">Introducir PIN</string>
-  <string name="player_resume">Currículum</string>
+  <string name="player_resume">Reanudar</string>
   <string name="saved_group_delete_empty">Eliminar grupo vacío</string>
   <string name="saved_group_demote_home">Quitar de casa</string>
   <string name="saved_group_manage_count">%1$d elementos</string>

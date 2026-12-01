@@ -102,7 +102,7 @@
   <string name="dashboard_recommended_movies">סרטים מומלצים</string>
   <string name="dashboard_resume_episode">המשך פרק</string>
   <string name="dashboard_resume_episode_format">קורות חיים S%1$d E%2$d</string>
-  <string name="dashboard_resume_live">קורות חיים</string>
+  <string name="dashboard_resume_live">המשך</string>
   <string name="dashboard_resume_movie">סרט קורות חיים</string>
   <string name="dashboard_resume_series">סדרת קורות חיים</string>
   <string name="dashboard_resume_unavailable">היסטוריית צפייה אינה זמינה זמנית</string>
@@ -177,7 +177,7 @@
   <string name="favorites_content_type_episode_format">פרק S%1$d E%2$d</string>
   <string name="favorites_content_type_live">חי</string>
   <string name="favorites_content_type_series">סדרה</string>
-  <string name="favorites_continue_short">קורות חיים</string>
+  <string name="favorites_continue_short">המשך</string>
   <string name="favorites_continue_subtitle">אסוף סרטים וסדרות לא גמורים מהמרכז השמור.</string>
   <string name="favorites_continue_title">המשך לצפות</string>
   <string name="favorites_empty_hint">לחץ לחיצה ארוכה על כל ערוץ, סרט או סדרה כדי לבנות את הספרייה השמורה שלך</string>
@@ -284,7 +284,7 @@
   <string name="nav_vod">VOD</string>
   <string name="pin_dialog_cancel">בטל</string>
   <string name="pin_dialog_title">הזן PIN</string>
-  <string name="player_resume">קורות חיים</string>
+  <string name="player_resume">המשך</string>
   <string name="saved_group_delete_empty">מחק קבוצה ריקה</string>
   <string name="saved_group_demote_home">הסר מהבית</string>
   <string name="saved_group_manage_count">%1$d פריטים</string>
