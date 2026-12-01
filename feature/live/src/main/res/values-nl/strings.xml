@@ -423,4 +423,12 @@
     <string name="live_sports_session_stage">Etappe %1$d</string>
     <string name="live_sports_session_group_stage">Groepsfase</string>
     <string name="live_epg_playlist_source_name">Afspeellijstgids %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d resultaat</item>
+        <item quantity="other">%d resultaten</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d zender</item>
+        <item quantity="other">%d zenders</item>
+    </plurals>
 </resources>

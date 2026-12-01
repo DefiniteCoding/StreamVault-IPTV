@@ -423,4 +423,12 @@
     <string name="live_sports_session_stage">Etape %1$d</string>
     <string name="live_sports_session_group_stage">Fase Grup</string>
     <string name="live_epg_playlist_source_name">Panduan playlist %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d hasil</item>
+        <item quantity="other">%d hasil</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d saluran</item>
+        <item quantity="other">%d saluran</item>
+    </plurals>
 </resources>

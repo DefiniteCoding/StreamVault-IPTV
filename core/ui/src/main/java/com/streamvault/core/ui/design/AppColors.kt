@@ -25,6 +25,7 @@ object AppColors {
     val SurfaceElevated: Color get() = current.surfaceElevated
     val SurfaceEmphasis: Color get() = current.surfaceEmphasis
     val SurfaceAccent: Color get() = current.surfaceAccent
+    val ControlContainer: Color get() = current.controlContainer
     val SelectedContainer: Color get() = current.selectedContainer
     val OnSelectedContainer: Color get() = current.onSelectedContainer
 

@@ -88,9 +88,31 @@ import com.streamvault.feature.live.api.LiveHomeScaffoldContent
 import com.streamvault.feature.live.api.LiveAddToGroupContent
 import com.streamvault.feature.live.phone.PhoneOrderingDialog
 
-private enum class FocusRestoreTarget {
+internal enum class FocusRestoreTarget {
     CATEGORY,
-    CHANNEL
+    CHANNEL,
+    QUICK_FILTERS_PILL
+}
+
+/** Where focus goes when the screen is free again. The Quick filters pill wins while it is the opener and still shown. */
+internal fun resolveFocusRestoreTarget(
+    preferred: FocusRestoreTarget,
+    canRestoreChannel: Boolean,
+    canRestoreCategory: Boolean,
+    canRestoreQuickFiltersPill: Boolean,
+    isCategorySidebarHidden: Boolean,
+    hasChannels: Boolean,
+    hasCategories: Boolean
+): FocusRestoreTarget? = when {
+    preferred == FocusRestoreTarget.QUICK_FILTERS_PILL && canRestoreQuickFiltersPill -> FocusRestoreTarget.QUICK_FILTERS_PILL
+    isCategorySidebarHidden && canRestoreChannel -> FocusRestoreTarget.CHANNEL
+    isCategorySidebarHidden -> null
+    preferred == FocusRestoreTarget.CATEGORY && canRestoreCategory -> FocusRestoreTarget.CATEGORY
+    canRestoreChannel -> FocusRestoreTarget.CHANNEL
+    canRestoreCategory -> FocusRestoreTarget.CATEGORY
+    hasChannels -> FocusRestoreTarget.CHANNEL
+    hasCategories -> FocusRestoreTarget.CATEGORY
+    else -> null
 }
 
 private sealed interface FocusedRemoteShortcutTarget {
@@ -478,6 +500,11 @@ fun LiveHomeScreen(
             } else {
                 val channelSearchFocusRequester = remember { FocusRequester() }
                 val categoryFocusRequesters = remember { mutableMapOf<Long, FocusRequester>() }
+                val quickFiltersPillFocusRequester = remember { FocusRequester() }
+                val isQuickFiltersPillShown = !isReorderMode && shouldShowQuickFiltersPill(
+                    uiState.liveTvQuickFilterVisibilityMode,
+                    uiState.savedCategoryFilters
+                )
                 val channelFocusRequesters = remember { mutableMapOf<Long, FocusRequester>() }
                 val categoryListState = rememberLazyListState()
                 val visibleCategories = remember(uiState.categories, uiState.categorySearchQuery) {
@@ -712,16 +739,15 @@ fun LiveHomeScreen(
                         FocusRestoreTarget.valueOf(preferredRestoreTarget)
                     }.getOrDefault(FocusRestoreTarget.CHANNEL)
 
-                    pendingRestoreTarget = when {
-                        isCategorySidebarHidden && canRestoreChannel -> FocusRestoreTarget.CHANNEL
-                        isCategorySidebarHidden -> null
-                        restoreTarget == FocusRestoreTarget.CATEGORY && canRestoreCategory -> FocusRestoreTarget.CATEGORY
-                        canRestoreChannel -> FocusRestoreTarget.CHANNEL
-                        canRestoreCategory -> FocusRestoreTarget.CATEGORY
-                        uiState.filteredChannels.isNotEmpty() -> FocusRestoreTarget.CHANNEL
-                        visibleCategories.isNotEmpty() -> FocusRestoreTarget.CATEGORY
-                        else -> null
-                    }
+                    pendingRestoreTarget = resolveFocusRestoreTarget(
+                        preferred = restoreTarget,
+                        canRestoreChannel = canRestoreChannel,
+                        canRestoreCategory = canRestoreCategory,
+                        canRestoreQuickFiltersPill = isQuickFiltersPillShown,
+                        isCategorySidebarHidden = isCategorySidebarHidden,
+                        hasChannels = uiState.filteredChannels.isNotEmpty(),
+                        hasCategories = visibleCategories.isNotEmpty()
+                    )
                     if (pendingRestoreTarget != null) {
                         focusRestoreNonce++
                     }
@@ -733,10 +759,12 @@ fun LiveHomeScreen(
                     val restored = when (restoreTarget) {
                         FocusRestoreTarget.CHANNEL -> requestChannelFocus(lastFocusedChannelId)
                         FocusRestoreTarget.CATEGORY -> requestCategoryFocus(lastFocusedCategoryId)
+                        FocusRestoreTarget.QUICK_FILTERS_PILL ->
+                            quickFiltersPillFocusRequester.requestFocusSafely(tag = "HomeScreen", target = "Quick filters pill")
                     }
                     if (!restored) {
                         when (restoreTarget) {
-                            FocusRestoreTarget.CHANNEL -> {
+                            FocusRestoreTarget.CHANNEL, FocusRestoreTarget.QUICK_FILTERS_PILL -> {
                                 val fallbackChannelId = uiState.filteredChannels.firstOrNull()?.id
                                 if (fallbackChannelId != null) {
                                     requestChannelFocus(fallbackChannelId)
@@ -766,16 +794,15 @@ fun LiveHomeScreen(
                         val canRestoreCategory = lastFocusedCategoryId != null &&
                             visibleCategories.any { it.id == lastFocusedCategoryId }
 
-                        pendingRestoreTarget = when {
-                            isCategorySidebarHidden && canRestoreChannel -> FocusRestoreTarget.CHANNEL
-                            isCategorySidebarHidden -> null
-                            restoreTarget == FocusRestoreTarget.CATEGORY && canRestoreCategory -> FocusRestoreTarget.CATEGORY
-                            canRestoreChannel -> FocusRestoreTarget.CHANNEL
-                            canRestoreCategory -> FocusRestoreTarget.CATEGORY
-                            uiState.filteredChannels.isNotEmpty() -> FocusRestoreTarget.CHANNEL
-                            visibleCategories.isNotEmpty() -> FocusRestoreTarget.CATEGORY
-                            else -> null
-                        }
+                        pendingRestoreTarget = resolveFocusRestoreTarget(
+                            preferred = restoreTarget,
+                            canRestoreChannel = canRestoreChannel,
+                            canRestoreCategory = canRestoreCategory,
+                            canRestoreQuickFiltersPill = isQuickFiltersPillShown,
+                            isCategorySidebarHidden = isCategorySidebarHidden,
+                            hasChannels = uiState.filteredChannels.isNotEmpty(),
+                            hasCategories = visibleCategories.isNotEmpty()
+                        )
                         if (pendingRestoreTarget != null) {
                             focusRestoreNonce++
                         }
@@ -794,10 +821,8 @@ fun LiveHomeScreen(
                         recent = recentCategory,
                         selectedCategoryId = uiState.selectedCategory?.id,
                         activeCategoryFilter = uiState.activeCategoryFilter,
-                        showQuickFilters = shouldShowQuickFiltersPill(
-                            uiState.liveTvQuickFilterVisibilityMode,
-                            uiState.savedCategoryFilters
-                        ),
+                        showQuickFilters = isQuickFiltersPillShown,
+                        quickFiltersFocusRequester = quickFiltersPillFocusRequester,
                         categoryFocusRequesters = categoryFocusRequesters,
                         onCategory = { category ->
                             if (isCategoryLocked(category)) {
@@ -811,7 +836,11 @@ fun LiveHomeScreen(
                         },
                         onFocusedCategory = { lastFocusedCategoryId = it.id },
                         onCategoryOptions = ::openPillCategoryOptions,
-                        onQuickFilters = { showQuickFiltersDialog = true },
+                        onQuickFilters = {
+                            // The dialog chain (add filter, hidden lists) all closes back onto the pill that opened it.
+                            preferredRestoreTarget = FocusRestoreTarget.QUICK_FILTERS_PILL.name
+                            showQuickFiltersDialog = true
+                        },
                         onGuide = { onNavigate(LiveRoutePatterns.EPG) }
                     )
                 }

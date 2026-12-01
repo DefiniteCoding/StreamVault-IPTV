@@ -50,6 +50,7 @@ fun LiveFilterPillRow(
     activeCategoryFilter: String?,
     showQuickFilters: Boolean,
     categoryFocusRequesters: MutableMap<Long, FocusRequester>,
+    quickFiltersFocusRequester: FocusRequester,
     onCategory: (Category) -> Unit,
     onFocusedCategory: (Category) -> Unit,
     onCategoryOptions: (Category) -> Unit,
@@ -69,7 +70,7 @@ fun LiveFilterPillRow(
 
     val chips = remember(
         favorites, recent, favoritesLabel, recentLabel, showQuickFilters,
-        quickFiltersLabel, guideLabel
+        quickFiltersLabel, guideLabel, quickFiltersFocusRequester
     ) {
         buildList {
             favorites?.let { category ->
@@ -99,7 +100,14 @@ fun LiveFilterPillRow(
                 )
             }
             if (showQuickFilters) {
-                add(LiveChipRowItem(key = PILL_QUICK_FILTERS, label = quickFiltersLabel, onClick = { currentOnQuickFilters() }))
+                add(
+                    LiveChipRowItem(
+                        key = PILL_QUICK_FILTERS,
+                        label = quickFiltersLabel,
+                        focusRequester = quickFiltersFocusRequester,
+                        onClick = { currentOnQuickFilters() }
+                    )
+                )
             }
             add(LiveChipRowItem(key = PILL_GUIDE, label = guideLabel, onClick = { currentOnGuide() }))
         }

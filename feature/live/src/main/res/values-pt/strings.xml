@@ -423,4 +423,12 @@
     <string name="live_sports_session_stage">Etapa %1$d</string>
     <string name="live_sports_session_group_stage">Fase de grupos</string>
     <string name="live_epg_playlist_source_name">Guia da lista %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d resultado</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d canal</item>
+        <item quantity="other">%d canais</item>
+    </plurals>
 </resources>

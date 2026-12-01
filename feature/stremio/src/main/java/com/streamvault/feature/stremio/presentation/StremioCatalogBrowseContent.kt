@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -126,6 +127,8 @@ internal fun StremioCatalogBrowseContent(
     var lastFocusedMetaId by rememberSaveable { mutableStateOf<String?>(null) }
     var lastGridQueryKey by rememberSaveable { mutableStateOf<String?>(null) }
     val itemFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
+    val chipRowFocus = remember { FocusRequester() }
+    val activeChipFocus = remember { FocusRequester() }
     if (state.rows.isEmpty()) {
         Column(
             modifier = modifier.fillMaxSize(),
@@ -276,7 +279,7 @@ internal fun StremioCatalogBrowseContent(
         // No fixed height: FocusSafeLazyRow adds its own overflow padding inside the row, so pinning it to the chip
         // height squeezes the chips. The chips set the height.
         FocusSafeLazyRow(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().focusRequester(chipRowFocus).focusRestorer(activeChipFocus),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
             edgeGutterStart = shellInset,
@@ -295,7 +298,9 @@ internal fun StremioCatalogBrowseContent(
                         }
                     },
                     enabled = row.blockedReason == null,
-                    modifier = Modifier.height(28.dp).semantics { this.selected = active; role = Role.Tab },
+                    modifier = Modifier.height(28.dp)
+                        .then(if (active) Modifier.focusRequester(activeChipFocus) else Modifier)
+                        .semantics { this.selected = active; role = Role.Tab },
                     colors = ButtonDefaults.colors(
                         containerColor = if (active) AppColors.BrandMuted else AppColors.Surface,
                         contentColor = if (active) AppColors.TextPrimary else AppColors.TextSecondary,
@@ -388,9 +393,15 @@ internal fun StremioCatalogBrowseContent(
             ) {
                 items(selected.metas, key = { "${it.type.typeName}:${it.id}" }) { meta ->
                     val focusRequester = itemFocusRequesters.getOrPut(meta.id) { FocusRequester() }
+                    val cardKey = "${meta.type.typeName}:${meta.id}"
                     CatalogMetaCard(
                         meta = meta,
                         focusRequester = focusRequester,
+                        // Geometric search from the first row skipped the chip row and landed on the Back button.
+                        up = {
+                            val inFirstRow = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == cardKey }?.row == 0
+                            if (inFirstRow) chipRowFocus else FocusRequester.Default
+                        },
                         onFocused = { lastFocusedMetaId = meta.id },
                         onClick = { onOpenItem(selected.key.addonId, meta) }
                     )
@@ -617,6 +628,7 @@ private fun GenrePickerDialog(
 private fun CatalogMetaCard(
     meta: StremioMetaPreview,
     focusRequester: FocusRequester,
+    up: () -> FocusRequester,
     onFocused: () -> Unit,
     onClick: () -> Unit
 ) {
@@ -631,6 +643,7 @@ private fun CatalogMetaCard(
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focusRequester)
+            .focusProperties { this.up = up() }
             .onFocusChanged { if (it.isFocused) onFocused() }
             .semantics { contentDescription = description },
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork)

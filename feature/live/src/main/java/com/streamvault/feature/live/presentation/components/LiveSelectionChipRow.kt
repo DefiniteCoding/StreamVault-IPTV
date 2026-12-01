@@ -12,6 +12,10 @@ import androidx.compose.ui.Alignment
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.tv.material3.Icon
 import androidx.compose.foundation.layout.padding
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import androidx.compose.foundation.lazy.items
@@ -60,7 +64,8 @@ fun LiveSelectionChipRow(
     onChipSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp)
+    contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp),
+    showSelectedCheck: Boolean = false
 ) {
     LiveChipRowSection(
         title = title,
@@ -75,7 +80,8 @@ fun LiveSelectionChipRow(
             )
         },
         modifier = modifier,
-        contentPadding = contentPadding
+        contentPadding = contentPadding,
+        showSelectedCheck = showSelectedCheck
     )
 }
 
@@ -90,7 +96,8 @@ fun LiveChipRowSection(
     contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp),
     chipHorizontalPadding: Int = 16,
     supportingTextStyle: TextStyle = MaterialTheme.typography.bodySmall,
-    supportingTextMaxLines: Int = Int.MAX_VALUE
+    supportingTextMaxLines: Int = Int.MAX_VALUE,
+    showSelectedCheck: Boolean = false
 ) {
     if (chips.isEmpty()) return
     val sounds = rememberTvInteractionSounds()
@@ -145,6 +152,13 @@ fun LiveChipRowSection(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (showSelectedCheck && selected) {
+                                Icon(
+                                    Icons.Default.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(end = LocalAppSpacing.current.xs).size(16.dp)
+                                )
+                            }
                             Text(text = chip.label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             chip.count?.let { count ->
                                 Text(
