@@ -1,5 +1,6 @@
 package com.streamvault.core.ui.localization
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.streamvault.core.ui.R
@@ -16,6 +17,12 @@ fun categoryPlaceholderId(name: String): String? =
 fun providerCategoryName(name: String): String {
     val placeholderId = categoryPlaceholderId(name) ?: return name
     return stringResource(R.string.category_name_placeholder, placeholderId)
+}
+
+/** [providerCategoryName] for code that cannot compose, such as lists built inside `remember`. */
+fun providerCategoryName(resources: Resources, name: String): String {
+    val placeholderId = categoryPlaceholderId(name) ?: return name
+    return resources.getString(R.string.category_name_placeholder, placeholderId)
 }
 
 @Composable
