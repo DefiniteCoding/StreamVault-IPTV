@@ -17,10 +17,6 @@
     <string name="welcome_feature_player">統一播放器疊層、節目表存取和已儲存內容</string>
     <string name="welcome_manage_hint">切換供應商、重新整理中繼資料，或新增來源。</string>
 
-    <string name="hidden_categories_dialog_title">隱藏的分類</string>
-    <string name="hidden_categories_dialog_subtitle">選擇要還原的項目。</string>
-    <string name="hidden_categories_dialog_unhide_all">全部取消隱藏</string>
-    <string name="hidden_categories_dialog_close">關閉</string>
     <string name="home_recent_channels">最近</string>
     <string name="home_last_channel">上次頻道</string>
     <string name="home_last_channel_label">上次：%1$s</string>
@@ -46,19 +42,8 @@
     <string name="dashboard_customize_home_subtitle">選擇要在此顯示的專欄、新增更多列，並可隨時重新排序。</string>
     <string name="dashboard_customize_home_action">自訂</string>
 
-    <string name="category_options_set_default">設為預設群組</string>
     <string name="category_options_rename">重新命名群組</string>
-    <string name="category_options_unlock">解鎖群組</string>
-    <string name="category_options_lock">鎖定群組</string>
-    <string name="category_options_delete">刪除群組</string>
     <string name="category_options_cancel">取消</string>
-    <string name="category_options_reorder">重新排序項目</string>
-    <string name="category_options_hide">隱藏分類</string>
-    <string name="category_options_hide_from_live_tv">從直播電視隱藏</string>
-    <string name="category_options_clear_recent">清除所有最近記錄</string>
-    <string name="category_options_pin">釘選分類</string>
-    <string name="category_options_unpin">取消釘選分類</string>
-    <string name="m3u_organize_items">整理 M3U 項目</string>
     <string name="m3u_move_to_movies">移至電影</string>
     <string name="m3u_move_to_series">移至劇集</string>
     <string name="m3u_move_back_to_live">移回直播電視</string>

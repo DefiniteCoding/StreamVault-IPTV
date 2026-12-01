@@ -20,10 +20,6 @@
     <string name="welcome_manage_hint">Ndërro ofruesit, rifresko metadatat ose shto një burim të ri.</string>
 
 
-    <string name="hidden_categories_dialog_title">Kategoritë e fshehura</string>
-    <string name="hidden_categories_dialog_subtitle">Zgjidh ato që do të rikthesh.</string>
-    <string name="hidden_categories_dialog_unhide_all">Shfaq të gjitha</string>
-    <string name="hidden_categories_dialog_close">Mbyll</string>
     <string name="home_recent_channels">Të fundit</string>
     <string name="home_last_channel">Kanali i fundit</string>
     <string name="home_last_channel_label">I fundit: %1$s</string>
@@ -52,19 +48,8 @@
 
 
 
-    <string name="category_options_set_default">Cakto si grup të parazgjedhur</string>
     <string name="category_options_rename">Riemërto grupin</string>
-    <string name="category_options_unlock">Zhblloko grupin</string>
-    <string name="category_options_lock">Kyç grupin</string>
-    <string name="category_options_delete">Fshi grupin</string>
     <string name="category_options_cancel">Anulo</string>
-    <string name="category_options_reorder">Rirendit elementet</string>
-    <string name="category_options_hide">Fshih kategorinë</string>
-    <string name="category_options_hide_from_live_tv">Fshih nga Live TV</string>
-    <string name="category_options_clear_recent">Pastro të gjitha të fundit</string>
-    <string name="category_options_pin">Fikso kategorinë</string>
-    <string name="category_options_unpin">Hiq fiksimin e kategorisë</string>
-    <string name="m3u_organize_items">Organizo elementet M3U</string>
     <string name="m3u_move_to_movies">Zhvendos te Filmat</string>
     <string name="m3u_move_to_series">Zhvendos te Serialet</string>
     <string name="m3u_move_back_to_live">Kthe te Live TV</string>

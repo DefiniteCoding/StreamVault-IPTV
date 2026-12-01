@@ -35,16 +35,8 @@
     <string name="home_delete_group_body">האם אתה בטוח שברצונך למחוק את \'%1$s\'? פעולה זו תסיר את כל הערוצים מהקבוצה הזו.</string>
     <string name="home_delete_group_confirm">מחק</string>
     <string name="home_delete_group_cancel">בטל</string>
-    <string name="category_options_set_default">הגדר כקבוצת ברירת מחדל</string>
     <string name="category_options_rename">שנה את שם הקבוצה</string>
-    <string name="category_options_unlock">בטל את נעילת הקבוצה</string>
-    <string name="category_options_lock">נעל קבוצה</string>
-    <string name="category_options_delete">מחק קבוצה</string>
     <string name="category_options_cancel">בטל</string>
-    <string name="category_options_reorder">סדר מחדש את הפריטים</string>
-    <string name="category_options_hide">הסתר קטגוריה</string>
-    <string name="category_options_pin">הצמד קטגוריה</string>
-    <string name="category_options_unpin">בטל הצמדה של קטגוריה</string>
     <string name="add_group_manage_title">נהל: %1$s</string>
     <string name="add_group_close_cd">סגור</string>
     <string name="add_group_name_hint">שם הקבוצה</string>
@@ -223,8 +215,6 @@
     <string name="tv_input_setup_try_scan_again">נסה שוב סריקה אוטומטית</string>
     <string name="tv_input_setup_retry_scan">סרוק שוב אוטומטית</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV יכולה כעת לפתוח את ערוצי StreamVault שלך.</string>
-    <string name="category_options_clear_recent">נקה את כל האחרונים</string>
-    <string name="category_options_hide_from_live_tv">הסתר מ-Live TV</string>
     <string name="channel_options_remove_from_recent">הסר מהאחרונים</string>
     <string name="player_diagnostics_policy_buffer">פרופיל באפר</string>
     <string name="player_diagnostics_policy_guard">שומר מדיניות</string>
@@ -242,10 +232,6 @@
     <string name="settings_live_timeshift_backend_value">אוטומטי</string>
     <string name="nav_vod">VOD</string>
     <string name="nav_downloads">הורדות</string>
-    <string name="hidden_categories_dialog_title">קטגוריות מוסתרות</string>
-    <string name="hidden_categories_dialog_subtitle">בחר את אלה לשחזור.</string>
-    <string name="hidden_categories_dialog_unhide_all">הצג הכול</string>
-    <string name="hidden_categories_dialog_close">סגור</string>
     <string name="hidden_channels_dialog_title">ערוצים מוסתרים</string>
     <string name="hidden_channels_dialog_subtitle">בחר את אלה לשחזור.</string>
     <string name="hidden_channels_dialog_unhide_all">הצג הכול</string>
@@ -254,7 +240,6 @@
     <string name="dashboard_customize_home_subtitle">בחר אילו מדפים יופיעו כאן, הוסף שורות נוספות וסדר אותן מחדש בכל עת.</string>
     <string name="dashboard_customize_home_action">התאם אישית</string>
     <string name="channel_action_hide">הסתר ערוץ זה</string>
-    <string name="m3u_organize_items">ארגן פריטי M3U</string>
     <string name="m3u_move_to_movies">העבר לסרטים</string>
     <string name="m3u_move_to_series">העבר לסדרות</string>
     <string name="m3u_move_back_to_live">העבר חזרה ל-Live TV</string>

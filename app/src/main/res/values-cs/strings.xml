@@ -35,16 +35,8 @@
     <string name="home_delete_group_body">Opravdu chcete smazat \'%1$s\'? Tímto odeberete všechny kanály z této skupiny.</string>
     <string name="home_delete_group_confirm">Smazat</string>
     <string name="home_delete_group_cancel">Zrušit</string>
-    <string name="category_options_set_default">Nastavit jako výchozí skupinu</string>
     <string name="category_options_rename">Přejmenovat skupinu</string>
-    <string name="category_options_unlock">Odemknout skupinu</string>
-    <string name="category_options_lock">Uzamknout skupinu</string>
-    <string name="category_options_delete">Smazat skupinu</string>
     <string name="category_options_cancel">Zrušit</string>
-    <string name="category_options_reorder">Přesunout položky</string>
-    <string name="category_options_hide">Skrýt kategorii</string>
-    <string name="category_options_pin">Připnout kategorii</string>
-    <string name="category_options_unpin">Odepnout kategorii</string>
     <string name="add_group_manage_title">Spravovat: %1$s</string>
     <string name="add_group_close_cd">Zavřít</string>
     <string name="add_group_name_hint">Název skupiny</string>
@@ -223,8 +215,6 @@
     <string name="tv_input_setup_try_scan_again">Zkuste znovu Auto Scan</string>
     <string name="tv_input_setup_retry_scan">Zopakovat automatické vyhledávání</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV nyní může otevřít vaše kanály StreamVault.</string>
-    <string name="category_options_clear_recent">Vymazat vše nedávné</string>
-    <string name="category_options_hide_from_live_tv">Skrýt z živé TV</string>
     <string name="channel_options_remove_from_recent">Odebrat z nedávných</string>
     <string name="player_diagnostics_policy_buffer">Profil vyrovnávací paměti</string>
     <string name="player_diagnostics_policy_guard">Ochrana zásad</string>
@@ -250,11 +240,6 @@
     <string name="hidden_channels_dialog_subtitle">Vyberte ty, které chcete obnovit.</string>
     <string name="hidden_channels_dialog_unhide_all">Zobrazit vše</string>
     <string name="hidden_channels_dialog_close">Zavřít</string>
-    <string name="hidden_categories_dialog_title">Skryté kategorie</string>
-    <string name="hidden_categories_dialog_subtitle">Vyberte ty, které chcete obnovit.</string>
-    <string name="hidden_categories_dialog_unhide_all">Zobrazit vše</string>
-    <string name="hidden_categories_dialog_close">Zavřít</string>
-    <string name="m3u_organize_items">Uspořádat položky M3U</string>
     <string name="m3u_move_to_movies">Přesunout do filmů</string>
     <string name="m3u_move_to_series">Přesunout do seriálů</string>
     <string name="m3u_move_back_to_live">Přesunout zpět do živé TV</string>

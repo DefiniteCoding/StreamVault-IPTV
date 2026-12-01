@@ -35,16 +35,8 @@
     <string name="home_delete_group_body">Bạn có chắc muốn xóa \'%1$s\' không? Việc này sẽ xóa tất cả kênh khỏi nhóm này.</string>
     <string name="home_delete_group_confirm">Xóa</string>
     <string name="home_delete_group_cancel">Hủy</string>
-    <string name="category_options_set_default">Đặt làm nhóm mặc định</string>
     <string name="category_options_rename">Đổi tên nhóm</string>
-    <string name="category_options_unlock">Mở khóa nhóm</string>
-    <string name="category_options_lock">Khóa nhóm</string>
-    <string name="category_options_delete">Xóa nhóm</string>
     <string name="category_options_cancel">Hủy</string>
-    <string name="category_options_reorder">Sắp xếp lại mục</string>
-    <string name="category_options_hide">Ẩn danh mục</string>
-    <string name="category_options_pin">Ghim danh mục</string>
-    <string name="category_options_unpin">Bỏ ghim danh mục</string>
     <string name="add_group_manage_title">Quản lý: %1$s</string>
     <string name="add_group_close_cd">Đóng</string>
     <string name="add_group_name_hint">Tên nhóm</string>
@@ -223,8 +215,6 @@
     <string name="tv_input_setup_try_scan_again">Thử quét tự động lại</string>
     <string name="tv_input_setup_retry_scan">Thử quét tự động lại</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV giờ có thể mở các kênh StreamVault của bạn.</string>
-    <string name="category_options_clear_recent">Xóa Tất Cả Gần Đây</string>
-    <string name="category_options_hide_from_live_tv">Ẩn khỏi TV Trực Tiếp</string>
     <string name="channel_options_remove_from_recent">Xóa khỏi Gần Đây</string>
     <string name="player_diagnostics_policy_buffer">Hồ Sơ Bộ Đệm</string>
     <string name="player_diagnostics_policy_guard">Bảo Vệ Chính Sách</string>
@@ -240,10 +230,6 @@
     <string name="settings_backup_share_failed">Không có ứng dụng nào có thể nhận tệp sao lưu.</string>
     <string name="settings_catalog_count_pending">Đang chờ</string>
     <string name="settings_live_timeshift_backend_value">Tự động</string>
-    <string name="hidden_categories_dialog_title">Danh mục đã ẩn</string>
-    <string name="hidden_categories_dialog_subtitle">Chọn những mục để khôi phục.</string>
-    <string name="hidden_categories_dialog_unhide_all">Bỏ ẩn tất cả</string>
-    <string name="hidden_categories_dialog_close">Đóng</string>
     <string name="hidden_channels_dialog_title">Kênh đã ẩn</string>
     <string name="hidden_channels_dialog_subtitle">Chọn những mục để khôi phục.</string>
     <string name="hidden_channels_dialog_unhide_all">Bỏ ẩn tất cả</string>
@@ -269,7 +255,6 @@
     <string name="downloads_delete_confirm">Xóa bản tải xuống này?</string>
     <string name="download_play_local">Phát</string>
     <string name="nav_vod">VOD</string>
-    <string name="m3u_organize_items">Sắp xếp mục M3U</string>
     <string name="m3u_move_to_movies">Chuyển vào Phim</string>
     <string name="m3u_move_to_series">Chuyển vào Series</string>
     <string name="m3u_move_back_to_live">Chuyển lại về TV trực tiếp</string>

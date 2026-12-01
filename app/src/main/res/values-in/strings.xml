@@ -35,16 +35,8 @@
     <string name="home_delete_group_body">Apakah Anda yakin ingin menghapus \'%1$s\'? Tindakan ini akan menghapus semua saluran dari grup ini.</string>
     <string name="home_delete_group_confirm">Hapus</string>
     <string name="home_delete_group_cancel">Batalkan</string>
-    <string name="category_options_set_default">Tetapkan sebagai Grup Default</string>
     <string name="category_options_rename">Ganti Nama Grup</string>
-    <string name="category_options_unlock">Buka Kunci Grup</string>
-    <string name="category_options_lock">Grup Kunci</string>
-    <string name="category_options_delete">Hapus Grup</string>
     <string name="category_options_cancel">Batalkan</string>
-    <string name="category_options_reorder">Susun Ulang Barang</string>
-    <string name="category_options_hide">Sembunyikan Kategori</string>
-    <string name="category_options_pin">Sematkan Kategori</string>
-    <string name="category_options_unpin">Lepas Sematan Kategori</string>
     <string name="add_group_manage_title">Kelola: %1$s</string>
     <string name="add_group_close_cd">Tutup</string>
     <string name="add_group_name_hint">Nama Grup</string>
@@ -223,8 +215,6 @@
     <string name="tv_input_setup_try_scan_again">Coba Pindai Otomatis Lagi</string>
     <string name="tv_input_setup_retry_scan">Coba lagi Pindai Otomatis</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV sekarang dapat membuka saluran StreamVault Anda.</string>
-    <string name="category_options_clear_recent">Hapus Semua Terkini</string>
-    <string name="category_options_hide_from_live_tv">Sembunyikan dari Live TV</string>
     <string name="channel_options_remove_from_recent">Hapus dari Terkini</string>
     <string name="player_diagnostics_policy_buffer">Profil Buffer</string>
     <string name="player_diagnostics_policy_guard">Policy Guard</string>
@@ -242,10 +232,6 @@
     <string name="settings_live_timeshift_backend_value">Otomatis</string>
     <!-- M2: Google Drive backup sync -->
     <string name="settings_drive_cancel_backup_choice_subtitle">Kembali ke tindakan pencadangan Drive.</string>
-    <string name="hidden_categories_dialog_title">Kategori tersembunyi</string>
-    <string name="hidden_categories_dialog_subtitle">Pilih yang ingin dipulihkan.</string>
-    <string name="hidden_categories_dialog_unhide_all">Tampilkan semua</string>
-    <string name="hidden_categories_dialog_close">Tutup</string>
     <string name="dashboard_customize_home">Sesuaikan Beranda</string>
     <string name="dashboard_customize_home_subtitle">Pilih rak mana yang muncul di sini, tambahkan lebih banyak baris, dan susun ulang kapan saja.</string>
     <string name="dashboard_customize_home_action">Sesuaikan</string>
@@ -254,7 +240,6 @@
     <string name="hidden_channels_dialog_subtitle">Pilih yang ingin dipulihkan.</string>
     <string name="hidden_channels_dialog_unhide_all">Tampilkan semua</string>
     <string name="hidden_channels_dialog_close">Tutup</string>
-    <string name="m3u_organize_items">Atur Item M3U</string>
     <string name="m3u_move_to_movies">Pindahkan ke Film</string>
     <string name="m3u_move_to_series">Pindahkan ke Serial</string>
     <string name="m3u_move_back_to_live">Pindahkan kembali ke TV Langsung</string>

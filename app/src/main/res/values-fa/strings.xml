@@ -20,10 +20,6 @@
     <string name="welcome_manage_hint">ارائه‌دهنده را عوض کنید، فراداده را تازه کنید یا منبع جدیدی اضافه کنید.</string>
 
 
-    <string name="hidden_categories_dialog_title">دسته‌های پنهان</string>
-    <string name="hidden_categories_dialog_subtitle">مواردی را که می‌خواهید بازگردانید انتخاب کنید.</string>
-    <string name="hidden_categories_dialog_unhide_all">نمایش همه</string>
-    <string name="hidden_categories_dialog_close">بستن</string>
     <string name="home_recent_channels">اخیر</string>
     <string name="home_last_channel">آخرین کانال</string>
     <string name="home_last_channel_label">آخرین: %1$s</string>
@@ -52,19 +48,8 @@
 
 
 
-    <string name="category_options_set_default">تعیین به‌عنوان گروه پیش‌فرض</string>
     <string name="category_options_rename">تغییر نام گروه</string>
-    <string name="category_options_unlock">باز کردن قفل گروه</string>
-    <string name="category_options_lock">قفل کردن گروه</string>
-    <string name="category_options_delete">حذف گروه</string>
     <string name="category_options_cancel">لغو</string>
-    <string name="category_options_reorder">تغییر ترتیب موارد</string>
-    <string name="category_options_hide">پنهان کردن دسته</string>
-    <string name="category_options_hide_from_live_tv">پنهان از پخش زنده</string>
-    <string name="category_options_clear_recent">پاک کردن همه موارد اخیر</string>
-    <string name="category_options_pin">سنجاق کردن دسته</string>
-    <string name="category_options_unpin">برداشتن سنجاق دسته</string>
-    <string name="m3u_organize_items">سازمان‌دهی موارد M3U</string>
     <string name="m3u_move_to_movies">انتقال به فیلم‌ها</string>
     <string name="m3u_move_to_series">انتقال به سریال‌ها</string>
     <string name="m3u_move_back_to_live">بازگشت به پخش زنده</string>

@@ -20,10 +20,6 @@
     <string name="welcome_manage_hint">Vymeňte poskytovateľa, obnovte metadáta alebo pridajte nový zdroj.</string>
 
 
-    <string name="hidden_categories_dialog_title">Skryté kategórie</string>
-    <string name="hidden_categories_dialog_subtitle">Vyberte tie, ktoré chcete obnoviť.</string>
-    <string name="hidden_categories_dialog_unhide_all">Zobraziť všetky</string>
-    <string name="hidden_categories_dialog_close">Zavrieť</string>
     <string name="home_recent_channels">Nedávne</string>
     <string name="home_last_channel">Posledný kanál</string>
     <string name="home_last_channel_label">Posledný: %1$s</string>
@@ -52,19 +48,8 @@
 
 
 
-    <string name="category_options_set_default">Nastaviť ako predvolenú skupinu</string>
     <string name="category_options_rename">Premenovať skupinu</string>
-    <string name="category_options_unlock">Odomknúť skupinu</string>
-    <string name="category_options_lock">Zamknúť skupinu</string>
-    <string name="category_options_delete">Odstrániť skupinu</string>
     <string name="category_options_cancel">Zrušiť</string>
-    <string name="category_options_reorder">Preusporiadať položky</string>
-    <string name="category_options_hide">Skryť kategóriu</string>
-    <string name="category_options_hide_from_live_tv">Skryť zo Živej TV</string>
-    <string name="category_options_clear_recent">Vymazať všetky nedávne</string>
-    <string name="category_options_pin">Pripnúť kategóriu</string>
-    <string name="category_options_unpin">Odopnúť kategóriu</string>
-    <string name="m3u_organize_items">Usporiadať položky M3U</string>
     <string name="m3u_move_to_movies">Presunúť do filmov</string>
     <string name="m3u_move_to_series">Presunúť do seriálov</string>
     <string name="m3u_move_back_to_live">Presunúť späť do Živej TV</string>
