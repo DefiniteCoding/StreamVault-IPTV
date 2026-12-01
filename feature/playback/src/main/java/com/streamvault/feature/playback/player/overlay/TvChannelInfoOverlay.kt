@@ -194,7 +194,6 @@ internal data class TvChannelInfoCallbacks(
     val onOpenVariants: () -> Unit,
     val onOpenStreamFormats: () -> Unit,
     val onOpenAudioVideoSync: () -> Unit,
-    val onEnterPictureInPicture: () -> Unit,
     val onCast: () -> Unit,
     val onStopCasting: () -> Unit
 )
@@ -475,7 +474,8 @@ internal fun TvChannelInfoOverlay(
                             ChannelInfoMoreItem.VARIANTS -> closeMoreThen(callbacks.onOpenVariants)
                             ChannelInfoMoreItem.FORMAT -> closeMoreThen(callbacks.onOpenStreamFormats)
                             ChannelInfoMoreItem.AV_SYNC -> closeMoreThen(callbacks.onOpenAudioVideoSync)
-                            ChannelInfoMoreItem.PICTURE_IN_PICTURE -> closeMoreThen(callbacks.onEnterPictureInPicture)
+                            // Never listed on TV (pictureInPictureAvailable is false); kept so the when stays exhaustive.
+                            ChannelInfoMoreItem.PICTURE_IN_PICTURE -> Unit
                             ChannelInfoMoreItem.CAST -> closeMoreThen(
                                 if (actionInputs.isCastConnected) callbacks.onStopCasting else callbacks.onCast
                             )

@@ -423,4 +423,12 @@
     <string name="live_sports_session_stage">مرحله %1$d</string>
     <string name="live_sports_session_group_stage">مرحله گروهی</string>
     <string name="live_epg_playlist_source_name">راهنمای فهرست پخش %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d نتیجه</item>
+        <item quantity="other">%d نتیجه</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d کانال</item>
+        <item quantity="other">%d کانال</item>
+    </plurals>
 </resources>

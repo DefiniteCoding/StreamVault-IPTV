@@ -45,7 +45,8 @@ internal fun StalkerCompatibilitySelector(
                     .filterNot { it == StalkerProtocolPreference.MINISTRA_API_V3 }
                     .forEach { option ->
                         SmallActionButton(
-                            text = if (option == protocol) "✓ ${option.label()}" else option.label(),
+                            text = option.label(),
+                            selected = option == protocol,
                             onClick = {
                                 onProtocolSelected(option)
                                 onProfileSelected(StalkerCompatibilityProfileIds.AUTO)
@@ -62,7 +63,8 @@ internal fun StalkerCompatibilitySelector(
         AnimatedVisibility(showProfiles) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SmallActionButton(
-                    text = if (profileId == StalkerCompatibilityProfileIds.AUTO) "✓ $automaticLabel" else automaticLabel,
+                    text = automaticLabel,
+                    selected = profileId == StalkerCompatibilityProfileIds.AUTO,
                     onClick = {
                         onProfileSelected(StalkerCompatibilityProfileIds.AUTO)
                         showProfiles = false
@@ -86,7 +88,8 @@ internal fun StalkerCompatibilitySelector(
                                 option.displayName
                             }
                             SmallActionButton(
-                                text = if (option.id == profileId) "✓ $optionLabel" else optionLabel,
+                                text = optionLabel,
+                                selected = option.id == profileId,
                                 onClick = {
                                     onProfileSelected(option.id)
                                     showProfiles = false
@@ -101,7 +104,8 @@ internal fun StalkerCompatibilitySelector(
                         color = AccentAmber
                     )
                     SmallActionButton(
-                        text = if (profileId == StalkerCompatibilityProfileIds.CUSTOM) "✓ $customLabel" else customLabel,
+                        text = customLabel,
+                        selected = profileId == StalkerCompatibilityProfileIds.CUSTOM,
                         onClick = {
                             onProfileSelected(StalkerCompatibilityProfileIds.CUSTOM)
                             showProfiles = false

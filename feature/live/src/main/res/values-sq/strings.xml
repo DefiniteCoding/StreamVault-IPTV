@@ -423,4 +423,12 @@
     <string name="live_sports_session_stage">Etapa %1$d</string>
     <string name="live_sports_session_group_stage">Faza e grupeve</string>
     <string name="live_epg_playlist_source_name">Udhëzuesi i listës %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d rezultat</item>
+        <item quantity="other">%d rezultate</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="other">%d kanale</item>
+    </plurals>
 </resources>

@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import com.streamvault.core.ui.localization.allChannelsCategoryName
 import com.streamvault.core.ui.localization.favoritesCategoryName
@@ -17,3 +18,17 @@ fun Category.localizedName(): String = when (id) {
     ChannelRepository.ALL_CHANNELS_ID -> allChannelsCategoryName()
     else -> providerCategoryName(name)
 }
+
+/** [localizedName] for code that cannot compose, such as lists built inside `remember`. */
+fun Category.localizedName(resources: Resources): String = when (id) {
+    VirtualCategoryIds.FAVORITES -> favoritesCategoryName(resources)
+    VirtualCategoryIds.RECENT -> recentCategoryName(resources)
+    ChannelRepository.ALL_CHANNELS_ID -> allChannelsCategoryName(resources)
+    else -> providerCategoryName(resources, name)
+}
+
+/** Matches the stored name and the shown one, so a user can type either "Favorites" or its translation. */
+fun categoryMatchesSearch(query: String, storedName: String, displayName: String): Boolean =
+    query.isEmpty() ||
+        storedName.contains(query, ignoreCase = true) ||
+        displayName.contains(query, ignoreCase = true)

@@ -14,8 +14,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
@@ -82,16 +86,23 @@ internal fun SettingsChoiceOption(
     description: String? = null,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    focusWhenSelected: Boolean = false,
 ) {
     val palette = AppColors.current
     val shape = RoundedCornerShape(14.dp)
     val container = choiceOptionContainer(palette, selected)
+    val focusRequester = remember { FocusRequester() }
+    // Opt-in: dialogs open on the current value (rule 17). Rows inside a page must not take focus on entry.
+    if (focusWhenSelected && selected) {
+        LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+    }
 
     TvClickableSurface(
         onClick = onSelect,
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
+            .focusRequester(focusRequester)
             .semantics {
                 role = Role.RadioButton
                 this.selected = selected
@@ -179,6 +190,7 @@ fun LevelOption(
     text: String,
     currentLevel: Int,
     subtitle: String? = null,
+    focusWhenSelected: Boolean = false,
     onSelect: () -> Unit,
 ) {
     SettingsChoiceOption(
@@ -186,5 +198,6 @@ fun LevelOption(
         description = subtitle,
         selected = level == currentLevel,
         onSelect = onSelect,
+        focusWhenSelected = focusWhenSelected,
     )
 }

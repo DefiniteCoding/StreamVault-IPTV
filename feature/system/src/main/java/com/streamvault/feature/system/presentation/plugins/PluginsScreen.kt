@@ -27,6 +27,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -866,8 +870,15 @@ private fun PluginConfigurationSelectField(
                     enabled = !busy && !field.readOnly,
                     onClick = { onValueChange(option.value) }
                 ) {
+                    if (option.value == value) {
+                        Icon(
+                            Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp).size(16.dp)
+                        )
+                    }
                     Text(
-                        text = if (option.value == value) "${option.label} ✓" else option.label,
+                        text = option.label,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

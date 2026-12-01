@@ -35,16 +35,8 @@
     <string name="home_delete_group_body">Möchten Sie \'%1$s\' wirklich löschen? Dadurch werden alle Kanäle aus dieser Gruppe entfernt.</string>
     <string name="home_delete_group_confirm">Löschen</string>
     <string name="home_delete_group_cancel">Abbrechen</string>
-    <string name="category_options_set_default">Als Standardgruppe festlegen</string>
     <string name="category_options_rename">Gruppe umbenennen</string>
-    <string name="category_options_unlock">Gruppe entsperren</string>
-    <string name="category_options_lock">Gruppe sperren</string>
-    <string name="category_options_delete">Gruppe löschen</string>
     <string name="category_options_cancel">Abbrechen</string>
-    <string name="category_options_reorder">Artikel neu anordnen</string>
-    <string name="category_options_hide">Kategorie ausblenden</string>
-    <string name="category_options_pin">Kategorie anheften</string>
-    <string name="category_options_unpin">Kategorie lösen</string>
     <string name="add_group_manage_title">Verwalten: %1$s</string>
     <string name="add_group_close_cd">Schließen</string>
     <string name="add_group_name_hint">Gruppenname</string>
@@ -223,8 +215,6 @@
     <string name="tv_input_setup_try_scan_again">Versuchen Sie es erneut mit dem automatischen Scan</string>
     <string name="tv_input_setup_retry_scan">Wiederholen Sie den automatischen Scan</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV kann jetzt Ihre StreamVault-Kanäle öffnen.</string>
-    <string name="category_options_clear_recent">Zuletzt gesehen löschen</string>
-    <string name="category_options_hide_from_live_tv">Aus Live-TV ausblenden</string>
     <string name="channel_options_remove_from_recent">Aus Zuletzt gesehen entfernen</string>
     <string name="player_diagnostics_policy_buffer">Pufferprofil</string>
     <string name="player_diagnostics_policy_guard">Policy Guard</string>
@@ -241,14 +231,9 @@
     <string name="settings_catalog_count_pending">Ausstehend</string>
     <string name="settings_live_timeshift_backend_value">Automatisch</string>
     <!-- M2: Google Drive backup sync -->
-    <string name="hidden_categories_dialog_title">Ausgeblendete Kategorien</string>
-    <string name="hidden_categories_dialog_subtitle">Wähle die aus, die du wiederherstellen möchtest.</string>
-    <string name="hidden_categories_dialog_unhide_all">Alle einblenden</string>
-    <string name="hidden_categories_dialog_close">Schließen</string>
     <string name="dashboard_customize_home">Startseite anpassen</string>
     <string name="dashboard_customize_home_subtitle">Wähle aus, welche Regale hier erscheinen, füge weitere Zeilen hinzu und ordne sie jederzeit neu an.</string>
     <string name="dashboard_customize_home_action">Anpassen</string>
-    <string name="m3u_organize_items">M3U-Elemente organisieren</string>
     <string name="m3u_move_to_movies">Zu Filme verschieben</string>
     <string name="m3u_move_to_series">Zu Serien verschieben</string>
     <string name="m3u_move_back_to_live">Zurück zu Live-TV verschieben</string>

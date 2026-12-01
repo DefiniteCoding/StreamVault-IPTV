@@ -420,10 +420,9 @@ fun EpisodeCard(
                 focusedContentColor = AppColors.TextPrimary
             ),
             // SurfaceElevated sits only 1.07 to 1.4:1 off the page (1.12 on amoled_black), which left the card body
-            // melting into the background; SurfaceEmphasis is a step further, plus the same 1dp hairline as the other
-            // catalog cards. The focus ring replaces the hairline.
+            // melting into the background; SurfaceEmphasis is a step further. No stroke at rest (rule 14): the fill
+            // tells the card apart, and the focus ring is the only border.
             border = ClickableSurfaceDefaults.border(
-                border = Border(border = BorderStroke(1.dp, AppColors.Outline), shape = BrowseShapes.Panel),
                 focusedBorder = Border(
                     border = BorderStroke(FocusSpec.SelectableRingWidth, AppColors.Focus),
                     shape = BrowseShapes.Panel
@@ -586,12 +585,12 @@ private fun PosterCard(
                 .fillMaxHeight(0.52f)
                 .align(Alignment.BottomCenter)
                 .background(
-                    // The caption starts about 60% down this fade; a linear ramp left 40% of the artwork
-                    // under it (3.7:1 title over busy posters), so the scrim is solid from the midpoint.
+                    // Opaque over the lower part where the title sits: a plain two-stop fade leaves the text region half
+                    // transparent, so the artwork's own lettering showed through the title in light themes.
                     Brush.verticalGradient(
                         0f to Color.Transparent,
-                        0.5f to AppColors.HeroBottom,
-                        1f to AppColors.HeroBottom
+                        0.45f to AppColors.HeroBottom,
+                        1f to AppColors.HeroBottom,
                     )
                 )
         )

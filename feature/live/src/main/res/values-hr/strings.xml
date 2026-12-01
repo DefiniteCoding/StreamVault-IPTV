@@ -423,4 +423,14 @@
     <string name="live_sports_session_stage">%1$d. etapa</string>
     <string name="live_sports_session_group_stage">Grupna faza</string>
     <string name="live_epg_playlist_source_name">Vodič popisa %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d podudaranje</item>
+        <item quantity="few">%d podudaranja</item>
+        <item quantity="other">%d podudaranja</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanal</item>
+        <item quantity="few">%d kanala</item>
+        <item quantity="other">%d kanala</item>
+    </plurals>
 </resources>

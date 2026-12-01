@@ -35,16 +35,8 @@
     <string name="home_delete_group_body">Är du säker på att du vill ta bort \'%1$s\'? Detta tar bort alla kanaler från den här gruppen.</string>
     <string name="home_delete_group_confirm">Ta bort</string>
     <string name="home_delete_group_cancel">Avbryt</string>
-    <string name="category_options_set_default">Ställ in som standardgrupp</string>
     <string name="category_options_rename">Byt namn på grupp</string>
-    <string name="category_options_unlock">Lås upp grupp</string>
-    <string name="category_options_lock">Lås grupp</string>
-    <string name="category_options_delete">Ta bort grupp</string>
     <string name="category_options_cancel">Avbryt</string>
-    <string name="category_options_reorder">Beställ om artiklar</string>
-    <string name="category_options_hide">Dölj kategori</string>
-    <string name="category_options_pin">Fäst kategori</string>
-    <string name="category_options_unpin">Lossa kategori</string>
     <string name="add_group_manage_title">Hantera: %1$s</string>
     <string name="add_group_close_cd">Stäng</string>
     <string name="add_group_name_hint">Gruppnamn</string>
@@ -223,8 +215,6 @@
     <string name="tv_input_setup_try_scan_again">Prova Auto Scan igen</string>
     <string name="tv_input_setup_retry_scan">Försök automatisk skanning igen</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV kan nu öppna dina StreamVault-kanaler.</string>
-    <string name="category_options_clear_recent">Rensa alla senaste</string>
-    <string name="category_options_hide_from_live_tv">Dölj från Live TV</string>
     <string name="channel_options_remove_from_recent">Ta bort från senaste</string>
     <string name="player_diagnostics_policy_buffer">Bufferprofil</string>
     <string name="player_diagnostics_policy_guard">Policyvakt</string>
@@ -242,10 +232,6 @@
     <string name="settings_live_timeshift_backend_value">Automatisk</string>
     <string name="nav_downloads">Nedladdningar</string>
     <string name="nav_vod">VOD</string>
-    <string name="hidden_categories_dialog_title">Dolda kategorier</string>
-    <string name="hidden_categories_dialog_subtitle">Välj de du vill återställa.</string>
-    <string name="hidden_categories_dialog_unhide_all">Visa alla</string>
-    <string name="hidden_categories_dialog_close">Stäng</string>
     <string name="dashboard_customize_home">Anpassa hem</string>
     <string name="dashboard_customize_home_subtitle">Välj vilka hyllor som visas här, lägg till fler rader och ordna om dem när som helst.</string>
     <string name="dashboard_customize_home_action">Anpassa</string>
@@ -269,7 +255,6 @@
     <string name="downloads_empty">Inga nedladdningar ännu</string>
     <string name="downloads_delete_confirm">Ta bort den här nedladdningen?</string>
     <string name="download_play_local">Spela</string>
-    <string name="m3u_organize_items">Organisera M3U-objekt</string>
     <string name="m3u_move_to_movies">Flytta till filmer</string>
     <string name="m3u_move_to_series">Flytta till serier</string>
     <string name="m3u_move_back_to_live">Flytta tillbaka till Live-TV</string>

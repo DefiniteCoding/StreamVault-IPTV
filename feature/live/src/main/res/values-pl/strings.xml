@@ -423,4 +423,16 @@
     <string name="live_sports_session_stage">Etap %1$d</string>
     <string name="live_sports_session_group_stage">Faza grupowa</string>
     <string name="live_epg_playlist_source_name">Przewodnik playlisty %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d dopasowanie</item>
+        <item quantity="few">%d dopasowania</item>
+        <item quantity="many">%d dopasowań</item>
+        <item quantity="other">%d dopasowania</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d kanał</item>
+        <item quantity="few">%d kanały</item>
+        <item quantity="many">%d kanałów</item>
+        <item quantity="other">%d kanału</item>
+    </plurals>
 </resources>

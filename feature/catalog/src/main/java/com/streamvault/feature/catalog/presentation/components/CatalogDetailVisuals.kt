@@ -29,8 +29,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ButtonDefaults
@@ -40,6 +45,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvButton
@@ -222,9 +228,24 @@ fun DetailFavoriteButton(
 }
 
 /**
- * Version picker entry: selected is the tonal container (never a second filled-brand button next to Play).
- * The pale selected fill cannot hold the 3:1 focus ring against itself, so a focused selected entry swaps to the
- * focused tonal fill like its neighbours; the check keeps the selection visible without color.
+ * Leading check of a selected chip, so selection never relies on the fill alone. The chip's semantics announce the
+ * selection, so the icon has no description. Emitted into the chip's own Row, with the gap that follows it.
+ * [size] must not exceed the chip's label line height, or the selected chip grows taller than its neighbours.
+ */
+@Composable
+fun SelectedChipCheck(size: Dp = ButtonDefaults.IconSize) {
+    Icon(
+        imageVector = Icons.Default.Check,
+        contentDescription = null,
+        modifier = Modifier.size(size)
+    )
+    Spacer(modifier = Modifier.width(LocalAppSpacing.current.xs))
+}
+
+/**
+ * Version picker entry: selected is the tonal container plus a leading check (never a second filled-brand button next
+ * to Play). The pale selected fill cannot hold the 3:1 focus ring against itself, so a focused selected entry swaps to
+ * the focused tonal fill like its neighbours; the check keeps the selection visible without color.
  */
 @Composable
 fun DetailVariantButton(
@@ -235,7 +256,10 @@ fun DetailVariantButton(
 ) {
     TvButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.semantics {
+            role = Role.RadioButton
+            this.selected = selected
+        },
         shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
         colors = ButtonDefaults.colors(
             containerColor = if (selected) AppColors.SelectedContainer else AppColors.ControlContainer,
@@ -245,14 +269,7 @@ fun DetailVariantButton(
         ),
         border = focusRingButtonBorder(BrowseShapes.Control)
     ) {
-        if (selected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = stringResource(R.string.a11y_selected),
-                modifier = Modifier.size(ButtonDefaults.IconSize)
-            )
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-        }
+        if (selected) SelectedChipCheck()
         Text(
             text = label,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

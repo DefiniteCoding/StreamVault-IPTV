@@ -151,9 +151,26 @@ fun DashboardScreen(
             .onGloballyPositioned { initialTargetPlaced = true }
     }
 
+    val orderedSections = rememberDashboardSections(uiState)
+    // Rule 17: the update notice's primary button, else the first Continue Watching card, else the first
+    // Recent Channels card. One requester serves one node, so a shelf only takes the role without a notice.
+    val noticeHoldsInitialFocus = uiState.updateNotice != null
+    val initialFocusShelf = if (noticeHoldsInitialFocus) {
+        null
+    } else {
+        orderedSections.firstOrNull { it in ContinueWatchingShelves }
+            ?: AppHomeDashboardShelf.RECENT_CHANNELS.takeIf { it in orderedSections }
+    }
+    // Without a notice or one of those shelves no node carries the requester, so there is nothing to wait for.
+    // While content loads a shelf may still arrive.
+    val hasInitialTarget = provider != null && (noticeHoldsInitialFocus || initialFocusShelf != null || uiState.isLoading)
+    var initialFocusRequested by remember { mutableStateOf(false) }
+
     // One shot per screen entry: wait until the target card is placed, or the list scrolls to an unfinished rect.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(hasInitialTarget) {
+        if (!hasInitialTarget || initialFocusRequested) return@LaunchedEffect
         snapshotFlow { initialTargetPlaced }.first { it }
+        initialFocusRequested = true
         initialFocusRequester.requestFocusSafely(tag = "DashboardScreen", target = "Home initial card")
     }
 
@@ -188,10 +205,9 @@ fun DashboardScreen(
             false
         ) {
             val downTarget = LocalTopBarDownTarget.current
-            val hasProvider = provider != null
-            DisposableEffect(downTarget, hasProvider) {
-                // The empty state has nothing under the bar, so default focus search already works there.
-                downTarget.requester = initialFocusRequester.takeIf { hasProvider }
+            DisposableEffect(downTarget, hasInitialTarget) {
+                // Without a target node the requester would be empty, and default focus search already works.
+                downTarget.requester = initialFocusRequester.takeIf { hasInitialTarget }
                 onDispose { downTarget.requester = null }
             }
             if (provider == null) {
@@ -208,16 +224,6 @@ fun DashboardScreen(
                     }
                 }
                 return@scaffold
-            }
-            val orderedSections = rememberDashboardSections(uiState)
-            // Rule 17: the update notice's primary button, else the first Continue Watching card, else the first
-            // Recent Channels card. One requester serves one node, so a shelf only takes the role without a notice.
-            val noticeHoldsInitialFocus = uiState.updateNotice != null
-            val initialFocusShelf = if (noticeHoldsInitialFocus) {
-                null
-            } else {
-                orderedSections.firstOrNull { it in ContinueWatchingShelves }
-                    ?: AppHomeDashboardShelf.RECENT_CHANNELS.takeIf { it in orderedSections }
             }
             val presentedSeriesFor: (PlaybackHistory) -> Series? = { history ->
                 val rawSeriesId = history.seriesId ?: history.contentId

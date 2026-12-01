@@ -423,4 +423,12 @@
     <string name="live_sports_session_stage">%1$d스테이지</string>
     <string name="live_sports_session_group_stage">조별 리그</string>
     <string name="live_epg_playlist_source_name">재생목록 가이드 %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d개 결과</item>
+        <item quantity="other">%d개 결과</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d개 채널</item>
+        <item quantity="other">%d개 채널</item>
+    </plurals>
 </resources>

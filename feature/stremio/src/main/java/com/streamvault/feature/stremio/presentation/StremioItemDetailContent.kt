@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.shellHorizontalInset
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -295,14 +296,18 @@ private fun StremioItemDetailContent(
                                 video.overview?.takeIf(String::isNotBlank)?.let { overview ->
                                     Text(
                                         overview,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = AppColors.TextTertiary,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
-                            StatusPill(label = stringResource(R.string.stremio_item_play), containerColor = AppColors.BrandMuted)
+                            StatusPill(
+                                label = stringResource(R.string.stremio_item_play),
+                                containerColor = AppColors.BrandMuted,
+                                textStyle = LocalAppTypeTokens.current.labelReadable
+                            )
                         }
                     }
                 }
@@ -440,10 +445,14 @@ private fun StremioItemDetailContent(
                                 color = AppColors.TextPrimary
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                StatusPill(label = streamKindLabel, containerColor = AppColors.BrandMuted)
+                                StatusPill(
+                                    label = streamKindLabel,
+                                    containerColor = AppColors.BrandMuted,
+                                    textStyle = LocalAppTypeTokens.current.labelReadable
+                                )
                                 Text(
                                     attributed.source.addonName,
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = AppColors.TextTertiary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -452,7 +461,7 @@ private fun StremioItemDetailContent(
                             if (!canPlay && externalUrl == null) {
                                 Text(
                                     unsupportedStreamLabel(stream),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = AppColors.TextSecondary
                                 )
                             }
@@ -505,7 +514,7 @@ private fun StremioItemDetailContent(
                         ),
                         modifier = Modifier.weight(1f),
                         color = AppColors.Live,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     TvButton(onClick = { onRetryAddon(failure.source.addonId) }) {
                         Text(stringResource(R.string.stremio_retry))
@@ -532,12 +541,16 @@ private fun StremioMetadataContent(
             color = AppColors.TextPrimary
         )
         (state.displayReleaseInfo?.takeIf(String::isNotBlank) ?: titleLabel.year)?.let { releaseInfo ->
-            StatusPill(label = releaseInfo, containerColor = AppColors.BrandMuted)
+            StatusPill(
+                label = releaseInfo,
+                containerColor = AppColors.BrandMuted,
+                textStyle = LocalAppTypeTokens.current.labelReadable
+            )
         }
         state.metadata?.genres?.takeIf { it.isNotEmpty() }?.let { genres ->
             Text(
                 genres.joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = AppColors.TextSecondary
             )
         }
@@ -569,7 +582,8 @@ private fun StremioMetadataContent(
             StatusPill(
                 label = origin.addonName,
                 containerColor = AppColors.SurfaceEmphasis,
-                contentColor = AppColors.TextSecondary
+                contentColor = AppColors.TextSecondary,
+                textStyle = LocalAppTypeTokens.current.labelReadable
             )
         }
         if (state.metadataLoading) {
@@ -603,7 +617,7 @@ private fun StremioMetadataContent(
                         ),
                         modifier = Modifier.weight(1f),
                         color = AppColors.Live,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodyMedium
                     )
                     TvButton(onClick = onRetryMetadata) { Text(stringResource(R.string.stremio_retry)) }
                 }
@@ -621,7 +635,7 @@ private fun StremioDetailMessage(message: String, error: Boolean = false) {
         Text(
             message,
             color = if (error) AppColors.Live else AppColors.TextSecondary,
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }

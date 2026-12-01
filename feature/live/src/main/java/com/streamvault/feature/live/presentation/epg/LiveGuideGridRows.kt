@@ -198,30 +198,14 @@ fun LiveGuideGridRow(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (channelRailWidth < 150.dp && (isFavorite || hasUsableArchive)) {
+                // An icon, not a text pill: the pill took about 60 dp from the name and cut it to a dozen characters.
+                if (isFavorite || hasUsableArchive) {
                     Icon(
                         imageVector = if (hasUsableArchive) Icons.Default.History else Icons.Default.Star,
                         contentDescription = if (hasUsableArchive) labels.archiveBadge else labels.favoriteBadge,
                         tint = Primary,
                         modifier = Modifier.size(14.dp)
                     )
-                } else if (isFavorite || hasUsableArchive) {
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                color = Primary.copy(alpha = 0.16f),
-                                shape = androidx.compose.foundation.shape.CircleShape
-                            )
-                            .padding(horizontal = 5.dp, vertical = 1.dp)
-                    ) {
-                        Text(
-                            text = if (hasUsableArchive) labels.archiveBadge else labels.favoriteBadge,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
             }
         }
@@ -249,17 +233,10 @@ fun LiveGuideGridRow(
                         .fillMaxHeight()
                 ) {
                     val markers = remember(windowStart, windowEnd, markerStepMs) {
-                        buildList {
-                            val firstMarker = liveGuideFirstMarker(windowStart, markerStepMs)
-                            var marker = firstMarker
-                            while (marker <= windowEnd) {
-                                add(marker)
-                                marker += markerStepMs
-                            }
-                        }
+                        liveGuideTimelineMarkers(windowStart, windowEnd, markerStepMs)
                     }
                     markers.forEach { marker ->
-                        val markerRatio = ((marker - windowStart).toFloat() / totalDuration.toFloat()).coerceIn(0f, 1f)
+                        val markerRatio = (marker - windowStart).toFloat() / totalDuration.toFloat()
                         Box(
                             modifier = Modifier
                                 .padding(start = totalTimelineWidth * markerRatio)

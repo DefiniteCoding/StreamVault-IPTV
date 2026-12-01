@@ -216,7 +216,6 @@ class SearchViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    /** Search results as returned by the use case, before the user's sort and filters. */
     @OptIn(FlowPreview::class)
     private val searchFilterParams = combine(
         searchProviderWithHiddenCategoryIds,
@@ -238,6 +237,7 @@ class SearchViewModel @Inject constructor(
         )
     }
 
+    /** Search results as returned by the use case, before the user's sort and filters. */
     val unrefinedState: StateFlow<SearchUiState> = searchFilterParams
         .distinctUntilChanged().flatMapLatest { params ->
         val provider = params.provider
@@ -515,6 +515,8 @@ data class SearchUiState(
 ) {
     val isEmpty: Boolean get() = hasSearched && channels.isEmpty() && movies.isEmpty() && series.isEmpty()
     val totalResults: Int get() = channels.size + movies.size + series.size
+    // True even when the search also failed: partial results the filters hide still need an undo path.
+    val filteredEmpty: Boolean get() = isEmpty && unfilteredTotal > 0
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -691,7 +693,7 @@ fun SearchScreen(
         tabsFocused -> SearchHintContext.TABS
         else -> null
     }
-    val filteredEmpty = uiState.isEmpty && uiState.unfilteredTotal > 0 && !uiState.hasSearchError
+    val filteredEmpty = uiState.filteredEmpty
     // Filters stay reachable while they hide everything, otherwise the user could not undo them.
     val showRefinementBar = uiState.hasActiveProvider && uiState.queryLength >= 2 && !uiState.isLoading &&
         (hasResults || filteredEmpty)
@@ -907,15 +909,6 @@ fun SearchScreen(
                                 }
                             }
 
-                            uiState.isEmpty && uiState.hasSearchError -> {
-                                item {
-                                    SearchMessageState(
-                                        title = stringResource(R.string.search_error_title),
-                                        subtitle = stringResource(R.string.search_error_subtitle)
-                                    )
-                                }
-                            }
-
                             filteredEmpty -> {
                                 item {
                                     Column {
@@ -933,6 +926,15 @@ fun SearchScreen(
                                             }
                                         )
                                     }
+                                }
+                            }
+
+                            uiState.isEmpty && uiState.hasSearchError -> {
+                                item {
+                                    SearchMessageState(
+                                        title = stringResource(R.string.search_error_title),
+                                        subtitle = stringResource(R.string.search_error_subtitle)
+                                    )
                                 }
                             }
 
@@ -1348,7 +1350,6 @@ private fun SearchHintKeyCap(key: SearchHintKey) {
 // Width of the input and recents column. Results get the rest of the row, so the grids size from it.
 private val SearchInputPaneWidth = 240.dp
 private val SearchPaneGap = 24.dp
-private const val SearchRecentLimit = 8
 private const val REMOVE_FILTERS_FOCUS_TIMEOUT_MS = 1_000L
 
 private enum class SearchRefinementSheet { SORT, FILTERS }
@@ -1434,7 +1435,7 @@ private fun SearchInputPane(
                     onClick = onClearRecentQueries
                 )
             }
-            recentQueries.take(SearchRecentLimit).forEach { recentQuery ->
+            recentQueries.forEach { recentQuery ->
                 key(recentQuery) {
                     val recentQueryDescription = stringResource(R.string.a11y_recent_search, recentQuery)
                     val isCurrent = recentQuery.equals(query, ignoreCase = true)

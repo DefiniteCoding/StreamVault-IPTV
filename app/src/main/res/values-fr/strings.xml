@@ -14,10 +14,6 @@
     <string name="welcome_feature_library">Films et séries en grande bibliothèque, sans encombrement</string>
     <string name="welcome_feature_player">Superpositions du lecteur unifiées, accès au guide et contenu enregistré</string>
     <string name="welcome_manage_hint">Changez de fournisseur, actualisez les métadonnées ou ajoutez une nouvelle source.</string>
-    <string name="hidden_categories_dialog_title">Catégories masquées</string>
-    <string name="hidden_categories_dialog_subtitle">Choisissez celles à démasquer.</string>
-    <string name="hidden_categories_dialog_unhide_all">Tout démasquer</string>
-    <string name="hidden_categories_dialog_close">Fermer</string>
     <string name="home_recent_channels">Récent</string>
     <string name="home_last_channel">Dernière chaîne</string>
     <string name="home_last_channel_label">Dernier : %1$s</string>
@@ -38,16 +34,8 @@
     <string name="home_delete_group_body">Voulez-vous vraiment supprimer « %1$s » ? Cela supprimera toutes les chaînes de ce groupe.</string>
     <string name="home_delete_group_confirm">Supprimer</string>
     <string name="home_delete_group_cancel">Annuler</string>
-    <string name="category_options_set_default">Définir comme groupe par défaut</string>
     <string name="category_options_rename">Renommer le groupe</string>
-    <string name="category_options_unlock">Déverrouiller le groupe</string>
-    <string name="category_options_lock">Groupe de verrouillage</string>
-    <string name="category_options_delete">Supprimer le groupe</string>
     <string name="category_options_cancel">Annuler</string>
-    <string name="category_options_reorder">Réorganiser les articles</string>
-    <string name="category_options_hide">Masquer la catégorie</string>
-    <string name="category_options_pin">Épingler la catégorie</string>
-    <string name="category_options_unpin">Désépingler la catégorie</string>
     <string name="add_group_manage_title">Gérer : %1$s</string>
     <string name="add_group_close_cd">Fermer</string>
     <string name="add_group_name_hint">Nom du groupe</string>
@@ -234,8 +222,6 @@
     <string name="tv_input_setup_try_scan_again">Réessayer l’analyse automatique</string>
     <string name="tv_input_setup_retry_scan">Relancer l’analyse automatique</string>
     <string name="tv_input_setup_success_hint">Android TV TV en direct peut maintenant ouvrir vos chaînes StreamVault.</string>
-    <string name="category_options_clear_recent">Effacer tout le récent</string>
-    <string name="category_options_hide_from_live_tv">Masquer de la TV en direct</string>
     <string name="channel_options_remove_from_recent">Retirer du récent</string>
     <string name="player_diagnostics_policy_buffer">Profil de tampon</string>
     <string name="player_diagnostics_policy_guard">Policy Guard</string>
@@ -262,7 +248,6 @@
 
     <!-- M2 : sauvegarde Google Drive -->
 
-    <string name="m3u_organize_items">Organiser les éléments M3U</string>
     <string name="m3u_move_to_movies">Déplacer vers Films</string>
     <string name="m3u_move_to_series">Déplacer vers Séries</string>
     <string name="m3u_move_back_to_live">Revenir à la TV en direct</string>

@@ -423,4 +423,12 @@
     <string name="live_sports_session_stage">第 %1$d 赛段</string>
     <string name="live_sports_session_group_stage">小组赛</string>
     <string name="live_epg_playlist_source_name">播放列表节目指南 %1$d</string>
+    <plurals name="epg_picker_matches_count">
+        <item quantity="one">%d个匹配项</item>
+        <item quantity="other">%d个匹配项</item>
+    </plurals>
+    <plurals name="epg_picker_channels_count">
+        <item quantity="one">%d个频道</item>
+        <item quantity="other">%d个频道</item>
+    </plurals>
 </resources>

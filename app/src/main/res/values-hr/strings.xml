@@ -20,10 +20,6 @@
     <string name="welcome_manage_hint">Zamijenite pružatelje, osvježite metapodatke ili dodajte novi izvor.</string>
 
 
-    <string name="hidden_categories_dialog_title">Skrivene kategorije</string>
-    <string name="hidden_categories_dialog_subtitle">Odaberite one koje želite vratiti.</string>
-    <string name="hidden_categories_dialog_unhide_all">Otkrij sve</string>
-    <string name="hidden_categories_dialog_close">Zatvori</string>
     <string name="home_recent_channels">Nedavno</string>
     <string name="home_last_channel">Posljednji kanal</string>
     <string name="home_last_channel_label">Posljednji: %1$s</string>
@@ -52,19 +48,8 @@
 
 
 
-    <string name="category_options_set_default">Postavi kao zadanu grupu</string>
     <string name="category_options_rename">Preimenuj grupu</string>
-    <string name="category_options_unlock">Otključaj grupu</string>
-    <string name="category_options_lock">Zaključaj grupu</string>
-    <string name="category_options_delete">Izbriši grupu</string>
     <string name="category_options_cancel">Odustani</string>
-    <string name="category_options_reorder">Promijeni redoslijed stavki</string>
-    <string name="category_options_hide">Sakrij kategoriju</string>
-    <string name="category_options_hide_from_live_tv">Sakrij iz TV-a uživo</string>
-    <string name="category_options_clear_recent">Očisti sve nedavno</string>
-    <string name="category_options_pin">Prikvači kategoriju</string>
-    <string name="category_options_unpin">Otprikvači kategoriju</string>
-    <string name="m3u_organize_items">Uredi M3U stavke</string>
     <string name="m3u_move_to_movies">Premjesti u filmove</string>
     <string name="m3u_move_to_series">Premjesti u serije</string>
     <string name="m3u_move_back_to_live">Vrati u TV uživo</string>

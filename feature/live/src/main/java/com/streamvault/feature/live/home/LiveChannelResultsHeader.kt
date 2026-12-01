@@ -33,6 +33,7 @@ import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.shell.ContentMetadataStrip
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvIconButton
+import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.secondarySurfaceColors
 import com.streamvault.core.ui.design.selectableFocusBorder
@@ -106,7 +107,7 @@ fun LiveChannelResultsHeader(
         if (isDenseMode) {
             Text(
                 text = resultCountLabel,
-                style = MaterialTheme.typography.labelMedium,
+                style = LocalAppTypeTokens.current.labelReadable,
                 color = OnSurfaceDim,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

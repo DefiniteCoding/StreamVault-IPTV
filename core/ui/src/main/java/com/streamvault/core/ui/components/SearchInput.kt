@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import kotlin.math.pow
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -296,13 +297,7 @@ data class InputFieldColors(
 
 fun inputFieldColors(palette: AppPalette, focused: Boolean, extraBackdrops: List<Color> = emptyList()): InputFieldColors =
     if (focused) {
-        InputFieldColors(
-            container = palette.selectedContainer,
-            text = palette.onSelectedContainer,
-            placeholder = palette.onSelectedContainer,
-            icon = palette.onSelectedContainer,
-            cursor = palette.onSelectedContainer
-        )
+        focusedInputFieldColors(palette)
     } else {
         restInputFieldColors(palette, extraBackdrops)
     }
@@ -310,14 +305,17 @@ fun inputFieldColors(palette: AppPalette, focused: Boolean, extraBackdrops: List
 private const val INPUT_FILL_CONTRAST = 3f
 private const val INPUT_VALUE_CONTRAST = 5f
 private const val INPUT_PLACEHOLDER_CONTRAST = 4.5f
+private const val PLACEHOLDER_MARGIN = 0.3f
 private const val SHADE_STEP = 0.01f
+private const val SRGB_LINEAR_CUTOFF = 0.0031308f
 
-// An input has no stroke at rest (rule 14), so its fill alone marks it and holds 3:1 (rule 7) against the canvas and
-// the surface it sits on. controlContainer stays the lighter fill of buttons and chips, which carry a label.
+// An input has no stroke at rest (rule 14), so its fill alone marks it and holds 3:1 (rule 7) against the canvas, the
+// surface and the elevated surface it can sit on (dialog panels end in surfaceElevated). controlContainer stays the
+// lighter fill of buttons and chips, which carry a label.
 // Ink is then pulled toward the strongest ink the fill allows, because textSecondary falls under 4.5:1 on it.
-// [extraBackdrops] are surfaces beyond canvas and surface that the field must also hold 3:1 on (a dialog body).
+// [extraBackdrops] are surfaces beyond canvas, surface and surfaceElevated that the field must also hold 3:1 on.
 internal fun restInputFieldColors(palette: AppPalette, extraBackdrops: List<Color> = emptyList()): InputFieldColors {
-    val backdrops = listOf(palette.canvas, palette.surface) + extraBackdrops
+    val backdrops = listOf(palette.canvas, palette.surface, palette.surfaceElevated) + extraBackdrops
     val container = shadeUntil(palette.controlContainer, palette.textPrimary) { fill ->
         backdrops.all { contrastRatio(fill, it) >= INPUT_FILL_CONTRAST }
     }
@@ -331,6 +329,42 @@ internal fun restInputFieldColors(palette: AppPalette, extraBackdrops: List<Colo
         icon = placeholder,
         cursor = if (contrastRatio(palette.brand, container) >= INPUT_FILL_CONTRAST) palette.brand else value
     )
+}
+
+// The tonal selected fill sits within 1.05 to 1.25:1 of the brand fill in every theme, so a focused input read as the
+// primary button. Dropping its tint keeps the luminance (so every ink, ring and rest-versus-focus ratio holds) and
+// leaves the brand hue to the primary alone.
+internal fun focusedInputFieldColors(palette: AppPalette): InputFieldColors {
+    val container = withoutTint(palette.selectedContainer)
+    val ink = contentOnColor(container)
+    return InputFieldColors(
+        container = container,
+        text = ink,
+        placeholder = dimmedInk(ink, container),
+        icon = ink,
+        cursor = ink
+    )
+}
+
+// Grey of the same relative luminance as [color].
+private fun withoutTint(color: Color): Color {
+    val luminance = color.luminance()
+    val channel = if (luminance <= SRGB_LINEAR_CUTOFF) luminance * 12.92f else 1.055f * luminance.pow(1f / 2.4f) - 0.055f
+    return Color(channel, channel, channel)
+}
+
+// The placeholder must read apart from an entered value (same ink on the focused fill looked like typed text), but
+// stays at [INPUT_PLACEHOLDER_CONTRAST] plus a margin. A theme whose ink has no room above that floor keeps the ink.
+private fun dimmedInk(ink: Color, container: Color): Color {
+    var dimmed = ink
+    var step = 0f
+    while (step < 1f) {
+        step = minOf(1f, step + SHADE_STEP)
+        val candidate = lerp(ink, container, step)
+        if (contrastRatio(candidate, container) < INPUT_PLACEHOLDER_CONTRAST + PLACEHOLDER_MARGIN) break
+        dimmed = candidate
+    }
+    return dimmed
 }
 
 // First color on the way from [from] to [to] that satisfies [accepts]; [to] when none does.

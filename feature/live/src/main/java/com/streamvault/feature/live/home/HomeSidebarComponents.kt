@@ -115,13 +115,13 @@ fun CompactSplitLauncherButton(
         ) {
             Text(
                 text = stringResource(R.string.action_split),
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalAppTypeTokens.current.labelReadable,
                 color = OnBackground,
                 maxLines = 1
             )
             Text(
                 text = stringResource(R.string.label_slots_count_dynamic, displaySlotCount, slotLimit),
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalAppTypeTokens.current.labelReadable,
                 color = PrimaryLight,
                 maxLines = 1
             )

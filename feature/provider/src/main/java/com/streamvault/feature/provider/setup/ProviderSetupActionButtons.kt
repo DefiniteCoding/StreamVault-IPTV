@@ -1,13 +1,18 @@
 package com.streamvault.feature.provider.setup
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +51,7 @@ internal fun ActionButton(
 internal fun SmallActionButton(
     text: String,
     isLoading: Boolean = false,
+    selected: Boolean = false,
     onClick: () -> Unit
 ) {
     ProviderActionButton(
@@ -53,6 +59,7 @@ internal fun SmallActionButton(
         height = 40.dp,
         isPrimary = false,
         isLoading = isLoading,
+        selected = selected,
         onClick = onClick
     )
 }
@@ -63,6 +70,7 @@ private fun ProviderActionButton(
     height: androidx.compose.ui.unit.Dp,
     isPrimary: Boolean,
     isLoading: Boolean = false,
+    selected: Boolean = false,
     onClick: () -> Unit
 ) {
     TvClickableSurface(
@@ -100,11 +108,21 @@ private fun ProviderActionButton(
                     color = OnBackground.copy(alpha = 0.6f)
                 )
             } else {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isPrimary) com.streamvault.core.ui.design.BrowseColors.OnPrimary else TextPrimary
-                )
+                val contentColor = if (isPrimary) BrowseColors.OnPrimary else TextPrimary
+                // The check is an icon, not a glyph in the string, so it mirrors with the layout direction (RTL).
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (selected) {
+                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = contentColor)
+                    }
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = contentColor
+                    )
+                }
             }
         }
     }

@@ -32,8 +32,7 @@ import com.streamvault.domain.model.Channel
  * the user restore them one by one (tap-immediate) or in bulk via "Unhide all".
  *
  * Each row is a full-width [TvClickableSurface] ג€” tapping it restores the
- * channel immediately. Pattern mirrors `HiddenCategoriesDialog` (M5) so the
- * affordance is consistent across the app.
+ * channel immediately.
  *
  * Hosted by `HomeScreen` from the Live TV *Filtres rapides* block (M4). Backend
  * mutations are routed through `HomeViewModel.unhideChannel` /

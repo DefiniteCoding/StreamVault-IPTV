@@ -35,16 +35,8 @@
     <string name="home_delete_group_body">Biztosan törlöd ezt: \'%1$s\'? Ezzel a csoport összes csatornája eltávolításra kerül.</string>
     <string name="home_delete_group_confirm">Törlés</string>
     <string name="home_delete_group_cancel">Mégse</string>
-    <string name="category_options_set_default">Beállítás alapértelmezett csoportként</string>
     <string name="category_options_rename">Csoport átnevezése</string>
-    <string name="category_options_unlock">Csoport feloldása</string>
-    <string name="category_options_lock">Csoport zárolása</string>
-    <string name="category_options_delete">Csoport törlése</string>
     <string name="category_options_cancel">Mégse</string>
-    <string name="category_options_reorder">Tételek átrendezése</string>
-    <string name="category_options_hide">Kategória elrejtése</string>
-    <string name="category_options_pin">Kategória rögzítése</string>
-    <string name="category_options_unpin">Kategória rögzítésének feloldása</string>
     <string name="add_group_manage_title">Kezelés: %1$s</string>
     <string name="add_group_close_cd">Bezárás</string>
     <string name="add_group_name_hint">Csoport neve</string>
@@ -223,8 +215,6 @@
     <string name="tv_input_setup_try_scan_again">Automatikus keresés újrapróbálása</string>
     <string name="tv_input_setup_retry_scan">Automatikus keresés újrapróbálása</string>
     <string name="tv_input_setup_success_hint">Az Android TV Live TV mostantól megnyithatja StreamVault csatornáit.</string>
-    <string name="category_options_clear_recent">Összes legutóbbi törlése</string>
-    <string name="category_options_hide_from_live_tv">Elrejtés az élő TV-ből</string>
     <string name="channel_options_remove_from_recent">Eltávolítás a legutóbbiakból</string>
     <string name="player_diagnostics_policy_buffer">Puffer profil</string>
     <string name="player_diagnostics_policy_guard">Házirendfigyelő</string>
@@ -241,10 +231,6 @@
     <string name="settings_catalog_count_pending">Függőben</string>
     <string name="settings_live_timeshift_backend_value">Automatikus</string>
     <!-- M2: Google Drive backup sync -->
-    <string name="hidden_categories_dialog_title">Rejtett kategóriák</string>
-    <string name="hidden_categories_dialog_subtitle">Válassza ki a visszaállítandó elemeket.</string>
-    <string name="hidden_categories_dialog_unhide_all">Összes megjelenítése</string>
-    <string name="hidden_categories_dialog_close">Bezárás</string>
     <string name="hidden_channels_dialog_title">Rejtett csatornák</string>
     <string name="hidden_channels_dialog_subtitle">Válassza ki a visszaállítandó elemeket.</string>
     <string name="hidden_channels_dialog_unhide_all">Összes megjelenítése</string>
@@ -253,7 +239,6 @@
     <string name="dashboard_customize_home">Kezdőlap testreszabása</string>
     <string name="dashboard_customize_home_subtitle">Válassza ki, mely polcok jelenjenek meg itt, adjon hozzá további sorokat, és rendezze át őket bármikor.</string>
     <string name="dashboard_customize_home_action">Testreszabás</string>
-    <string name="m3u_organize_items">M3U-elemek rendezése</string>
     <string name="m3u_move_to_movies">Áthelyezés a Filmek közé</string>
     <string name="m3u_move_to_series">Áthelyezés a Sorozatok közé</string>
     <string name="m3u_move_back_to_live">Vissza az Élő TV-be</string>

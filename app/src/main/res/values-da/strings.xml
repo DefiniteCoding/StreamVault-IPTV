@@ -35,16 +35,8 @@
     <string name="home_delete_group_body">Er du sikker på, at du vil slette \'%1$s\'? Dette fjerner alle kanaler fra denne gruppe.</string>
     <string name="home_delete_group_confirm">Slet</string>
     <string name="home_delete_group_cancel">Annuller</string>
-    <string name="category_options_set_default">Indstil som standardgruppe</string>
     <string name="category_options_rename">Omdøb gruppe</string>
-    <string name="category_options_unlock">Lås gruppe op</string>
-    <string name="category_options_lock">Lås gruppe</string>
-    <string name="category_options_delete">Slet gruppe</string>
     <string name="category_options_cancel">Annuller</string>
-    <string name="category_options_reorder">Genbestil varer</string>
-    <string name="category_options_hide">Skjul kategori</string>
-    <string name="category_options_pin">Fastgør kategori</string>
-    <string name="category_options_unpin">Frigør kategori</string>
     <string name="add_group_manage_title">Administrer: %1$s</string>
     <string name="add_group_close_cd">Luk</string>
     <string name="add_group_name_hint">Gruppenavn</string>
@@ -223,8 +215,6 @@
     <string name="tv_input_setup_try_scan_again">Prøv automatisk scanning igen</string>
     <string name="tv_input_setup_retry_scan">Prøv automatisk scanning igen</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV kan nu åbne dine StreamVault-kanaler.</string>
-    <string name="category_options_clear_recent">Ryd alle seneste</string>
-    <string name="category_options_hide_from_live_tv">Skjul fra Live TV</string>
     <string name="channel_options_remove_from_recent">Fjern fra seneste</string>
     <string name="player_diagnostics_policy_buffer">Bufferprofil</string>
     <string name="player_diagnostics_policy_guard">Politikvagt</string>
@@ -243,10 +233,6 @@
     <!-- M2: Google Drive backup sync -->
     <string name="nav_downloads">Downloads</string>
     <string name="nav_vod">VOD</string>
-    <string name="hidden_categories_dialog_title">Skjulte kategorier</string>
-    <string name="hidden_categories_dialog_subtitle">Vælg dem, du vil gendanne.</string>
-    <string name="hidden_categories_dialog_unhide_all">Vis alle</string>
-    <string name="hidden_categories_dialog_close">Luk</string>
     <string name="hidden_channels_dialog_title">Skjulte kanaler</string>
     <string name="hidden_channels_dialog_subtitle">Vælg dem, du vil gendanne.</string>
     <string name="hidden_channels_dialog_unhide_all">Vis alle</string>
@@ -273,7 +259,6 @@
     <string name="player_external_launch_failed">Ekstern afspiller kunne ikke starte</string>
     <string name="m3u_classify">Klassificér</string>
     <string name="m3u_classification_saved">M3U-klassificering gemt</string>
-    <string name="m3u_organize_items">Organisér M3U-elementer</string>
     <string name="m3u_move_to_movies">Flyt til film</string>
     <string name="m3u_move_to_series">Flyt til serier</string>
     <string name="m3u_move_back_to_live">Flyt tilbage til Live TV</string>

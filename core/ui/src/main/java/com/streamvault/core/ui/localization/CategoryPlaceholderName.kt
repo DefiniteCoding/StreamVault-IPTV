@@ -1,5 +1,6 @@
 package com.streamvault.core.ui.localization
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.streamvault.core.ui.R
@@ -18,6 +19,12 @@ fun providerCategoryName(name: String): String {
     return stringResource(R.string.category_name_placeholder, placeholderId)
 }
 
+/** [providerCategoryName] for code that cannot compose, such as lists built inside `remember`. */
+fun providerCategoryName(resources: Resources, name: String): String {
+    val placeholderId = categoryPlaceholderId(name) ?: return name
+    return resources.getString(R.string.category_name_placeholder, placeholderId)
+}
+
 @Composable
 fun favoritesCategoryName(): String = stringResource(R.string.category_name_favorites)
 
@@ -26,3 +33,9 @@ fun recentCategoryName(): String = stringResource(R.string.category_name_recent)
 
 @Composable
 fun allChannelsCategoryName(): String = stringResource(R.string.category_name_all_channels)
+
+fun favoritesCategoryName(resources: Resources): String = resources.getString(R.string.category_name_favorites)
+
+fun recentCategoryName(resources: Resources): String = resources.getString(R.string.category_name_recent)
+
+fun allChannelsCategoryName(resources: Resources): String = resources.getString(R.string.category_name_all_channels)
