@@ -21,6 +21,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
@@ -56,6 +57,7 @@ fun <T : Any> CategoryRow(
 ) {
     val resolvedContentTypeSelector: (T) -> Any? = contentTypeSelector ?: { null }
     val seeAllFocusRequester = remember { FocusRequester() }
+    val firstItemFocusRequester = remember { FocusRequester() }
 
     Column(
         modifier = modifier
@@ -98,8 +100,10 @@ fun <T : Any> CategoryRow(
         val posterUp = remember(hasActions) {
             if (hasActions) Modifier.focusProperties { up = seeAllFocusRequester } else Modifier
         }
+        // Without a fallback, entering a row that has no remembered item picks the leftmost card, which is the last
+        // one in RTL. The first item is the row start in both directions.
         FocusSafeLazyRow(
-            modifier = Modifier.focusRestorer(),
+            modifier = Modifier.focusRestorer(firstItemFocusRequester),
             contentPadding = PaddingValues(horizontal = contentInset, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             edgeGutterStart = edgeGutter,
@@ -113,7 +117,12 @@ fun <T : Any> CategoryRow(
                 val focusReport = if (onItemFocused == null) Modifier else Modifier.onFocusChanged {
                     if (it.hasFocus) onItemFocused(item)
                 }
-                Box(modifier = posterUp.then(focusReport)) { itemContent(item) }
+                val firstItemTarget = if (item == items.first()) {
+                    Modifier.focusRequester(firstItemFocusRequester)
+                } else {
+                    Modifier
+                }
+                Box(modifier = posterUp.then(focusReport).then(firstItemTarget)) { itemContent(item) }
             }
         }
     }
