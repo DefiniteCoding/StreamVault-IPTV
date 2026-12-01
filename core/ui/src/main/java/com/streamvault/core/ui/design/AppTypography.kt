@@ -48,6 +48,7 @@ private val KickerTracking = 0.08.em
 data class AppTypeTokens(
     val labelKicker: TextStyle,
     val labelNumeric: TextStyle,
+    val labelReadable: TextStyle,
     private val kickerUppercaseLocale: Locale?,
 ) {
     /** Uppercases with the app locale (so Turkish gets a dotted capital I); caseless scripts pass through. */
@@ -131,6 +132,13 @@ internal fun appTypeTokensFor(locale: Locale): AppTypeTokens {
             fontSize = 14.sp,
             lineHeight = 18.sp,
             fontFeatureSettings = "tnum"
+        ),
+        // For compact pill and caption labels read on TV, where the 11 to 13sp label slots fall under the 14sp minimum.
+        labelReadable = TextStyle(
+            fontFamily = fontFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 18.sp
         ),
         kickerUppercaseLocale = locale.takeIf { cased }
     )

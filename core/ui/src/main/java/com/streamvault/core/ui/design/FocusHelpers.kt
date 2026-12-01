@@ -243,11 +243,16 @@ private suspend fun LazyGridState.animateToTop(minPxPerMs: Float, unseenItemPx: 
 
 private const val SCROLL_TO_TOP_MILLIS = 350
 
+// A list item scrolled out of composition has no measured height, so the distance back to the top is unknown and a
+// pixel tween cannot be sized. Only while the first item is still composed (index 0) is the distance known: its scroll
+// offset. Farther away, jump; the header is already off screen, so the animation would only show rows streaming past.
+internal fun shouldJumpToTop(firstVisibleItemIndex: Int): Boolean = firstVisibleItemIndex > 0
+
 // UserInput priority: the focus-driven bring-into-view that follows the focus change takes the same scroll lock at
 // default priority and would cancel a default-priority animation after its first frame.
 private suspend fun LazyListState.animateToTop() {
     scroll(MutatePriority.UserInput) {
-        if (firstVisibleItemIndex > 0) {
+        if (shouldJumpToTop(firstVisibleItemIndex)) {
             scrollToItem(0)
             return@scroll
         }

@@ -77,6 +77,7 @@ import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusSpec
+import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.browsePanel
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvButton
@@ -271,7 +272,7 @@ fun AddonsScreen(
                                 Text(stringResource(R.string.stremio_browse_title),
                                     style = MaterialTheme.typography.headlineSmall, color = AppColors.TextPrimary)
                                 Text(stringResource(R.string.stremio_browse_hint),
-                                    style = MaterialTheme.typography.bodySmall, color = AppColors.TextSecondary)
+                                    style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
                             }
                             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = AppColors.BrandStrong)
                         }
@@ -291,7 +292,7 @@ fun AddonsScreen(
                                 .focusProperties { up = browseFocusRequester }) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.stremio_add), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.stremio_add), style = LocalAppTypeTokens.current.labelReadable)
                         }
                     }
                     LazyColumn(
@@ -479,9 +480,9 @@ private fun AddonCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (entry.catalogs.isNotEmpty()) StatusPill(label = stringResource(R.string.stremio_catalogs_capability))
-                    if (hasStreams) StatusPill(label = stringResource(R.string.stremio_streams_capability))
-                    if (hasSubtitles) StatusPill(label = stringResource(R.string.stremio_subtitles_capability))
+                    if (entry.catalogs.isNotEmpty()) StatusPill(label = stringResource(R.string.stremio_catalogs_capability), textStyle = LocalAppTypeTokens.current.labelReadable)
+                    if (hasStreams) StatusPill(label = stringResource(R.string.stremio_streams_capability), textStyle = LocalAppTypeTokens.current.labelReadable)
+                    if (hasSubtitles) StatusPill(label = stringResource(R.string.stremio_subtitles_capability), textStyle = LocalAppTypeTokens.current.labelReadable)
                 }
             }
             TvButton(
@@ -521,13 +522,13 @@ private fun AddonCard(
                     stremioAddonOriginLabel(addon.installUrl)
                         ?: stringResource(R.string.stremio_addon_server_unknown)
                 ),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = AppColors.TextTertiary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             manifest?.description?.takeIf(String::isNotBlank)?.let { description ->
-                Text(description, style = MaterialTheme.typography.bodySmall, color = AppColors.TextSecondary)
+                Text(description, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
             }
             if (entry.catalogs.isEmpty()) {
                 val capabilityHint = when {
@@ -539,7 +540,7 @@ private fun AddonCard(
                 capabilityHint?.let { hint ->
                     Text(
                         text = stringResource(hint),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = AppColors.TextSecondary
                     )
                 }
@@ -584,7 +585,7 @@ private fun AddonCard(
                                 )
                                 Text(
                                     text = "${catalog.type.typeName} · ${catalog.id}",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = AppColors.TextTertiary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
