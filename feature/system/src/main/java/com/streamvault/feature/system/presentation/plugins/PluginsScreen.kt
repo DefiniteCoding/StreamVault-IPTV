@@ -431,7 +431,7 @@ private fun PluginInstallUrlDialog(
 
     PremiumDialog(
         title = stringResource(R.string.plugins_install_url),
-        subtitle = stringResource(R.string.plugins_install_url_subtitle),
+        subtitle = stringResource(R.string.plugins_install_url_dialog_subtitle),
         onDismissRequest = {
             keyboardController?.hide()
             if (!isInstalling) onDismiss()
@@ -459,7 +459,7 @@ private fun PluginInstallUrlDialog(
                     },
                 enabled = !isInstalling,
                 singleLine = true,
-                label = { androidx.compose.material3.Text(stringResource(R.string.plugins_install_url_label)) },
+                label = { androidx.compose.material3.Text(stringResource(R.string.plugins_apk_url_label)) },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Uri,
                     imeAction = ImeAction.Done
@@ -492,9 +492,7 @@ private fun PluginInstallUrlDialog(
                 enabled = !isInstalling
             )
             PremiumDialogFooterButton(
-                label = stringResource(
-                    if (isInstalling) R.string.plugins_installing else R.string.plugins_download_install
-                ),
+                label = stringResource(if (isInstalling) R.string.plugins_installing else R.string.plugins_download_and_install),
                 onClick = ::submitUrl,
                 enabled = !isInstalling && normalizedUrl.isNotBlank(),
                 emphasized = true
@@ -958,7 +956,7 @@ private fun PluginConfigurationActions(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
-            text = stringResource(R.string.plugins_actions),
+            text = stringResource(R.string.plugins_actions_title),
             style = MaterialTheme.typography.titleSmall,
             color = AppColors.TextPrimary
         )

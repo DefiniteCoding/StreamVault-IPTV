@@ -18,7 +18,7 @@ class CatalogVodHelpersTest {
     fun modernPreview_isHiddenWhileReorderingWithoutSelectedCategory() {
         assertThat(shouldShowVodPreview(selectedCategory = null, isReorderMode = false)).isEqualTo(true)
         assertThat(shouldShowVodPreview(selectedCategory = null, isReorderMode = true)).isEqualTo(false)
-        assertThat(shouldShowVodPreview(selectedCategory = "Favorites", isReorderMode = true)).isEqualTo(false)
+        assertThat(shouldShowVodPreview(selectedCategory = VodBrowseDefaults.FAVORITES_CATEGORY, isReorderMode = true)).isEqualTo(false)
     }
 
     @Test
@@ -85,18 +85,18 @@ class CatalogVodHelpersTest {
 
     @Test
     fun categorySelection_resetsPageAndCarriesCurrentFilterAndSort() {
-        data class State(val category: String?, val filter: LibraryFilterType, val sort: LibrarySortBy, val loading: Boolean)
+        data class State(val category: VodCategoryKey?, val filter: LibraryFilterType, val sort: LibrarySortBy, val loading: Boolean)
         val limit = MutableStateFlow(999)
         val filter = MutableStateFlow(LibraryFilterType.FAVORITES)
         val sort = MutableStateFlow(LibrarySortBy.RATING)
         val state = MutableStateFlow(State(null, LibraryFilterType.ALL, LibrarySortBy.LIBRARY, false))
 
-        selectVodCategory("Drama", limit, filter, sort, state) { category, filterType, sortBy, loading ->
+        selectVodCategory(VodCategoryKey.provider(12L), limit, filter, sort, state) { category, filterType, sortBy, loading ->
             copy(category = category, filter = filterType, sort = sortBy, loading = loading)
         }
 
         assertThat(limit.value).isEqualTo(VodBrowseDefaults.SELECTED_CATEGORY_PAGE_SIZE)
-        assertThat(state.value).isEqualTo(State("Drama", LibraryFilterType.FAVORITES, LibrarySortBy.RATING, true))
+        assertThat(state.value).isEqualTo(State(VodCategoryKey.provider(12L), LibraryFilterType.FAVORITES, LibrarySortBy.RATING, true))
     }
 
     @Test

@@ -8,6 +8,8 @@ import com.streamvault.data.local.dao.ProgramDao
 import com.streamvault.data.remote.http.buildGenericProviderRequestProfile
 import com.streamvault.data.remote.jellyfin.JellyfinPage
 import com.streamvault.data.remote.jellyfin.buildJellyfinAuthorizationHeader
+import com.streamvault.data.remote.jellyfin.jellyfinItemIdOfStreamUrl
+import com.streamvault.data.remote.jellyfin.toJellyfinDirectPlayUrl
 import com.streamvault.data.remote.xtream.XtreamStreamKind
 import com.streamvault.data.remote.xtream.XtreamUrlFactory
 import com.streamvault.data.remote.xtream.extractStreamExpirationTime
@@ -384,16 +386,10 @@ private class JellyfinCapabilityAdapter(
     )
     override suspend fun getVodStreams(categoryId: Long?): Result<List<Movie>> =
         collectPages { context.client.fetchMoviesPage(context.provider, it) }.map { rows -> rows.map { it.toDomain() } }
+    // Jellyfin items are addressed by opaque remote IDs (see hydrateVod); a numeric id never
+    // matches, and searching meant downloading the whole movie catalog first.
     override suspend fun getVodInfo(vodId: Long): Result<Movie> =
-        getVodStreams().map { movies -> movies.firstOrNull { it.id == vodId } }
-            .let { result ->
-                when (result) {
-                    is Result.Success -> result.data?.let(Result.Companion::success)
-                        ?: Result.error("Jellyfin movie not found")
-                    is Result.Error -> result
-                    is Result.Loading -> Result.Loading
-                }
-            }
+        Result.error("Jellyfin movie requires its opaque remote ID")
     override suspend fun hydrateVod(reference: ProviderContentReference, current: Movie): Result<Movie> = Result.success(current)
 
     override suspend fun getSeriesCategories(): Result<List<Category>> = Result.success(
@@ -426,10 +422,14 @@ private class JellyfinCapabilityAdapter(
     override suspend fun resolve(request: PlaybackRequest): Result<ResolvedPlayback> {
         if (request.sourceUrl.isBlank()) return Result.error("Jellyfin playback URL is missing")
         val config = context.provider
+        val playbackUrl = toJellyfinDirectPlayUrl(request.sourceUrl)
+        val sidecarSubtitles = jellyfinItemIdOfStreamUrl(playbackUrl)
+            ?.let { itemId -> context.client.fetchSidecarSubtitles(config, itemId) }
+            .orEmpty()
         return Result.success(
             ResolvedPlayback(
-                url = request.sourceUrl,
-                expirationTime = extractStreamExpirationTime(request.sourceUrl),
+                url = playbackUrl,
+                expirationTime = extractStreamExpirationTime(playbackUrl),
                 containerExtension = request.containerExtension,
                 headers = mapOf(
                     "Authorization" to buildJellyfinAuthorizationHeader(
@@ -437,7 +437,8 @@ private class JellyfinCapabilityAdapter(
                         config.username,
                         config.password
                     )
-                )
+                ),
+                sidecarSubtitles = sidecarSubtitles
             )
         )
     }

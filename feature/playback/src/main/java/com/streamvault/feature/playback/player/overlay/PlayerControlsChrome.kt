@@ -374,6 +374,7 @@ fun PlayerNumericInputOverlay(
 @Composable
 fun PlayerAspectRatioToast(
     aspectRatioChanges: Flow<String>,
+    allowVisible: Boolean,
     modifier: Modifier = Modifier
 ) {
     var show by remember { mutableStateOf(false) }
@@ -388,7 +389,7 @@ fun PlayerAspectRatioToast(
     }
 
     AnimatedVisibility(
-        visible = show,
+        visible = show && allowVisible,
         enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
         exit = fadeOut() + slideOutVertically(targetOffsetY = { -it }),
         modifier = modifier

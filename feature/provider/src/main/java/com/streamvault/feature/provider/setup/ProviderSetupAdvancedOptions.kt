@@ -228,21 +228,21 @@ internal fun AdvancedProviderOptionsSection(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = androidx.compose.ui.res.stringResource(R.string.setup_advanced_options_label),
+                        text = stringResource(R.string.setup_advanced_options_label),
                         style = MaterialTheme.typography.titleSmall,
                         color = TextPrimary
                     )
                     Text(
-                        text = androidx.compose.ui.res.stringResource(R.string.setup_advanced_options_helper),
+                        text = stringResource(R.string.setup_advanced_options_helper),
                         style = MaterialTheme.typography.bodySmall,
                         color = OnSurfaceDim
                     )
                 }
                 Text(
                     text = if (showAdvancedOptions) {
-                        androidx.compose.ui.res.stringResource(R.string.setup_advanced_options_hide)
+                        stringResource(R.string.setup_advanced_options_hide)
                     } else {
-                        androidx.compose.ui.res.stringResource(R.string.setup_advanced_options_show)
+                        stringResource(R.string.setup_advanced_options_show)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = PrimaryLight
@@ -276,12 +276,12 @@ internal fun AdvancedProviderOptionsSection(
                         ) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    text = androidx.compose.ui.res.stringResource(R.string.setup_m3u_vod_classification_label),
+                                    text = stringResource(R.string.setup_m3u_vod_classification_label),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextPrimary
                                 )
                                 Text(
-                                    text = androidx.compose.ui.res.stringResource(R.string.setup_m3u_vod_classification_helper),
+                                    text = stringResource(R.string.setup_m3u_vod_classification_helper),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = OnSurfaceDim
                                 )
@@ -298,7 +298,7 @@ internal fun AdvancedProviderOptionsSection(
                     ProviderTextField(
                         value = httpUserAgent,
                         onValueChange = onHttpUserAgentChange,
-                        placeholder = stringResource(R.string.setup_adv_user_agent_override_placeholder),
+                        placeholder = stringResource(R.string.setup_adv_user_agent_override_hint),
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.None,
                             autoCorrectEnabled = false,
@@ -313,9 +313,9 @@ internal fun AdvancedProviderOptionsSection(
                         value = httpHeaders,
                         onValueChange = onHttpHeadersChange,
                         placeholder = if (sourceType == SourceType.STALKER) {
-                            stringResource(R.string.setup_adv_headers_stalker_placeholder)
+                            stringResource(R.string.setup_adv_headers_api_hint)
                         } else {
-                            stringResource(R.string.setup_adv_headers_custom_placeholder)
+                            stringResource(R.string.setup_adv_headers_custom_hint)
                         },
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.None,
@@ -337,12 +337,12 @@ internal fun AdvancedProviderOptionsSection(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
-                                text = androidx.compose.ui.res.stringResource(R.string.setup_xtream_live_sync_mode_label),
+                                text = stringResource(R.string.setup_xtream_live_sync_mode_label),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = TextPrimary
                             )
                             Text(
-                                text = androidx.compose.ui.res.stringResource(R.string.setup_xtream_live_sync_mode_helper),
+                                text = stringResource(R.string.setup_xtream_live_sync_mode_helper),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = OnSurfaceDim
                             )
@@ -392,12 +392,12 @@ internal fun AdvancedProviderOptionsSection(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.setup_logo_source_title),
+                            text = stringResource(R.string.setup_channel_logos_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = TextPrimary
                         )
                         Text(
-                            text = stringResource(R.string.setup_logo_source_helper),
+                            text = stringResource(R.string.setup_channel_logos_helper),
                             style = MaterialTheme.typography.bodySmall,
                             color = OnSurfaceDim
                         )
@@ -419,12 +419,12 @@ internal fun AdvancedProviderOptionsSection(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = androidx.compose.ui.res.stringResource(R.string.setup_epg_sync_mode_label),
+                            text = stringResource(R.string.setup_epg_sync_mode_label),
                             style = MaterialTheme.typography.titleSmall,
                             color = TextPrimary
                         )
                         Text(
-                            text = androidx.compose.ui.res.stringResource(
+                            text = stringResource(
                                 if (sourceType == SourceType.STALKER) {
                                     R.string.setup_stalker_epg_sync_mode_helper
                                 } else {
@@ -510,12 +510,12 @@ internal fun AdvancedProviderOptionsSection(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = stringResource(R.string.setup_stalker_auth_title),
+                            text = stringResource(R.string.setup_stalker_auth_mode_title),
                             style = MaterialTheme.typography.titleSmall,
                             color = TextPrimary
                         )
                         Text(
-                            text = stringResource(R.string.setup_stalker_auth_helper),
+                            text = stringResource(R.string.setup_stalker_auth_mode_helper),
                             style = MaterialTheme.typography.bodySmall,
                             color = OnSurfaceDim
                         )
@@ -532,9 +532,9 @@ internal fun AdvancedProviderOptionsSection(
                             value = username,
                             onValueChange = onUsernameChange,
                             placeholder = if (stalkerAuthMode == StalkerAuthMode.AUTO) {
-                                stringResource(R.string.setup_stalker_username_optional_placeholder)
+                                stringResource(R.string.setup_stalker_portal_username_optional)
                             } else {
-                                stringResource(R.string.setup_stalker_username_placeholder)
+                                stringResource(R.string.setup_stalker_portal_username)
                             },
                             keyboardOptions = KeyboardOptions(
                                 capitalization = KeyboardCapitalization.None,
@@ -547,9 +547,9 @@ internal fun AdvancedProviderOptionsSection(
                             value = password,
                             onValueChange = onPasswordChange,
                             placeholder = if (stalkerAuthMode == StalkerAuthMode.AUTO) {
-                                stringResource(R.string.setup_stalker_password_optional_placeholder)
+                                stringResource(R.string.setup_stalker_portal_password_optional)
                             } else {
-                                stringResource(R.string.setup_stalker_password_placeholder)
+                                stringResource(R.string.setup_stalker_portal_password)
                             },
                             isPassword = true,
                             keyboardOptions = KeyboardOptions(
@@ -563,68 +563,68 @@ internal fun AdvancedProviderOptionsSection(
                     ProviderTextField(
                         value = stalkerDeviceProfile,
                         onValueChange = onStalkerDeviceProfileChange,
-                        placeholder = stringResource(R.string.setup_stalker_mag_type_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_mag_type_hint)
                     )
                     ProviderTextField(
                         value = stalkerDeviceTimezone,
                         onValueChange = onStalkerDeviceTimezoneChange,
-                        placeholder = stringResource(R.string.setup_stalker_timezone_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_timezone_hint)
                     )
                     ProviderTextField(
                         value = stalkerDeviceLocale,
                         onValueChange = onStalkerDeviceLocaleChange,
-                        placeholder = stringResource(R.string.setup_stalker_locale_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_locale_hint)
                     )
                     ProviderTextField(
                         value = stalkerSerialNumber,
                         onValueChange = onStalkerSerialNumberChange,
-                        placeholder = stringResource(R.string.setup_stalker_serial_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_serial_hint)
                     )
                     ProviderTextField(
                         value = stalkerDeviceId,
                         onValueChange = onStalkerDeviceIdChange,
-                        placeholder = stringResource(R.string.setup_stalker_device_id_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_device_id_hint)
                     )
                     ProviderTextField(
                         value = stalkerDeviceId2,
                         onValueChange = onStalkerDeviceId2Change,
-                        placeholder = stringResource(R.string.setup_stalker_device_id2_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_device_id2_hint)
                     )
                     ProviderTextField(
                         value = stalkerSignature,
                         onValueChange = onStalkerSignatureChange,
-                        placeholder = stringResource(R.string.setup_stalker_signature_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_signature_hint)
                     )
                     HorizontalDivider(color = SurfaceHighlight.copy(alpha = 0.45f))
                     Text(
-                        text = stringResource(R.string.setup_stalker_compat_section_title),
+                        text = stringResource(R.string.setup_stalker_compat_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = TextPrimary
                     )
                     Text(
-                        text = stringResource(R.string.setup_stalker_compat_section_helper),
+                        text = stringResource(R.string.setup_stalker_compat_helper),
                         style = MaterialTheme.typography.bodySmall,
                         color = OnSurfaceDim
                     )
                     ProviderTextField(
                         value = stalkerHwVersion,
                         onValueChange = onStalkerHwVersionChange,
-                        placeholder = stringResource(R.string.setup_stalker_hw_version_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_hw_version_hint)
                     )
                     ProviderTextField(
                         value = stalkerApiUserAgent,
                         onValueChange = onStalkerApiUserAgentChange,
-                        placeholder = stringResource(R.string.setup_stalker_api_user_agent_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_api_user_agent_hint)
                     )
                     ProviderTextField(
                         value = stalkerPlayerUserAgent,
                         onValueChange = onStalkerPlayerUserAgentChange,
-                        placeholder = stringResource(R.string.setup_stalker_player_user_agent_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_player_user_agent_hint)
                     )
                     ProviderTextField(
                         value = stalkerPlayerHeaders,
                         onValueChange = onStalkerPlayerHeadersChange,
-                        placeholder = stringResource(R.string.setup_stalker_player_headers_placeholder)
+                        placeholder = stringResource(R.string.setup_stalker_player_headers_hint)
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
@@ -645,12 +645,12 @@ internal fun AdvancedProviderOptionsSection(
                             )
                         }
                     }
-                    val proxyTitle = stringResource(R.string.setup_stalker_proxy_title)
+                    val proxyEnableLabel = stringResource(R.string.setup_stalker_proxy_enable)
                     TvClickableSurface(
                         onClick = { onStalkerProxyEnabledChange(!stalkerProxyEnabled) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .semantics { contentDescription = proxyTitle },
+                            .semantics { contentDescription = proxyEnableLabel },
                         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = if (stalkerProxyEnabled) Primary.copy(alpha = 0.1f) else Surface,
@@ -669,7 +669,7 @@ internal fun AdvancedProviderOptionsSection(
                         ) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    text = proxyTitle,
+                                    text = proxyEnableLabel,
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextPrimary
                                 )
@@ -690,12 +690,12 @@ internal fun AdvancedProviderOptionsSection(
                             ProviderTextField(
                                 value = stalkerProxyHost,
                                 onValueChange = onStalkerProxyHostChange,
-                                placeholder = stringResource(R.string.setup_stalker_proxy_host_placeholder)
+                                placeholder = stringResource(R.string.setup_stalker_proxy_host_hint)
                             )
                             ProviderTextField(
                                 value = stalkerProxyPort,
                                 onValueChange = onStalkerProxyPortChange,
-                                placeholder = stringResource(R.string.setup_stalker_proxy_port_placeholder),
+                                placeholder = stringResource(R.string.setup_stalker_proxy_port_hint),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                             )
                         }

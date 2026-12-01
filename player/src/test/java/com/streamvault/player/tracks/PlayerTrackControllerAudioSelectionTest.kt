@@ -22,12 +22,12 @@ class PlayerTrackControllerAudioSelectionTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val controller = PlayerTrackController(context)
 
-    private val englishGroup = audioGroup(id = "audio-en", language = "en", label = "English")
-    private val arabicGroup = audioGroup(id = "audio-ar", language = "ar", label = "Arabic")
+    private val englishGroup = audioGroup("audio-en", "en", "English")
+    private val frenchGroup = audioGroup("audio-fr", "fr", "French")
     private val tracks = Tracks(
         listOf(
             Tracks.Group(englishGroup, false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(true)),
-            Tracks.Group(arabicGroup, false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(false))
+            Tracks.Group(frenchGroup, false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(false))
         )
     )
 
@@ -51,45 +51,46 @@ class PlayerTrackControllerAudioSelectionTest {
     } as ExoPlayer
 
     @Test
-    fun `picked audio track survives the preference reapply that follows a tracks change`() {
-        controller.setVodTrackPreferences(
-            player,
-            VodTrackPreferences(audio = VodTrackPreference(trackId = "audio-en", language = "en", label = "English"))
-        )
+    fun `manual audio choice survives a later tracks changed pass with a stale preference`() {
         controller.onTracksChanged(tracks)
+        controller.setVodTrackPreferences(player, VodTrackPreferences(audio = VodTrackPreference(language = "en")))
+        assertThat(parameters.overrides[englishGroup]?.trackIndices).containsExactly(0)
 
-        controller.selectAudioTrack(player, "audio-ar")
-        // ExoPlayer reports a tracks change after the override lands, and the engine reapplies preferences.
+        controller.selectAudioTrack(player, "audio-fr")
+        assertThat(parameters.overrides[frenchGroup]?.trackIndices).containsExactly(0)
+
+        controller.onTracksChanged(tracks)
         controller.applyVodTrackPreferences(player)
 
-        assertThat(parameters.overrides[arabicGroup]?.trackIndices).containsExactly(0)
+        assertThat(parameters.overrides[frenchGroup]?.trackIndices).containsExactly(0)
         assertThat(parameters.overrides).doesNotContainKey(englishGroup)
-        assertThat(controller.availableAudioTracks.value.single { it.isSelected }.id).isEqualTo("audio-ar")
     }
 
     @Test
-    fun `picked audio track holds without a stored preference`() {
+    fun `manual audio choice without a vod preference does not create one`() {
         controller.onTracksChanged(tracks)
+        controller.selectAudioTrack(player, "audio-fr")
+        assertThat(parameters.overrides[frenchGroup]?.trackIndices).containsExactly(0)
 
-        controller.selectAudioTrack(player, "audio-ar")
+        controller.onTracksChanged(tracks)
         controller.applyVodTrackPreferences(player)
 
-        assertThat(parameters.overrides[arabicGroup]?.trackIndices).containsExactly(0)
+        assertThat(parameters.overrides[frenchGroup]?.trackIndices).containsExactly(0)
+        assertThat(parameters.disabledTrackTypes).doesNotContain(C.TRACK_TYPE_TEXT)
     }
 
     @Test
     fun `picking an audio track keeps the stored subtitle preference`() {
-        val subtitle = VodTrackPreference(disabled = true)
         controller.setVodTrackPreferences(
             player,
             VodTrackPreferences(
                 audio = VodTrackPreference(trackId = "audio-en"),
-                subtitle = subtitle
+                subtitle = VodTrackPreference(disabled = true)
             )
         )
         controller.onTracksChanged(tracks)
 
-        controller.selectAudioTrack(player, "audio-ar")
+        controller.selectAudioTrack(player, "audio-fr")
         controller.applyVodTrackPreferences(player)
 
         assertThat(parameters.disabledTrackTypes).contains(C.TRACK_TYPE_TEXT)

@@ -30,11 +30,13 @@ internal fun StalkerCompatibilitySelector(
     var showProtocols by rememberSaveable { mutableStateOf(false) }
     var showProfiles by rememberSaveable { mutableStateOf(false) }
     val selectedProfile = StalkerCompatibilityRegistry.find(profileId)
+    val automaticLabel = stringResource(R.string.setup_stalker_profile_automatic)
+    val customLabel = stringResource(R.string.setup_stalker_profile_custom)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.setup_stalker_selector_title), style = MaterialTheme.typography.titleSmall, color = OnBackground)
         SmallActionButton(
-            text = stringResource(R.string.setup_stalker_protocol_button, protocol.label()),
+            text = stringResource(R.string.setup_stalker_protocol_label, protocol.label()),
             onClick = { showProtocols = !showProtocols }
         )
         AnimatedVisibility(showProtocols) {
@@ -54,15 +56,11 @@ internal fun StalkerCompatibilitySelector(
             }
         }
         SmallActionButton(
-            text = stringResource(
-                R.string.setup_stalker_model_button,
-                selectedProfile?.displayName ?: stringResource(R.string.setup_stalker_model_automatic)
-            ),
+            text = stringResource(R.string.setup_stalker_model_label, selectedProfile?.displayName ?: automaticLabel),
             onClick = { showProfiles = !showProfiles }
         )
         AnimatedVisibility(showProfiles) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val automaticLabel = stringResource(R.string.setup_stalker_model_automatic)
                 SmallActionButton(
                     text = if (profileId == StalkerCompatibilityProfileIds.AUTO) "✓ $automaticLabel" else automaticLabel,
                     onClick = {
@@ -82,17 +80,13 @@ internal fun StalkerCompatibilitySelector(
                         Text(generation, style = MaterialTheme.typography.labelMedium, color = OnBackground.copy(alpha = 0.72f))
                         profiles.forEach { option ->
                             val experimental = option.verification == StalkerProfileVerification.EXPERIMENTAL
+                            val optionLabel = if (experimental) {
+                                stringResource(R.string.setup_stalker_profile_experimental_suffix, option.displayName)
+                            } else {
+                                option.displayName
+                            }
                             SmallActionButton(
-                                text = buildString {
-                                    if (option.id == profileId) append("✓ ")
-                                    append(
-                                        if (experimental) {
-                                            stringResource(R.string.setup_stalker_profile_experimental, option.displayName)
-                                        } else {
-                                            option.displayName
-                                        }
-                                    )
-                                },
+                                text = if (option.id == profileId) "✓ $optionLabel" else optionLabel,
                                 onClick = {
                                     onProfileSelected(option.id)
                                     showProfiles = false
@@ -102,11 +96,10 @@ internal fun StalkerCompatibilitySelector(
                     }
                 if (family == com.streamvault.domain.model.StalkerProtocolFamily.CLASSIC_MAG) {
                     Text(
-                        stringResource(R.string.setup_stalker_experimental_note),
+                        stringResource(R.string.setup_stalker_experimental_helper),
                         style = MaterialTheme.typography.bodySmall,
                         color = AccentAmber
                     )
-                    val customLabel = stringResource(R.string.setup_stalker_profile_custom)
                     SmallActionButton(
                         text = if (profileId == StalkerCompatibilityProfileIds.CUSTOM) "✓ $customLabel" else customLabel,
                         onClick = {

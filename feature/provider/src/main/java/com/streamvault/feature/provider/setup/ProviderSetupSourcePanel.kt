@@ -53,21 +53,21 @@ internal fun SourceTypeSelectorPanel(
                 color = TextPrimary
             )
             Text(
-                text = androidx.compose.ui.res.stringResource(R.string.setup_shell_subtitle),
+                text = stringResource(R.string.setup_shell_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = OnSurfaceDim,
                 maxLines = 3,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Text(
-                text = androidx.compose.ui.res.stringResource(R.string.setup_source_type_label),
+                text = stringResource(R.string.setup_source_type_label),
                 style = MaterialTheme.typography.labelSmall,
                 color = TextTertiary
             )
             if (!isEditing || sourceType == SourceType.XTREAM) {
                 SourceTypeCard(
-                    title = androidx.compose.ui.res.stringResource(R.string.setup_xtream),
-                    subtitle = androidx.compose.ui.res.stringResource(R.string.setup_info_xtream_body),
+                    title = stringResource(R.string.setup_xtream),
+                    subtitle = stringResource(R.string.setup_info_xtream_body),
                     selected = sourceType == SourceType.XTREAM,
                     modifier = if (sourceType == SourceType.XTREAM) selectedFocusModifier else Modifier,
                     enabled = !isEditing,
@@ -76,8 +76,8 @@ internal fun SourceTypeSelectorPanel(
             }
             if (!isEditing || sourceType == SourceType.STALKER) {
                 SourceTypeCard(
-                    title = androidx.compose.ui.res.stringResource(R.string.setup_stalker),
-                    subtitle = androidx.compose.ui.res.stringResource(R.string.setup_stalker_card_hint),
+                    title = stringResource(R.string.setup_stalker),
+                    subtitle = stringResource(R.string.setup_stalker_card_hint),
                     selected = sourceType == SourceType.STALKER,
                     modifier = if (sourceType == SourceType.STALKER) selectedFocusModifier else Modifier,
                     enabled = !isEditing,
@@ -86,8 +86,8 @@ internal fun SourceTypeSelectorPanel(
             }
             if (!isEditing || sourceType == SourceType.M3U_URL) {
                 SourceTypeCard(
-                    title = androidx.compose.ui.res.stringResource(R.string.setup_tab_url),
-                    subtitle = androidx.compose.ui.res.stringResource(R.string.setup_info_m3u_body),
+                    title = stringResource(R.string.setup_tab_url),
+                    subtitle = stringResource(R.string.setup_info_m3u_body),
                     selected = sourceType == SourceType.M3U_URL,
                     modifier = if (sourceType == SourceType.M3U_URL) selectedFocusModifier else Modifier,
                     enabled = !isEditing,
@@ -96,8 +96,8 @@ internal fun SourceTypeSelectorPanel(
             }
             if (!isEditing || sourceType == SourceType.M3U_FILE) {
                 SourceTypeCard(
-                    title = androidx.compose.ui.res.stringResource(R.string.setup_tab_file),
-                    subtitle = androidx.compose.ui.res.stringResource(R.string.setup_file_browse_hint),
+                    title = stringResource(R.string.setup_tab_file),
+                    subtitle = stringResource(R.string.setup_file_browse_hint),
                     selected = sourceType == SourceType.M3U_FILE,
                     modifier = if (sourceType == SourceType.M3U_FILE) selectedFocusModifier else Modifier,
                     enabled = !isEditing,
@@ -106,8 +106,8 @@ internal fun SourceTypeSelectorPanel(
             }
             if (!isEditing || sourceType == SourceType.JELLYFIN) {
                 SourceTypeCard(
-                    title = androidx.compose.ui.res.stringResource(R.string.setup_tab_jellyfin),
-                    subtitle = stringResource(R.string.setup_jellyfin_source_subtitle),
+                    title = stringResource(R.string.setup_tab_jellyfin),
+                    subtitle = stringResource(R.string.setup_source_jellyfin_subtitle),
                     selected = sourceType == SourceType.JELLYFIN,
                     modifier = if (sourceType == SourceType.JELLYFIN) selectedFocusModifier else Modifier,
                     enabled = !isEditing,

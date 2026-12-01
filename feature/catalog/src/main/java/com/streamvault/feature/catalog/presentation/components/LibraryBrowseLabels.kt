@@ -1,12 +1,10 @@
 package com.streamvault.feature.catalog.presentation.components
 
-import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import com.streamvault.domain.model.LibraryFilterType
 import com.streamvault.domain.model.LibrarySortBy
 import com.streamvault.feature.catalog.R
@@ -95,7 +93,3 @@ fun rememberInlineLibrarySortChips(): List<SelectionChip> {
         InlineSortOrder.mapNotNull { sort -> sortChips.firstOrNull { it.key == sort.name } }
     }
 }
-
-@Composable
-fun libraryCountLabel(@PluralsRes plural: Int, count: Int): String =
-    pluralStringResource(plural, count, count)

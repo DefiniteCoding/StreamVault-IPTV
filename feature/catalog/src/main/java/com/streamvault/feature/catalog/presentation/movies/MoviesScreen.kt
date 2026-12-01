@@ -62,6 +62,7 @@ import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.PlaybackHistory
 import com.streamvault.domain.util.SearchTextNormalizer
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.catalog.R
 import androidx.compose.ui.text.input.TextFieldValue
@@ -103,10 +104,12 @@ import com.streamvault.domain.model.VodViewMode
 import com.streamvault.feature.catalog.presentation.vod.HandleVodUserMessage
 import com.streamvault.feature.catalog.presentation.vod.ProtectedVodPinDialog
 import com.streamvault.feature.catalog.presentation.vod.VodBrowseDefaults
+import com.streamvault.feature.catalog.presentation.vod.vodCategoryDisplayName
+import com.streamvault.feature.catalog.presentation.vod.VodCategoryKey
+import com.streamvault.feature.catalog.presentation.vod.rememberVodCategoryNamer
 import com.streamvault.feature.catalog.presentation.vod.VodSelectedCategoryFocus
 import com.streamvault.feature.catalog.presentation.vod.VodReorderMoveDirection
 import com.streamvault.feature.catalog.presentation.vod.shouldShowVodPreview
-import com.streamvault.feature.catalog.presentation.components.libraryCountLabel
 import com.streamvault.feature.catalog.presentation.components.rememberLibraryFilterChips
 import com.streamvault.feature.catalog.presentation.components.rememberLibraryFilterSortDetail
 import com.streamvault.feature.catalog.presentation.components.rememberLibrarySortChips
@@ -169,7 +172,8 @@ fun MoviesScreen(
             pendingCategory = null
         },
         onErrorChange = { pinError = it },
-        verifyPin = viewModel::verifyPin
+        verifyPin = viewModel::verifyPin,
+        explainRejectedPin = viewModel::explainRejectedPin
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -397,8 +401,8 @@ private fun MoviesVodContent(
     onProtectedMovieClick: (Movie) -> Unit,
     onProtectedCategoryClick: (Category) -> Unit,
     onShowDialog: (Movie) -> Unit,
-    onShowCategoryOptions: (String) -> Unit,
-    onSelectCategory: (String?) -> Unit,
+    onShowCategoryOptions: (VodCategoryKey) -> Unit,
+    onSelectCategory: (VodCategoryKey?) -> Unit,
     onSelectFullLibraryBrowse: () -> Unit,
     onOpenContinueWatching: () -> Unit,
     onOpenTopRated: () -> Unit,
@@ -429,33 +433,35 @@ private fun MoviesVodContent(
     val traktWatchlistLabel = stringResource(R.string.dashboard_trakt_watchlist_movies)
     val traktTrendingLabel = stringResource(R.string.trakt_discovery_trending_movies)
     val traktPopularLabel = stringResource(R.string.trakt_discovery_popular_movies)
-    val favoriteMovies = uiState.moviesByCategory[uiState.favoriteCategoryName].orEmpty()
+    val favoriteMovies = uiState.moviesByCategory[uiState.favoriteCategoryKey].orEmpty()
     val freshMovies = uiState.libraryLensRows[MovieLibraryLens.FRESH].orEmpty()
     val topRatedMovies = uiState.libraryLensRows[MovieLibraryLens.TOP_RATED].orEmpty()
     val continueWatching = uiState.continueWatching
-    val categoryByName = remember(uiState.providerCategories, uiState.categories, uiState.favoriteCategoryName) {
-        buildMap<String, Category> {
-            uiState.providerCategories.forEach { put(it.name, it) }
-            uiState.categories.forEach { put(it.name, it) }
+    val favoritesCategoryName = vodCategoryDisplayName(VodBrowseDefaults.FAVORITES_CATEGORY, null)
+    val categoryNamer = rememberVodCategoryNamer(uiState.categoryLabels, uiState.providerCategories, uiState.categories)
+    val categoryByKey = remember(uiState.providerCategories, uiState.categories, uiState.favoriteCategoryKey, favoritesCategoryName) {
+        buildMap<VodCategoryKey, Category> {
+            uiState.providerCategories.forEach { put(VodCategoryKey.provider(it.id), it) }
+            uiState.categories.forEach { put(VodCategoryKey.custom(it), it) }
             put(
-                uiState.favoriteCategoryName,
+                uiState.favoriteCategoryKey,
                 Category(
                     id = VodBrowseDefaults.FAVORITES_SENTINEL_ID,
-                    name = uiState.favoriteCategoryName,
+                    name = favoritesCategoryName,
                     type = com.streamvault.domain.model.ContentType.MOVIE,
                     isVirtual = true
                 )
             )
         }
     }
-    val isCategoryLocked = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds, categoryByName) {
+    val isCategoryLocked = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds, categoryByKey) {
         { category: Category ->
             (category.isAdult || category.isUserProtected) &&
                 uiState.parentalControlLevel in 1..2 &&
                 kotlin.math.abs(category.id) !in uiState.unlockedCategoryIds
         }
     }
-    val isCategoryHidden = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds, categoryByName) {
+    val isCategoryHidden = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds, categoryByKey) {
         { category: Category ->
             (category.isAdult || category.isUserProtected) &&
                 uiState.parentalControlLevel >= 3 &&
@@ -482,48 +488,49 @@ private fun MoviesVodContent(
         { movie: Movie -> if (!isMovieLocked(movie)) focusedHeroMovie.value = movie }
     }
     val openProtectedCategory: (Category) -> Unit = onProtectedCategoryClick
-    val browseCategoryNames = remember(uiState.categoryNames, uiState.providerCategories, uiState.categories, uiState.favoriteCategoryName) {
+    val browseCategoryKeys = remember(uiState.categoryKeys, uiState.providerCategories, uiState.categories, uiState.favoriteCategoryKey) {
         buildList {
-            val names = linkedSetOf<String>()
-            uiState.categoryNames.forEach(names::add)
-            uiState.providerCategories.forEach { names.add(it.name) }
-            uiState.categories.forEach { names.add(it.name) }
-            names.add(uiState.favoriteCategoryName)
-            addAll(names)
+            val keys = linkedSetOf<VodCategoryKey>()
+            uiState.categoryKeys.forEach(keys::add)
+            uiState.providerCategories.forEach { keys.add(VodCategoryKey.provider(it.id)) }
+            uiState.categories.forEach { keys.add(VodCategoryKey.custom(it)) }
+            keys.add(uiState.favoriteCategoryKey)
+            addAll(keys)
         }
     }
-    val visibleCategoryNames = remember(browseCategoryNames, categoryByName, uiState.parentalControlLevel, uiState.unlockedCategoryIds) {
-        browseCategoryNames.filter { name ->
-            val category = categoryByName[name]
+    val visibleCategoryKeys = remember(browseCategoryKeys, categoryByKey, uiState.parentalControlLevel, uiState.unlockedCategoryIds) {
+        browseCategoryKeys.filter { key ->
+            val category = categoryByKey[key]
             category == null || !isCategoryHidden(category)
         }
     }
-    val visibleCategoryNameSet = remember(visibleCategoryNames) {
-        visibleCategoryNames.toSet()
+    val visibleCategoryKeySet = remember(visibleCategoryKeys) {
+        visibleCategoryKeys.toSet()
     }
-    val catEntries = remember(uiState.moviesByCategory, visibleCategoryNameSet, uiState.favoriteCategoryName) {
+    val catEntries = remember(uiState.moviesByCategory, visibleCategoryKeySet, uiState.favoriteCategoryKey) {
         uiState.moviesByCategory.entries
-            .filter { (name, items) ->
-                name != uiState.favoriteCategoryName && name in visibleCategoryNameSet && items.isNotEmpty()
+            .filter { (key, items) ->
+                key != uiState.favoriteCategoryKey && key in visibleCategoryKeySet && items.isNotEmpty()
             }
             .toList()
     }
-    val pinnedCatEntries = remember(catEntries, uiState.pinnedCategoryIds, categoryByName) {
-        catEntries.filter { (name, _) ->
-            val category = categoryByName[name]
+    val pinnedCatEntries = remember(catEntries, uiState.pinnedCategoryIds, categoryByKey) {
+        catEntries.filter { (key, _) ->
+            val category = categoryByKey[key]
             category != null && category.id in uiState.pinnedCategoryIds
         }
     }
-    val unpinnedCatEntries = remember(catEntries, uiState.pinnedCategoryIds, categoryByName) {
-        catEntries.filter { (name, _) ->
-            val category = categoryByName[name]
+    val unpinnedCatEntries = remember(catEntries, uiState.pinnedCategoryIds, categoryByKey) {
+        catEntries.filter { (key, _) ->
+            val category = categoryByKey[key]
             category == null || category.id !in uiState.pinnedCategoryIds
         }
     }
     val categoryOptions = remember(
-        visibleCategoryNames,
+        visibleCategoryKeys,
         uiState.categoryCounts,
-        categoryByName,
+        categoryByKey,
+        categoryNamer,
         uiState.parentalControlLevel,
         uiState.unlockedCategoryIds,
         uiState.traktWatchlistConnected,
@@ -537,20 +544,21 @@ private fun MoviesVodContent(
         traktWatchlistLabel
     ) {
         buildList {
-            visibleCategoryNames.forEach { name ->
-                val matchedCategory = categoryByName[name]
+            visibleCategoryKeys.forEach { key ->
+                val matchedCategory = categoryByKey[key]
                 val lockedCategory = matchedCategory?.takeIf(isCategoryLocked)
                 add(
                     VodCategoryOption(
-                        name = name,
-                        count = uiState.categoryCounts[name] ?: 0,
+                        name = categoryNamer(key),
+                        count = uiState.categoryCounts[key] ?: 0,
                         onClick = {
-                            if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(name)
+                            if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(key)
                         },
-                        onLongClick = matchedCategory?.takeIf { lockedCategory == null }?.let { category ->
-                            { onShowCategoryOptions(category.name) }
+                        onLongClick = matchedCategory?.takeIf { lockedCategory == null }?.let {
+                            { onShowCategoryOptions(key) }
                         },
-                        isLocked = lockedCategory != null
+                        isLocked = lockedCategory != null,
+                        key = key.value
                     )
                 )
             }
@@ -693,14 +701,14 @@ private fun MoviesVodContent(
                             VodActionChip(
                                 key = "categories",
                                 label = stringResource(R.string.movies_categories_title),
-                                detail = libraryCountLabel(R.plurals.library_count_groups, visibleCategoryNames.count { name -> categoryByName[name]?.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID }),
+                                detail = visibleCategoryKeys.count { key -> categoryByKey[key]?.id != VodBrowseDefaults.FAVORITES_SENTINEL_ID }.let { n -> pluralStringResource(R.plurals.vod_chip_groups_count, n, n) },
                                 onClick = { showCategoryPicker = true }
                             )
                         )
                         if (uiState.traktWatchlistConnected) {
                             add(
                                 VodActionChip(
-                                    key = VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY,
+                                    key = VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY.value,
                                     label = traktWatchlistLabel,
                                     onClick = { onSelectCategory(VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY) }
                                 )
@@ -709,7 +717,7 @@ private fun MoviesVodContent(
                         if (uiState.showTraktTrendingMovies) {
                             add(
                                 VodActionChip(
-                                    key = VodBrowseDefaults.TRAKT_TRENDING_MOVIES_CATEGORY,
+                                    key = VodBrowseDefaults.TRAKT_TRENDING_MOVIES_CATEGORY.value,
                                     label = traktTrendingLabel,
                                     detail = uiState.traktTrendingCount.takeIf { it > 0 }?.toString(),
                                     onClick = { onSelectCategory(VodBrowseDefaults.TRAKT_TRENDING_MOVIES_CATEGORY) }
@@ -719,7 +727,7 @@ private fun MoviesVodContent(
                         if (uiState.showTraktPopularMovies) {
                             add(
                                 VodActionChip(
-                                    key = VodBrowseDefaults.TRAKT_POPULAR_MOVIES_CATEGORY,
+                                    key = VodBrowseDefaults.TRAKT_POPULAR_MOVIES_CATEGORY.value,
                                     label = traktPopularLabel,
                                     detail = uiState.traktPopularCount.takeIf { it > 0 }?.toString(),
                                     onClick = { onSelectCategory(VodBrowseDefaults.TRAKT_POPULAR_MOVIES_CATEGORY) }
@@ -732,7 +740,7 @@ private fun MoviesVodContent(
                                     key = "favorites",
                                     label = stringResource(R.string.favorites_title),
                                     detail = stringResource(R.string.library_saved_items_count, favoriteMovies.size),
-                                    onClick = { onSelectCategory(uiState.favoriteCategoryName) }
+                                    onClick = { onSelectCategory(uiState.favoriteCategoryKey) }
                                 )
                             )
                         }
@@ -741,7 +749,7 @@ private fun MoviesVodContent(
                                 VodActionChip(
                                     key = "resume",
                                     label = stringResource(R.string.library_lens_continue),
-                                    detail = libraryCountLabel(R.plurals.library_count_items, continueWatching.size),
+                                    detail = pluralStringResource(R.plurals.vod_chip_items_count, continueWatching.size, continueWatching.size),
                                     onClick = onOpenContinueWatching
                                 )
                             )
@@ -751,7 +759,7 @@ private fun MoviesVodContent(
                                 VodActionChip(
                                     key = MovieLibraryLens.TOP_RATED.name,
                                     label = stringResource(R.string.library_lens_top_rated),
-                                    detail = libraryCountLabel(R.plurals.library_count_picks, topRatedMovies.size),
+                                    detail = pluralStringResource(R.plurals.vod_chip_picks_count, topRatedMovies.size, topRatedMovies.size),
                                     onClick = onOpenTopRated
                                 )
                             )
@@ -761,7 +769,7 @@ private fun MoviesVodContent(
                                 VodActionChip(
                                     key = MovieLibraryLens.FRESH.name,
                                     label = stringResource(R.string.library_lens_fresh_movies),
-                                    detail = libraryCountLabel(R.plurals.library_count_picks, freshMovies.size),
+                                    detail = pluralStringResource(R.plurals.vod_chip_picks_count, freshMovies.size, freshMovies.size),
                                     onClick = onOpenFresh
                                 )
                             )
@@ -785,7 +793,7 @@ private fun MoviesVodContent(
                 CategoryRow(
                     title = stringResource(R.string.favorites_title),
                     items = favoriteMovies,
-                    onSeeAll = { onSelectCategory(uiState.favoriteCategoryName) },
+                    onSeeAll = { onSelectCategory(uiState.favoriteCategoryKey) },
                     keySelector = { it.id },
                     onItemFocused = onPosterFocused
                 ) { movie ->
@@ -803,16 +811,16 @@ private fun MoviesVodContent(
             }
             }
             if (pinnedCatEntries.isNotEmpty()) {
-            items(pinnedCatEntries, key = { it.key }) { entry ->
-                val categoryName = entry.key
+            items(pinnedCatEntries, key = { it.key.value }) { entry ->
+                val categoryKey = entry.key
                 val movies = entry.value
-                val matchedCategory = categoryByName[categoryName]
+                val matchedCategory = categoryByKey[categoryKey]
                 val lockedCategory = matchedCategory?.takeIf(isCategoryLocked)
                 CategoryRow(
-                    title = categoryName,
+                    title = vodCategoryDisplayName(categoryKey, uiState.categoryLabel(categoryKey)),
                     items = movies,
                     onSeeAll = {
-                        if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(categoryName)
+                        if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(categoryKey)
                     },
                     onPinToggle = matchedCategory?.let { { onToggleCategoryPinned(it) } },
                     isPinned = matchedCategory?.id in uiState.pinnedCategoryIds,
@@ -867,16 +875,16 @@ private fun MoviesVodContent(
                 }
             }
             }
-            items(unpinnedCatEntries, key = { it.key }) { entry ->
-                val categoryName = entry.key
+            items(unpinnedCatEntries, key = { it.key.value }) { entry ->
+                val categoryKey = entry.key
                 val movies = entry.value
-                val matchedCategory = categoryByName[categoryName]
+                val matchedCategory = categoryByKey[categoryKey]
                 val lockedCategory = matchedCategory?.takeIf(isCategoryLocked)
                 CategoryRow(
-                    title = categoryName,
+                    title = vodCategoryDisplayName(categoryKey, uiState.categoryLabel(categoryKey)),
                     items = movies,
                     onSeeAll = {
-                        if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(categoryName)
+                        if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(categoryKey)
                     },
                     onPinToggle = matchedCategory?.let { { onToggleCategoryPinned(it) } },
                     isPinned = matchedCategory?.id in uiState.pinnedCategoryIds,
@@ -910,7 +918,7 @@ private fun MoviesVodContent(
                         label = stringResource(
                             R.string.library_load_more,
                             catEntries.size,
-                            visibleCategoryNames.size
+                            visibleCategoryKeys.size
                         ),
                         onClick = onLoadMorePreviewRows,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
@@ -960,11 +968,11 @@ private fun MoviesVodContent(
         onLoadMore = onLoadMore
     )
     val categoryTitle = when (uiState.selectedCategory) {
-        uiState.fullLibraryCategoryName -> stringResource(R.string.library_full_browse_title_movies)
+        uiState.fullLibraryCategoryKey -> stringResource(R.string.library_full_browse_title_movies)
         VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY -> traktWatchlistLabel
         VodBrowseDefaults.TRAKT_TRENDING_MOVIES_CATEGORY -> traktTrendingLabel
         VodBrowseDefaults.TRAKT_POPULAR_MOVIES_CATEGORY -> traktPopularLabel
-        else -> uiState.selectedCategory ?: stringResource(R.string.nav_movies)
+        else -> uiState.selectedCategory?.let { vodCategoryDisplayName(it, uiState.categoryLabel(it)) } ?: stringResource(R.string.nav_movies)
     }
     FocusSafeLazyVerticalGrid(
         state = modernGridState,
@@ -1021,10 +1029,10 @@ private fun MoviesVodContent(
                     moreLabel = stringResource(R.string.library_action_filters_sort),
                     moreValue = rememberLibraryFilterSortDetail(selectedFilterType, sortInDialog ?: LibrarySortBy.LIBRARY).orEmpty(),
                     onMoreClick = { showBrowseOptions = true },
-                    trailingActions = if (uiState.selectedCategory != uiState.fullLibraryCategoryName) {
+                    trailingActions = if (uiState.selectedCategory != uiState.fullLibraryCategoryKey) {
                         listOf(
                             VodActionChip(
-                                key = uiState.fullLibraryCategoryName,
+                                key = uiState.fullLibraryCategoryKey.value,
                                 label = stringResource(R.string.library_full_browse_title_movies),
                                 onClick = onSelectFullLibraryBrowse
                             )
@@ -1178,8 +1186,8 @@ private fun MoviesVodClassicContent(
     onProtectedCategoryClick: (Category) -> Unit,
     onShowDialog: (Movie) -> Unit,
     onRequestContinueWatchingRemoval: (PlaybackHistory) -> Unit,
-    onShowCategoryOptions: (String) -> Unit,
-    onSelectCategory: (String?) -> Unit,
+    onShowCategoryOptions: (VodCategoryKey) -> Unit,
+    onSelectCategory: (VodCategoryKey?) -> Unit,
     onSelectFullLibraryBrowse: () -> Unit,
     onOpenContinueWatching: () -> Unit,
     onOpenFresh: () -> Unit,
@@ -1195,29 +1203,31 @@ private fun MoviesVodClassicContent(
     val traktWatchlistLabel = stringResource(R.string.dashboard_trakt_watchlist_movies)
     val traktTrendingLabel = stringResource(R.string.trakt_discovery_trending_movies)
     val traktPopularLabel = stringResource(R.string.trakt_discovery_popular_movies)
-    val categoryByName = remember(uiState.providerCategories, uiState.categories, uiState.favoriteCategoryName) {
-        buildMap<String, Category> {
-            uiState.providerCategories.forEach { put(it.name, it) }
-            uiState.categories.forEach { put(it.name, it) }
+    val favoritesCategoryName = vodCategoryDisplayName(VodBrowseDefaults.FAVORITES_CATEGORY, null)
+    val categoryNamer = rememberVodCategoryNamer(uiState.categoryLabels, uiState.providerCategories, uiState.categories)
+    val categoryByKey = remember(uiState.providerCategories, uiState.categories, uiState.favoriteCategoryKey, favoritesCategoryName) {
+        buildMap<VodCategoryKey, Category> {
+            uiState.providerCategories.forEach { put(VodCategoryKey.provider(it.id), it) }
+            uiState.categories.forEach { put(VodCategoryKey.custom(it), it) }
             put(
-                uiState.favoriteCategoryName,
+                uiState.favoriteCategoryKey,
                 Category(
                     id = VodBrowseDefaults.FAVORITES_SENTINEL_ID,
-                    name = uiState.favoriteCategoryName,
+                    name = favoritesCategoryName,
                     type = com.streamvault.domain.model.ContentType.MOVIE,
                     isVirtual = true
                 )
             )
         }
     }
-    val isCategoryLocked = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds, categoryByName) {
+    val isCategoryLocked = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds, categoryByKey) {
         { category: Category ->
             (category.isAdult || category.isUserProtected) &&
                 uiState.parentalControlLevel in 1..2 &&
                 kotlin.math.abs(category.id) !in uiState.unlockedCategoryIds
         }
     }
-    val isCategoryHidden = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds, categoryByName) {
+    val isCategoryHidden = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds, categoryByKey) {
         { category: Category ->
             (category.isAdult || category.isUserProtected) &&
                 uiState.parentalControlLevel >= 3 &&
@@ -1236,19 +1246,19 @@ private fun MoviesVodClassicContent(
         }
     }
     val openProtectedCategory: (Category) -> Unit = onProtectedCategoryClick
-    val browseCategoryNames = remember(uiState.categoryNames, uiState.providerCategories, uiState.categories, uiState.favoriteCategoryName) {
+    val browseCategoryKeys = remember(uiState.categoryKeys, uiState.providerCategories, uiState.categories, uiState.favoriteCategoryKey) {
         buildList {
-            val names = linkedSetOf<String>()
-            uiState.categoryNames.forEach(names::add)
-            uiState.providerCategories.forEach { names.add(it.name) }
-            uiState.categories.forEach { names.add(it.name) }
-            names.add(uiState.favoriteCategoryName)
-            addAll(names)
+            val keys = linkedSetOf<VodCategoryKey>()
+            uiState.categoryKeys.forEach(keys::add)
+            uiState.providerCategories.forEach { keys.add(VodCategoryKey.provider(it.id)) }
+            uiState.categories.forEach { keys.add(VodCategoryKey.custom(it)) }
+            keys.add(uiState.favoriteCategoryKey)
+            addAll(keys)
         }
     }
-    val visibleCategoryNames = remember(browseCategoryNames, categoryByName, uiState.parentalControlLevel, uiState.unlockedCategoryIds) {
-        browseCategoryNames.filter { name ->
-            val category = categoryByName[name]
+    val visibleCategoryKeys = remember(browseCategoryKeys, categoryByKey, uiState.parentalControlLevel, uiState.unlockedCategoryIds) {
+        browseCategoryKeys.filter { key ->
+            val category = categoryByKey[key]
             category == null || !isCategoryHidden(category)
         }
     }
@@ -1264,7 +1274,7 @@ private fun MoviesVodClassicContent(
 
     LaunchedEffect(uiState.vodViewMode, uiState.selectedCategory, uiState.isReorderMode) {
         if (uiState.vodViewMode == VodViewMode.CLASSIC && uiState.selectedCategory == null && !uiState.isReorderMode) {
-            onSelectCategory(uiState.favoriteCategoryName)
+            onSelectCategory(uiState.favoriteCategoryKey)
         }
     }
 
@@ -1291,34 +1301,37 @@ private fun MoviesVodClassicContent(
         uiState.selectedCategory == VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY -> "trakt_watchlist"
         uiState.selectedCategory == VodBrowseDefaults.TRAKT_TRENDING_MOVIES_CATEGORY -> "trakt_trending"
         uiState.selectedCategory == VodBrowseDefaults.TRAKT_POPULAR_MOVIES_CATEGORY -> "trakt_popular"
-        uiState.selectedCategory == uiState.favoriteCategoryName -> "favorites"
-        uiState.selectedCategory == uiState.fullLibraryCategoryName && selectedFilterType == LibraryFilterType.IN_PROGRESS -> "continue"
-        uiState.selectedCategory == uiState.fullLibraryCategoryName && selectedFilterType == LibraryFilterType.RECENTLY_UPDATED -> "recent"
-        uiState.selectedCategory == null || uiState.selectedCategory == uiState.fullLibraryCategoryName -> "all"
-        else -> "category:${uiState.selectedCategory}"
+        uiState.selectedCategory == uiState.favoriteCategoryKey -> "favorites"
+        uiState.selectedCategory == uiState.fullLibraryCategoryKey && selectedFilterType == LibraryFilterType.IN_PROGRESS -> "continue"
+        uiState.selectedCategory == uiState.fullLibraryCategoryKey && selectedFilterType == LibraryFilterType.RECENTLY_UPDATED -> "recent"
+        uiState.selectedCategory == null || uiState.selectedCategory == uiState.fullLibraryCategoryKey -> "all"
+        else -> "category:${uiState.selectedCategory?.value}"
     }
     val continueCount = remember(uiState.continueWatching) {
         uiState.continueWatching.map { it.contentId }.distinct().size
     }
     val recentCount = uiState.libraryLensRows[MovieLibraryLens.FRESH]?.size ?: 0
-        val pinnedCategoryNames = remember(visibleCategoryNames, uiState.pinnedCategoryIds, categoryByName) {
-            visibleCategoryNames.filter { name ->
-                val category = categoryByName[name]
+        val pinnedCategoryKeys = remember(visibleCategoryKeys, uiState.pinnedCategoryIds, categoryByKey) {
+            visibleCategoryKeys.filter { name ->
+                val category = categoryByKey[name]
                 category != null && category.id in uiState.pinnedCategoryIds
             }
         }
-        val unpinnedCategoryNames = remember(visibleCategoryNames, uiState.pinnedCategoryIds, categoryByName) {
-            visibleCategoryNames.filter { name ->
-                val category = categoryByName[name]
+        val unpinnedCategoryKeys = remember(visibleCategoryKeys, uiState.pinnedCategoryIds, categoryByKey) {
+            visibleCategoryKeys.filter { name ->
+                val category = categoryByKey[name]
                 category == null || category.id !in uiState.pinnedCategoryIds
             }
         }
+        val favoritesCategoryLabel = favoritesCategoryName
         val railOptions = remember(
-            visibleCategoryNames,
-            pinnedCategoryNames,
-            unpinnedCategoryNames,
+            favoritesCategoryLabel,
+            visibleCategoryKeys,
+            pinnedCategoryKeys,
+            unpinnedCategoryKeys,
+            categoryNamer,
             uiState.categoryCounts,
-            uiState.favoriteCategoryName,
+            uiState.favoriteCategoryKey,
             uiState.selectedCategory,
             selectedFilterType,
             categoryQuery,
@@ -1351,10 +1364,10 @@ private fun MoviesVodClassicContent(
                 add(
                     VodClassicCategoryOption(
                         key = "favorites",
-                        label = uiState.favoriteCategoryName,
-                        count = uiState.categoryCounts[uiState.favoriteCategoryName] ?: 0,
+                        label = favoritesCategoryLabel,
+                        count = uiState.categoryCounts[uiState.favoriteCategoryKey] ?: 0,
                         isSelected = selectedKey == "favorites",
-                        onClick = { onSelectCategory(uiState.favoriteCategoryName) }
+                        onClick = { onSelectCategory(uiState.favoriteCategoryKey) }
                     )
                 )
                 if (uiState.traktWatchlistConnected) {
@@ -1408,21 +1421,21 @@ private fun MoviesVodClassicContent(
                         onClick = onOpenFresh
                     )
                 )
-                (pinnedCategoryNames + unpinnedCategoryNames)
-                    .filterNot { it == uiState.favoriteCategoryName }
-                    .forEach { name ->
-                        val matchedCategory = categoryByName[name]
+                (pinnedCategoryKeys + unpinnedCategoryKeys)
+                    .filterNot { it == uiState.favoriteCategoryKey }
+                    .forEach { key ->
+                        val matchedCategory = categoryByKey[key]
                         val lockedCategory = matchedCategory?.takeIf(isCategoryLocked)
                         add(
                             VodClassicCategoryOption(
-                                key = "category:$name",
-                                label = name,
-                                count = uiState.categoryCounts[name] ?: 0,
-                                isSelected = selectedKey == "category:$name",
+                                key = "category:${key.value}",
+                                label = categoryNamer(key),
+                                count = uiState.categoryCounts[key] ?: 0,
+                                isSelected = selectedKey == "category:${key.value}",
                                 onClick = {
-                                    if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(name)
+                                    if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(key)
                                 },
-                                onLongClick = matchedCategory?.takeIf { lockedCategory == null }?.let { { onShowCategoryOptions(name) } },
+                                onLongClick = matchedCategory?.takeIf { lockedCategory == null }?.let { { onShowCategoryOptions(key) } },
                                 isLocked = lockedCategory != null
                             )
                         )
@@ -1453,7 +1466,7 @@ private fun MoviesVodClassicContent(
                     selectedKey == "trakt_watchlist" -> traktWatchlistLabel
                     selectedKey == "trakt_trending" -> traktTrendingLabel
                     selectedKey == "trakt_popular" -> traktPopularLabel
-                    else -> uiState.selectedCategory ?: allLabel
+                    else -> uiState.selectedCategory?.let { vodCategoryDisplayName(it, uiState.categoryLabel(it)) } ?: allLabel
                 },
                 subtitle = stringResource(
                     R.string.vod_classic_results_count,

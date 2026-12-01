@@ -24,7 +24,9 @@ data class StreamInfo(
     /** Provider/channel identity used to join a live recording to the active playback request. */
     val livePlaybackIdentity: LivePlaybackIdentity? = null,
     /** When set, request headers are attached only to requests matching this HTTP origin. */
-    val requestHeadersOrigin: String? = null
+    val requestHeadersOrigin: String? = null,
+    /** Subtitle files the provider serves next to the stream, loaded with the stream's request headers. */
+    val sidecarSubtitles: List<SidecarSubtitle> = emptyList()
 ) {
     init {
         require(url.isNotBlank()) { "StreamInfo url must not be blank" }
@@ -32,6 +34,14 @@ data class StreamInfo(
         proxyPort?.let { require(it in 1..65535) { "StreamInfo proxyPort must be between 1 and 65535" } }
     }
 }
+
+/** A subtitle file that lives beside the video instead of inside its container. */
+data class SidecarSubtitle(
+    val url: String,
+    val mimeType: String,
+    val language: String? = null,
+    val label: String? = null
+)
 
 /** The semantic playback category, independent of the resolved stream's URL or container. */
 enum class PlaybackContentKind {
@@ -102,19 +112,27 @@ data class StaticClearKeyLicense(
 
 data class DrmInfo(
     val scheme: DrmScheme,
+    /** Empty when the license server URL is provided by the stream manifest. */
     val licenseUrl: String = "",
     val headers: Map<String, String> = emptyMap(),
     val multiSession: Boolean = false,
     val forceDefaultLicenseUrl: Boolean = false,
     val playClearContentWithoutKey: Boolean = false,
-    val staticClearKeyLicense: StaticClearKeyLicense? = null
+    val staticClearKeyLicense: StaticClearKeyLicense? = null,
+    /** Uses the license endpoint embedded in the manifest instead of a separate URL. */
+    val useManifestLicenseUrl: Boolean = false
 ) {
     private val hasRemoteLicense: Boolean
         get() = licenseUrl.isNotBlank()
 
     init {
-        require(hasRemoteLicense xor (staticClearKeyLicense != null)) {
-            "DrmInfo must contain exactly one remote or static license source"
+        val licenseSourceCount = listOf(
+            hasRemoteLicense,
+            staticClearKeyLicense != null,
+            useManifestLicenseUrl
+        ).count { it }
+        require(licenseSourceCount == 1) {
+            "DrmInfo must contain exactly one remote or static license source, or use the manifest's license URL"
         }
         if (hasRemoteLicense) {
             require(StreamEntryUrlPolicy.isAllowed(licenseUrl)) {
@@ -132,7 +150,13 @@ data class DrmInfo(
         append("DrmInfo(scheme=")
         append(scheme)
         append(", licenseUrl=")
-        append(if (hasRemoteLicense) redactedUrl(licenseUrl) else "<local>")
+        append(
+            when {
+                hasRemoteLicense -> redactedUrl(licenseUrl)
+                staticClearKeyLicense != null -> "<local>"
+                else -> "<manifest>"
+            }
+        )
         append(", headers=")
         append(headers.keys)
         append(", multiSession=")

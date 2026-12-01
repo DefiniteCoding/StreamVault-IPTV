@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -65,7 +66,6 @@ import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
 import com.streamvault.domain.model.PlaybackHistory
-import com.streamvault.feature.catalog.presentation.components.libraryCountLabel
 import com.streamvault.feature.catalog.presentation.components.rememberLibraryFilterChips
 import com.streamvault.feature.catalog.presentation.components.rememberLibraryFilterSortDetail
 import com.streamvault.feature.catalog.presentation.components.rememberLibrarySortChips
@@ -266,7 +266,7 @@ private fun VodModernShelves(
                     VodActionChip(
                         key = "categories",
                         label = stringResource(R.string.movies_categories_title),
-                        detail = libraryCountLabel(R.plurals.library_count_groups, rows.size),
+                        detail = pluralStringResource(R.plurals.vod_chip_groups_count, rows.size, rows.size),
                         onClick = { showCategoryPicker = true }
                     )
                 )
@@ -361,7 +361,7 @@ private fun VodClassicCategories(
                     VodActionChip(
                         key = "categories",
                         label = stringResource(R.string.movies_categories_title),
-                        detail = libraryCountLabel(R.plurals.library_count_groups, rows.size),
+                        detail = pluralStringResource(R.plurals.vod_chip_groups_count, rows.size, rows.size),
                         onClick = { showCategoryPicker = true }
                     )
                 )

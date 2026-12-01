@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -694,7 +695,7 @@ private fun MultiViewControlHud(
             Text(
                 text = stringResource(
                     R.string.multiview_policy_summary,
-                    uiState.performancePolicy.tier.name.lowercase().replaceFirstChar { it.uppercase() },
+                    stringResource(uiState.performancePolicy.tier.labelRes()),
                     uiState.performancePolicy.maxActiveSlots
                 ),
                 color = Color.White.copy(alpha = 0.86f),
@@ -758,7 +759,7 @@ private fun MultiViewControlHud(
                     TvButton(onClick = { onLoadPreset(preset.index) }) {
                         Text(
                             text = if (preset.isPopulated) {
-                                "$presetLabel (${preset.channelCount})"
+                                stringResource(R.string.multiview_preset_label_count, preset.index + 1, preset.channelCount)
                             } else {
                                 presetLabel
                             }
@@ -781,7 +782,7 @@ private fun ReplaceSlotDialog(
     onSelectCategory: (com.streamvault.domain.model.Category) -> Unit,
     onBackToCategories: () -> Unit,
     onUpdateSearch: (String) -> Unit,
-    onVerifyPin: suspend (String) -> Boolean,
+    onVerifyPin: suspend (String) -> MultiViewPinResult,
     onUnlockCategory: (Long) -> Unit,
     onReplace: (com.streamvault.domain.model.Channel) -> Unit
 ) {
@@ -797,6 +798,8 @@ private fun ReplaceSlotDialog(
     // Parental PIN state
     val scope = rememberCoroutineScope()
     val incorrectPinMessage = stringResource(R.string.home_incorrect_pin)
+    val pinNotSetMessage = stringResource(R.string.player_parental_pin_not_set)
+    val context = LocalContext.current
     var showPinDialog by remember { mutableStateOf(false) }
     var pinError by remember { mutableStateOf<String?>(null) }
     var pendingLockedCategory by remember { mutableStateOf<com.streamvault.domain.model.Category?>(null) }
@@ -806,7 +809,7 @@ private fun ReplaceSlotDialog(
 
     PremiumDialog(
         title = if (selectedCategory == null) stringResource(R.string.multiview_replace_title) else selectedCategory.localizedName(),
-        subtitle = if (selectedCategory == null) stringResource(R.string.multiview_picker_subtitle) else null,
+        subtitle = if (selectedCategory == null) stringResource(R.string.multiview_replace_subtitle) else null,
         onDismissRequest = onDismiss,
         widthFraction = 0.62f,
         content = {
@@ -826,8 +829,7 @@ private fun ReplaceSlotDialog(
                         if (searchQuery.isEmpty()) {
                             Text(
                                 text = stringResource(
-                                    if (selectedCategory == null) R.string.multiview_search_categories
-                                    else R.string.multiview_search_channels
+                                    if (selectedCategory == null) R.string.multiview_search_categories_hint else R.string.multiview_search_channels_hint
                                 ),
                                 color = Color.White.copy(alpha = 0.38f),
                                 style = MaterialTheme.typography.bodyMedium
@@ -909,7 +911,7 @@ private fun ReplaceSlotDialog(
         footer = {
             if (selectedCategory != null) {
                 PremiumDialogFooterButton(
-                    label = stringResource(R.string.playback_back),
+                    label = stringResource(R.string.multiview_replace_back),
                     onClick = onBackToCategories
                 )
             }
@@ -931,17 +933,23 @@ private fun ReplaceSlotDialog(
             },
             onPinEntered = { pin ->
                 scope.launch {
-                    if (onVerifyPin(pin)) {
-                        val cat = pendingLockedCategory
-                        if (cat != null) {
-                            onUnlockCategory(cat.id)
-                            showPinDialog = false
-                            pinError = null
-                            pendingLockedCategory = null
-                            onSelectCategory(cat)
+                    when (val result = onVerifyPin(pin)) {
+                        MultiViewPinResult.Accepted -> {
+                            val cat = pendingLockedCategory
+                            if (cat != null) {
+                                onUnlockCategory(cat.id)
+                                showPinDialog = false
+                                pinError = null
+                                pendingLockedCategory = null
+                                onSelectCategory(cat)
+                            }
                         }
-                    } else {
-                        pinError = incorrectPinMessage
+                        MultiViewPinResult.NotSet -> pinError = pinNotSetMessage
+                        is MultiViewPinResult.LockedOut -> pinError = context.getString(
+                            R.string.player_parental_pin_locked_out,
+                            result.minutes
+                        )
+                        MultiViewPinResult.Incorrect -> pinError = incorrectPinMessage
                     }
                 }
             },

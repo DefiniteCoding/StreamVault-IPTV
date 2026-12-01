@@ -71,12 +71,12 @@ internal fun XtreamLiveSyncModeOptionRow(
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = androidx.compose.ui.res.stringResource(titleRes),
+                    text = stringResource(titleRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary
                 )
                 Text(
-                    text = androidx.compose.ui.res.stringResource(descriptionRes),
+                    text = stringResource(descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim
                 )
@@ -200,12 +200,12 @@ internal fun EpgSyncModeOptionRow(
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = androidx.compose.ui.res.stringResource(titleRes),
+                    text = stringResource(titleRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextPrimary
                 )
                 Text(
-                    text = androidx.compose.ui.res.stringResource(descriptionRes),
+                    text = stringResource(descriptionRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = OnSurfaceDim
                 )
@@ -229,15 +229,15 @@ internal fun GuideSourcePolicyOptionRow(
     onSelect: () -> Unit
 ) {
     val title = when (policy) {
-        GuideSourcePolicy.AUTO -> stringResource(R.string.setup_guide_policy_auto_title)
-        GuideSourcePolicy.EXTERNAL_ONLY -> stringResource(R.string.setup_guide_policy_external_title)
-        GuideSourcePolicy.PROVIDER_ONLY -> stringResource(R.string.setup_guide_policy_provider_title)
+        GuideSourcePolicy.AUTO -> stringResource(R.string.setup_xtream_live_sync_mode_auto_title)
+        GuideSourcePolicy.EXTERNAL_ONLY -> stringResource(R.string.setup_guide_policy_external_only_title)
+        GuideSourcePolicy.PROVIDER_ONLY -> stringResource(R.string.setup_guide_policy_provider_only_title)
         GuideSourcePolicy.DISABLED -> stringResource(R.string.setup_guide_policy_disabled_title)
     }
     val description = when (policy) {
         GuideSourcePolicy.AUTO -> stringResource(R.string.setup_guide_policy_auto_description)
-        GuideSourcePolicy.EXTERNAL_ONLY -> stringResource(R.string.setup_guide_policy_external_description)
-        GuideSourcePolicy.PROVIDER_ONLY -> stringResource(R.string.setup_guide_policy_provider_description)
+        GuideSourcePolicy.EXTERNAL_ONLY -> stringResource(R.string.setup_guide_policy_external_only_description)
+        GuideSourcePolicy.PROVIDER_ONLY -> stringResource(R.string.setup_guide_policy_provider_only_description)
         GuideSourcePolicy.DISABLED -> stringResource(R.string.setup_guide_policy_disabled_description)
     }
     PolicyOptionRow(title = title, description = description, selected = selected, onSelect = onSelect)

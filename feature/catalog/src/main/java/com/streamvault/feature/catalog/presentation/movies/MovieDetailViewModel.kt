@@ -1,6 +1,6 @@
 package com.streamvault.feature.catalog.presentation.movies
 
-import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -45,7 +45,6 @@ import com.streamvault.feature.catalog.api.CatalogStreamPreparer
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.navigation.CatalogRoutePatterns
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,7 +58,6 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class MovieDetailViewModel @Inject constructor(
-    @ApplicationContext private val appContext: Context,
     savedStateHandle: SavedStateHandle,
     private val movieRepository: MovieRepository,
     private val providerRepository: ProviderRepository,
@@ -167,7 +165,7 @@ class MovieDetailViewModel @Inject constructor(
                 val effectiveProviderId = movieRow?.providerId?.takeIf { it > 0L }
                     ?: providerRepository.getActiveProvider().first()?.id
                     ?: run {
-                        _uiState.update { it.copy(isLoading = false, error = appContext.getString(R.string.catalog_error_no_active_provider)) }
+                        _uiState.update { it.copy(isLoading = false, errorResId = R.string.detail_error_no_provider) }
                         return@launch
                     }
 
@@ -186,7 +184,11 @@ class MovieDetailViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 _uiState.update {
-                    it.copy(isLoading = false, error = e.message ?: appContext.getString(R.string.movie_detail_error_load_failed))
+                    it.copy(
+                        isLoading = false,
+                        error = e.message,
+                        errorResId = if (e.message == null) R.string.movie_detail_load_failed else null
+                    )
                 }
             }
         }
@@ -453,6 +455,7 @@ data class MovieDetailUiState(
     val isLoading: Boolean = false,
     val movie: Movie? = null,
     val error: String? = null,
+    @StringRes val errorResId: Int? = null,
     val hasResume: Boolean = false,
     val resumePositionMs: Long = 0L,
     val isCasting: Boolean = false,

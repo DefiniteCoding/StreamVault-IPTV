@@ -31,8 +31,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,10 +73,12 @@ import com.streamvault.feature.catalog.api.CatalogPlatformHost
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.presentation.catalogMessageText
 import com.streamvault.feature.catalog.presentation.components.EpisodeCard
+import com.streamvault.feature.catalog.presentation.components.EpisodeCardWidth
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
+import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.formatVodRatingLabel
@@ -91,15 +93,19 @@ import com.streamvault.core.ui.components.shell.ContentMetadataStrip
 import com.streamvault.core.ui.components.shell.ArtworkPillAlpha
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
+import com.streamvault.core.ui.localization.episodeDisplayName
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.model.VodSeriesVariant
+import com.streamvault.domain.model.VodVariantMetadata
 import com.streamvault.domain.trakt.TraktCustomListItem
 import com.streamvault.domain.trakt.TraktCustomListItemIdentity
 import com.streamvault.domain.trakt.TraktCustomListItemType
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.localization.seasonDisplayName
 import com.streamvault.domain.model.Result
 import kotlinx.coroutines.launch
 
@@ -146,7 +152,9 @@ fun SeriesDetailScreen(
         SeriesDetailsUnavailableContent(
             message = when {
                 uiState.detailsUnavailable -> stringResource(R.string.series_episodes_load_failed)
-                else -> uiState.error ?: stringResource(R.string.series_not_found)
+                else -> uiState.error
+                    ?: uiState.errorResId?.let { stringResource(it) }
+                    ?: stringResource(R.string.series_not_found)
             },
             variants = uiState.availableVariants,
             onSelectVariant = viewModel::selectSeriesVariant
@@ -174,8 +182,10 @@ fun SeriesDetailScreen(
         onToggleFavorite = viewModel::toggleFavorite,
         onSelectVariant = viewModel::selectSeriesVariant,
         onSeasonSelected = viewModel::selectSeason,
-        onEpisodeClick = { episode -> onEpisodeClick(episode, series) },
-        onResumeClick = onResumeClick ?: { episode -> onEpisodeClick(episode, series) },
+        episodeVersions = uiState.episodeVersions,
+        onSelectEpisodeVersion = viewModel::selectEpisodeVersion,
+        onEpisodeClick = { episode -> onEpisodeClick(episode, series.sourceFor(episode)) },
+        onResumeClick = onResumeClick ?: { episode -> onEpisodeClick(episode, series.sourceFor(episode)) },
         onCopyEpisodeUrl = { episode ->
             when (val result = viewModel.resolveCopyStreamUrl(episode)) {
                 is Result.Success -> result.data
@@ -249,6 +259,8 @@ private fun SeriesDetailContent(
     onToggleFavorite: () -> Unit,
     onSelectVariant: (Long) -> Unit,
     onSeasonSelected: (Season) -> Unit,
+    episodeVersions: Map<EpisodeSlot, List<Episode>>,
+    onSelectEpisodeVersion: (Episode) -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onResumeClick: (Episode) -> Unit,
     onCopyEpisodeUrl: suspend (Episode) -> String?,
@@ -414,7 +426,7 @@ private fun SeriesDetailContent(
                                         values = listOf(
                                             series.releaseDate.orEmpty(),
                                             series.genre.orEmpty(),
-                                            selectedSeason?.name.orEmpty()
+                                            selectedSeason?.let { seasonDisplayName(it.name, it.seasonNumber) }.orEmpty()
                                         )
                                     )
                                     ExternalRatingsStrip(
@@ -504,7 +516,7 @@ private fun SeriesDetailContent(
                                         values = listOf(
                                             series.releaseDate.orEmpty(),
                                             series.genre.orEmpty(),
-                                            selectedSeason?.name.orEmpty()
+                                            selectedSeason?.let { seasonDisplayName(it.name, it.seasonNumber) }.orEmpty()
                                         )
                                     )
                                     ExternalRatingsStrip(
@@ -549,6 +561,8 @@ private fun SeriesDetailContent(
                     onSeasonSelected = onSeasonSelected,
                     onEpisodeClick = onEpisodeClick,
                     onDownloadEpisode = onDownloadEpisode,
+                    episodeVersions = episodeVersions,
+                    onSelectEpisodeVersion = onSelectEpisodeVersion,
                     edgeGutter = screenGutter
                 )
             }
@@ -563,6 +577,8 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     onSeasonSelected: (Season) -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onDownloadEpisode: (Episode) -> Unit,
+    episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
+    onSelectEpisodeVersion: (Episode) -> Unit = {},
     edgeGutter: Dp = 0.dp
 ) {
     if (series.seasons.isNotEmpty()) {
@@ -607,7 +623,7 @@ internal fun LazyListScope.seasonAndEpisodeItems(
             item {
                 DetailSectionHeading(
                     stringResource(R.string.series_episodes, season.episodes.size),
-                    season.name
+                    seasonDisplayName(season.name, season.seasonNumber)
                 )
             }
             item {
@@ -619,13 +635,32 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                     edgeGutterStart = edgeGutter,
                     edgeGutterEnd = edgeGutter
                 ) {
-                    items(season.episodes, key = { it.id }) { episode ->
-                        EpisodeCard(
-                            episode = episode,
-                            fallbackImageUrl = fallbackCover,
-                            onClick = { onEpisodeClick(episode) },
-                            onDownload = { onDownloadEpisode(episode) }
-                        )
+                    // Grouped duplicates share an id across versions, so the slot is the stable key.
+                    items(
+                        season.episodes,
+                        key = { it.slot()?.let { s -> "episode/${s.seasonNumber}/${s.episodeNumber}" } ?: "row/${it.id}" }
+                    ) { episode ->
+                        // The column bounds the version selector: its LazyRow would crash with infinite width
+                        // inside this horizontal row.
+                        Column(
+                            modifier = Modifier.width(EpisodeCardWidth),
+                            verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
+                        ) {
+                            EpisodeCard(
+                                episode = episode,
+                                fallbackImageUrl = fallbackCover,
+                                onClick = { onEpisodeClick(episode) },
+                                onDownload = { onDownloadEpisode(episode) }
+                            )
+                            episode.slot()?.let(episodeVersions::get)?.let { versions ->
+                                EpisodeVersionSelector(
+                                    selected = episode,
+                                    versions = versions,
+                                    seriesVersions = series.variants,
+                                    onSelect = onSelectEpisodeVersion
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -653,7 +688,7 @@ private fun Series.traktNestedListItems(): List<TraktCustomListItem> {
                 tmdbId = showTmdbId,
                 seasonNumber = season.seasonNumber,
             ),
-            title = "$name · ${season.name}",
+            title = "$name · ${seasonDisplayName(season.name, season.seasonNumber)}",
         )
         season.episodes.forEach { episode ->
             if (episode.episodeNumber > 0) {
@@ -669,12 +704,42 @@ private fun Series.traktNestedListItems(): List<TraktCustomListItem> {
                         seasonNumber = episode.seasonNumber,
                         episodeNumber = episode.episodeNumber,
                     ),
-                    title = "$name · $episodeNumber · ${episode.title}",
+                    title = "$name · $episodeNumber · ${episodeDisplayName(episode.title, episode.episodeNumber)}",
                 )
             }
         }
     }
     return items
+}
+
+private fun Series.sourceFor(episode: Episode): Series {
+    if (id == episode.seriesId) return this
+    val source = variants.firstOrNull { it.rawSeriesId == episode.seriesId } ?: return this
+    return copy(id = source.rawSeriesId, seriesId = source.seriesId, providerSeriesId = source.providerSeriesId)
+}
+
+@Composable
+private fun EpisodeVersionSelector(
+    selected: Episode,
+    versions: List<Episode>,
+    seriesVersions: List<VodSeriesVariant>,
+    onSelect: (Episode) -> Unit
+) {
+    val sources = seriesVersions.associateBy { it.rawSeriesId }
+    val labels = vodVersionLabels(
+        versions,
+        technicalLabel = { sources[it.seriesId]?.label.orEmpty() },
+        metadata = { sources[it.seriesId]?.metadata ?: VodVariantMetadata() }
+    )
+    FocusSafeLazyRow(horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
+        itemsIndexed(versions, key = { _, episode -> episode.id }) { index, episode ->
+            DetailVariantButton(
+                label = labels[index],
+                selected = episode.id == selected.id,
+                onClick = { onSelect(episode) }
+            )
+        }
+    }
 }
 
 @Composable
@@ -686,6 +751,7 @@ private fun SeriesVersionSelector(
     edgeGutterEnd: Dp = 0.dp
 ) {
     if (variants.size <= 1) return
+    val labels = vodVersionLabels(variants, VodSeriesVariant::label, VodSeriesVariant::metadata)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.series_detail_versions),
@@ -697,10 +763,10 @@ private fun SeriesVersionSelector(
             edgeGutterStart = edgeGutterStart,
             edgeGutterEnd = edgeGutterEnd
         ) {
-            items(variants, key = { it.rawSeriesId }) { variant ->
+            itemsIndexed(variants, key = { _, variant -> variant.rawSeriesId }) { index, variant ->
                 val selected = variant.rawSeriesId == selectedVariantId
                 DetailVariantButton(
-                    label = variant.label,
+                    label = labels[index],
                     selected = selected,
                     onClick = { onSelectVariant(variant.rawSeriesId) }
                 )
@@ -798,7 +864,7 @@ fun SeasonChip(
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Text(
-            text = season.name,
+            text = seasonDisplayName(season.name, season.seasonNumber),
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal

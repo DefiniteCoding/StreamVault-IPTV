@@ -265,7 +265,7 @@ class FavoritesViewModel @Inject constructor(
                                 FavoriteSectionUiModel(
                                     key = sectionKeyForGroup(group.id),
                                     title = group.name,
-                                    subtitle = appContext.getString(R.string.favorites_group_subtitle, group.contentType.displayName),
+                                    subtitle = appContext.getString(R.string.favorites_group_subtitle_format, group.contentType.displayName),
                                     items = items,
                                     reorderable = items.size > 1
                                 )
@@ -439,7 +439,7 @@ class FavoritesViewModel @Inject constructor(
                     userMessage = if (traktSyncFailed) {
                         appContext.getString(R.string.trakt_favorite_sync_failed)
                     } else {
-                        appContext.getString(R.string.favorites_message_removed_from_view, item.title)
+                        appContext.getString(R.string.favorites_msg_removed_from_view, item.title)
                     }
                 )
             }
@@ -477,12 +477,18 @@ class FavoritesViewModel @Inject constructor(
                     it.copy(
                         itemDialogItem = null,
                         itemMoveTargets = emptyList(),
-                        userMessage = appContext.getString(R.string.favorites_message_moved_to_group, item.title)
+                        userMessage = appContext.getString(R.string.favorites_msg_moved, item.title)
                     )
                 }
 
                 is Result.Error -> _uiState.update {
-                    it.copy(userMessage = appContext.getString(R.string.favorites_error_move_failed, item.title, result.errorMessageOrNull() ?: appContext.getString(R.string.favorites_error_unknown)))
+                    it.copy(
+                        userMessage = appContext.getString(
+                            R.string.favorites_msg_move_failed,
+                            item.title,
+                            result.errorMessageOrNull() ?: appContext.getString(R.string.favorites_unknown_error)
+                        )
+                    )
                 }
 
                 Result.Loading -> Unit
@@ -510,7 +516,7 @@ class FavoritesViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     managedGroupDialog = null,
-                    userMessage = appContext.getString(R.string.favorites_message_group_deleted, group.group.name)
+                    userMessage = appContext.getString(R.string.favorites_msg_group_deleted, group.group.name)
                 )
             }
         }
@@ -571,7 +577,13 @@ class FavoritesViewModel @Inject constructor(
                 }
 
                 is Result.Error -> _uiState.update {
-                    it.copy(userMessage = appContext.getString(R.string.favorites_error_merge_failed, source.group.name, result.errorMessageOrNull() ?: appContext.getString(R.string.favorites_error_unknown)))
+                    it.copy(
+                        userMessage = appContext.getString(
+                            R.string.favorites_msg_merge_failed,
+                            source.group.name,
+                            result.errorMessageOrNull() ?: appContext.getString(R.string.favorites_unknown_error)
+                        )
+                    )
                 }
 
                 Result.Loading -> Unit
@@ -615,7 +627,12 @@ class FavoritesViewModel @Inject constructor(
             when (val result = favoriteRepository.reorderFavorites(section.items.map { it.favorite })) {
                 is Result.Success -> completeReorderMode()
                 is Result.Error -> _uiState.update {
-                    it.copy(userMessage = appContext.getString(R.string.favorites_error_reorder_failed, result.errorMessageOrNull() ?: appContext.getString(R.string.favorites_error_unknown)))
+                    it.copy(
+                        userMessage = appContext.getString(
+                            R.string.favorites_msg_reorder_failed,
+                            result.errorMessageOrNull() ?: appContext.getString(R.string.favorites_unknown_error)
+                        )
+                    )
                 }
                 Result.Loading -> Unit
             }
@@ -651,7 +668,7 @@ class FavoritesViewModel @Inject constructor(
                             FavoriteUiModel(
                                 favorite = favorite,
                                 title = channel.name,
-                                subtitle = appContext.getString(R.string.favorites_subtitle_channel_number, index + 1),
+                                subtitle = appContext.getString(R.string.favorites_channel_position, index + 1),
                                 lastWatchedAt = historyMap[Triple(favorite.contentType, favorite.contentId, channel.providerId)]?.lastWatchedAt ?: 0L,
                                 streamUrl = channel.streamUrl,
                                 providerId = channel.providerId,
@@ -774,7 +791,7 @@ class FavoritesViewModel @Inject constructor(
                         SavedHistoryUiModel(
                             history = entry,
                             title = channel.name,
-                            subtitle = appContext.getString(R.string.favorites_subtitle_channel_number, index + 1),
+                            subtitle = appContext.getString(R.string.favorites_channel_position, index + 1),
                             providerId = channel.providerId,
                             categoryId = channel.categoryId,
                             epgChannelId = channel.epgChannelId,

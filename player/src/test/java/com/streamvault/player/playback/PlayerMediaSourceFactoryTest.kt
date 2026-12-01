@@ -1,5 +1,7 @@
 package com.streamvault.player.playback
 
+import androidx.media3.common.MimeTypes
+import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.ts.TsExtractor
 import androidx.media3.exoplayer.hls.HlsMediaSource
@@ -8,6 +10,7 @@ import androidx.media3.common.C
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.domain.model.PlaybackBufferMode
 import com.streamvault.domain.model.PlaybackContentKind
+import com.streamvault.domain.model.SidecarSubtitle
 import com.streamvault.domain.model.StreamInfo
 import com.streamvault.domain.model.StreamType
 import com.streamvault.domain.model.DrmInfo
@@ -69,6 +72,35 @@ class PlayerMediaSourceFactoryTest {
     fun `policy maps to the Media3 single pmt mode`() {
         assertThat(DIRECT_LIVE_MPEG_TS_POLICY.media3ExtractorMode)
             .isEqualTo(TsExtractor.MODE_SINGLE_PMT)
+    }
+
+    @Test
+    fun `udp and rtp multicast links build a progressive transport stream source`() {
+        val dataSourceProvider = PlayerDataSourceFactoryProvider(
+            context = RuntimeEnvironment.getApplication(),
+            baseClient = OkHttpClient()
+        )
+        val mediaSourceFactory = PlayerMediaSourceFactory(dataSourceProvider)
+        listOf("udp://@239.0.0.1:1234", "rtp://@232.1.1.1:5000").forEach { url ->
+            val streamInfo = StreamInfo(url = url, streamType = StreamType.UNKNOWN)
+            val resolved = StreamTypeResolver.resolve(streamInfo)
+            assertThat(resolved).isEqualTo(ResolvedStreamType.MPEG_TS_LIVE)
+            val retryPolicy = PlayerRetryPolicy(
+                streamContext = PlaybackRetryContext(
+                    resolvedStreamType = resolved,
+                    timeoutProfile = PlayerTimeoutProfile.LIVE,
+                    playbackContentKind = PlaybackContentKind.LIVE
+                ),
+                playbackStarted = { false }
+            )
+            val (_, factory) = mediaSourceFactory.createMediaSourceFactory(
+                streamInfo = streamInfo,
+                resolvedStreamType = resolved,
+                retryPolicy = retryPolicy
+            )
+            val mediaSource = factory.createMediaSource(mediaSourceFactory.mediaItemFor(streamInfo))
+            assertThat(mediaSource).isInstanceOf(ProgressiveMediaSource::class.java)
+        }
     }
 
     @Test
@@ -273,5 +305,35 @@ class PlayerMediaSourceFactoryTest {
             .getDeclaredField("compositeSequenceableLoaderFactory")
         field.isAccessible = true
         return requireNotNull(field.get(factory))
+    }
+
+    @Test
+    fun `sidecar subtitles are merged with the main source and absent ones leave it untouched`() {
+        val factory = PlayerMediaSourceFactory(dataSourceProvider())
+        val retryPolicy = PlayerRetryPolicy(
+            streamContext = PlaybackRetryContext(
+                resolvedStreamType = ResolvedStreamType.PROGRESSIVE,
+                timeoutProfile = PlayerTimeoutProfile.VOD
+            ),
+            playbackStarted = { false }
+        )
+        fun source(sidecars: List<SidecarSubtitle>) = factory.create(
+            streamInfo = StreamInfo(
+                url = "https://example.test/Videos/a/stream?static=true",
+                streamType = StreamType.PROGRESSIVE,
+                sidecarSubtitles = sidecars
+            ),
+            resolvedStreamType = ResolvedStreamType.PROGRESSIVE,
+            retryPolicy = retryPolicy
+        ).second
+
+        assertThat(source(emptyList())).isInstanceOf(ProgressiveMediaSource::class.java)
+        assertThat(
+            source(
+                listOf(
+                    SidecarSubtitle("https://example.test/Videos/a/s/Subtitles/3/Stream.srt", MimeTypes.APPLICATION_SUBRIP, "eng")
+                )
+            )
+        ).isInstanceOf(MergingMediaSource::class.java)
     }
 }
