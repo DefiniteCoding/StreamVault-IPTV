@@ -671,7 +671,10 @@ private fun CatalogMetaCard(
             )
             Column(
                 modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.94f))))
+                    .background(Brush.verticalGradient(
+                        // Rule 9: the 28dp top padding is the fade-in, the text region sits at 0.6 alpha or more.
+                        0f to Color.Transparent, 0.28f to Color.Black.copy(alpha = 0.6f), 1f to Color.Black.copy(alpha = 0.94f)
+                    ))
                     .padding(start = 10.dp, end = 10.dp, top = 28.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
