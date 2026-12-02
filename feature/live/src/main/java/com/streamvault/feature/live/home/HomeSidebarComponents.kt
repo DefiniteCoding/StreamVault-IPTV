@@ -2,7 +2,6 @@ package com.streamvault.feature.live.home
 
 import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.design.secondarySurfaceColors
-import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -12,13 +11,11 @@ import com.streamvault.core.ui.design.selectableSurfaceColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,9 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.design.AppColors
 import androidx.compose.ui.graphics.Brush
@@ -36,10 +30,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,9 +42,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,7 +50,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Border
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
@@ -68,12 +57,9 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.feature.live.R
-import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.live.presentation.components.LiveFocusedMarqueeText
 import com.streamvault.player.ui.PlayerRenderView
-import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
-import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnBackground
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
@@ -438,160 +424,5 @@ private fun PinnedCategoryGlyph(
             end = androidx.compose.ui.geometry.Offset(size.width * 0.72f, size.height * 0.38f),
             strokeWidth = size.minDimension * 0.14f
         )
-    }
-}
-
-@Composable
-fun ReorderSidePanel(
-    channels: List<Channel>,
-    onMoveUp: (Channel) -> Unit,
-    onMoveDown: (Channel) -> Unit,
-    onSave: () -> Unit,
-    onCancel: () -> Unit
-) {
-    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val isTelevisionDevice = rememberIsTelevisionDevice()
-    val panelWidth = if (screenWidth < 900.dp) {
-        (screenWidth * 0.36f).coerceIn(188.dp, 220.dp)
-    } else if (!isTelevisionDevice && screenWidth < 1280.dp) {
-        (screenWidth * 0.28f).coerceIn(220.dp, 252.dp)
-    } else {
-        272.dp
-    }
-    var draggingChannel by remember { mutableStateOf<Channel?>(null) }
-    val panelFocusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(Unit) {
-        panelFocusRequester.requestFocus()
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxHeight()
-            .width(panelWidth)
-            .background(SurfaceElevated)
-            .padding(16.dp)
-            .focusRequester(panelFocusRequester)
-            .focusGroup()
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Text(
-                stringResource(R.string.home_reorder_channels),
-                style = MaterialTheme.typography.titleMedium,
-                color = Primary,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-            ) {
-                TvButton(
-                    onClick = onSave,
-                    colors = browsePrimaryButtonColors(),
-                    modifier = Modifier.weight(1f)
-                ) { Text(stringResource(R.string.action_save), maxLines = 1) }
-
-                TvButton(
-                    onClick = onCancel,
-                    colors = ButtonDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = OnSurface
-                    ),
-                    modifier = Modifier.weight(1f)
-                ) { Text(stringResource(R.string.action_cancel), maxLines = 1) }
-            }
-
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                itemsIndexed(channels, key = { _, channel -> channel.id }) { index, channel ->
-                    var isFocused by remember { mutableStateOf(false) }
-                    val isDraggingThis = draggingChannel == channel
-
-                    TvClickableSurface(
-                        onClick = {
-                            draggingChannel = if (isDraggingThis) null else channel
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .onFocusChanged { isFocused = it.isFocused }
-                            .onKeyEvent { event ->
-                                if (event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
-                                    if (isDraggingThis) {
-                                        when (event.nativeKeyEvent.keyCode) {
-                                            android.view.KeyEvent.KEYCODE_DPAD_UP -> {
-                                                onMoveUp(channel)
-                                                true
-                                            }
-                                            android.view.KeyEvent.KEYCODE_DPAD_DOWN -> {
-                                                onMoveDown(channel)
-                                                true
-                                            }
-                                            else -> false
-                                        }
-                                    } else if (
-                                        event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT ||
-                                        event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
-                                    ) {
-                                        true
-                                    } else {
-                                        false
-                                    }
-                                } else false
-                            },
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                        colors = ClickableSurfaceDefaults.colors(
-                            focusedContainerColor = if (isDraggingThis) Primary else Primary.copy(alpha = 0.2f),
-                            containerColor = if (isDraggingThis) Primary.copy(alpha = 0.5f) else Color.Transparent
-                        ),
-                        border = ClickableSurfaceDefaults.border(
-                            focusedBorder = Border(
-                                border = BorderStroke(2.dp, FocusBorder),
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .padding(12.dp)
-                                .fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (isDraggingThis) {
-                                Text(
-                                    stringResource(R.string.action_move),
-                                    color = Color.White,
-                                    modifier = Modifier.padding(end = 8.dp)
-                                )
-                            }
-                            Text(
-                                stringResource(R.string.channel_number_name_format, index + 1, channel.name),
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDraggingThis) Color.White else if (isFocused) OnBackground else OnSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            }
-
-            Text(
-                stringResource(
-                    if (draggingChannel != null) R.string.home_reorder_hint_dragging else R.string.home_reorder_hint_idle
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
-                modifier = Modifier
-                    .padding(top = 16.dp)
-                    .fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
-        }
     }
 }
