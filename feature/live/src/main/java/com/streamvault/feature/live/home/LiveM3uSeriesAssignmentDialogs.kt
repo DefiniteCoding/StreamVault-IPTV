@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -20,14 +20,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.interaction.TvPrimaryButton
+import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.SurfaceElevated
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.domain.repository.M3uCategoryItem
 import com.streamvault.domain.repository.M3uSeriesAssignment
 
@@ -83,7 +86,7 @@ fun LiveM3uSeriesAssignmentDialog(
                 LiveM3uTextField(seriesName, { seriesName = it }, labels.seriesName)
                 LiveM3uTextField(season, { season = it.filter(Char::isDigit) }, labels.seasonNumber)
                 LiveM3uTextField(episode, { episode = it.filter(Char::isDigit) }, labels.episodeNumber)
-                Button(
+                TvPrimaryButton(
                     onClick = {
                         if (seriesName.isNotBlank()) {
                             onConfirm(
@@ -96,21 +99,13 @@ fun LiveM3uSeriesAssignmentDialog(
                         }
                     },
                     enabled = seriesName.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = Color.Black
-                    )
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(labels.classify)
                 }
-                Button(
+                TvSecondaryButton(
                     onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.colors(
-                        containerColor = Color.White.copy(alpha = 0.08f),
-                        contentColor = OnSurface
-                    )
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(labels.cancel)
                 }
@@ -158,7 +153,9 @@ fun LiveM3uCategorySeriesAssignmentDialog(
                     color = OnSurface
                 )
                 Text(text = labels.subtitle, color = OnSurface.copy(alpha = 0.75f))
-                LazyColumn(
+                val listState = rememberLazyListState()
+                FocusSafeLazyColumn(
+                    state = listState,
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -168,7 +165,13 @@ fun LiveM3uCategorySeriesAssignmentDialog(
                         contentType = { "series_assignment" }
                     ) { item ->
                         val draft = drafts[item.channelId] ?: return@items
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // The title above the first row's fields must come back into view when focus returns to them.
+                        Column(
+                            modifier = if (item.channelId == items.first().channelId) {
+                                Modifier.scrollListToTopOnFocus(listState)
+                            } else Modifier,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             Text(item.title, color = OnSurface)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -209,7 +212,7 @@ fun LiveM3uCategorySeriesAssignmentDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Button(
+                    TvPrimaryButton(
                         onClick = {
                             onConfirm(
                                 items.associate { item ->
@@ -224,19 +227,11 @@ fun LiveM3uCategorySeriesAssignmentDialog(
                             )
                         },
                         enabled = items.isNotEmpty() && drafts.values.all { it.seriesName.isNotBlank() },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = Color.Black
-                        )
+                        modifier = Modifier.weight(1f)
                     ) { Text(labels.classify) }
-                    Button(
+                    TvSecondaryButton(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.colors(
-                            containerColor = Color.White.copy(alpha = 0.08f),
-                            contentColor = OnSurface
-                        )
+                        modifier = Modifier.weight(1f)
                     ) { Text(labels.cancel) }
                 }
             }
@@ -273,12 +268,15 @@ private fun LiveM3uAssignmentField(
         singleLine = true,
         modifier = modifier,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = OnSurface,
-            unfocusedTextColor = OnSurface,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = OnSurface.copy(alpha = 0.4f),
-            focusedLabelColor = MaterialTheme.colorScheme.primary,
-            unfocusedLabelColor = OnSurface.copy(alpha = 0.7f)
+            focusedTextColor = AppColors.TextPrimary,
+            unfocusedTextColor = AppColors.TextPrimary,
+            focusedBorderColor = AppColors.Focus,
+            // Rule 14: no stroke at rest; the filled container tells the field apart and the focus border is the ring.
+            unfocusedBorderColor = Color.Transparent,
+            focusedContainerColor = AppColors.ControlContainer,
+            unfocusedContainerColor = AppColors.ControlContainer,
+            focusedLabelColor = AppColors.TextSecondary,
+            unfocusedLabelColor = AppColors.TextSecondary
         )
     )
 }
