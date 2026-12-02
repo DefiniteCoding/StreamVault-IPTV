@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -118,30 +121,33 @@ fun PinEntryDialog(
                             } else if (pin.length < 4) pin += key
                         }
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        keys.chunked(3).forEach { row ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                row.forEach { key ->
-                                    val isFirst = key == "1"
-                                    Box(modifier = Modifier.weight(1f)) {
-                                        if (key.isEmpty()) {
-                                            Spacer(modifier = Modifier.fillMaxWidth().height(48.dp))
-                                        } else {
-                                            Button(
-                                                onClick = { handleKeyPress(key) },
-                                                modifier = Modifier.fillMaxWidth()
-                                                    .then(if (isFirst) Modifier.focusRequester(firstKeyFocusRequester) else Modifier)
-                                                    .mouseClickable(onClick = { handleKeyPress(key) }),
-                                                colors = ButtonDefaults.colors(
-                                                    containerColor = AppColors.ControlContainer,
-                                                    contentColor = AppColors.TextPrimary,
-                                                    // SurfaceAccent is darker than the rest fill in dark themes, which makes a focused key look sunken.
-                                                    focusedContainerColor = AppColors.ControlContainer,
-                                                    focusedContentColor = AppColors.TextPrimary
-                                                ),
-                                                border = focusRingBorder(),
-                                                scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
-                                            ) { Text(text = key, style = MaterialTheme.typography.titleMedium) }
+                    // Numeric keypads keep 1-2-3 left to right in RTL locales, like a phone or ATM keypad.
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            keys.chunked(3).forEach { row ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    row.forEach { key ->
+                                        val isFirst = key == "1"
+                                        Box(modifier = Modifier.weight(1f)) {
+                                            if (key.isEmpty()) {
+                                                Spacer(modifier = Modifier.fillMaxWidth().height(48.dp))
+                                            } else {
+                                                Button(
+                                                    onClick = { handleKeyPress(key) },
+                                                    modifier = Modifier.fillMaxWidth()
+                                                        .then(if (isFirst) Modifier.focusRequester(firstKeyFocusRequester) else Modifier)
+                                                        .mouseClickable(onClick = { handleKeyPress(key) }),
+                                                    colors = ButtonDefaults.colors(
+                                                        containerColor = AppColors.ControlContainer,
+                                                        contentColor = AppColors.TextPrimary,
+                                                        // SurfaceAccent is darker than the rest fill in dark themes, which makes a focused key look sunken.
+                                                        focusedContainerColor = AppColors.ControlContainer,
+                                                        focusedContentColor = AppColors.TextPrimary
+                                                    ),
+                                                    border = focusRingBorder(),
+                                                    scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale)
+                                                ) { Text(text = key, style = MaterialTheme.typography.titleMedium) }
+                                            }
                                         }
                                     }
                                 }
