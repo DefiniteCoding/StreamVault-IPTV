@@ -201,23 +201,24 @@ fun ContinueWatchingRemovalDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val confirmFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { confirmFocusRequester.requestFocus() }
+    val cancelFocusRequester = remember { FocusRequester() }
+    // Removal is destructive, so the safe action gets initial focus instead of the primary one.
+    LaunchedEffect(Unit) { cancelFocusRequester.requestFocus() }
     AppAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             AppDialogButton(
                 text = stringResource(R.string.add_group_remove_btn),
                 onClick = onConfirm,
-                primary = true,
-                focusRequester = confirmFocusRequester
+                primary = true
             )
         },
         dismissButton = {
             AppDialogButton(
                 text = stringResource(R.string.action_cancel),
                 onClick = onDismiss,
-                primary = false
+                primary = false,
+                focusRequester = cancelFocusRequester
             )
         },
         title = {
