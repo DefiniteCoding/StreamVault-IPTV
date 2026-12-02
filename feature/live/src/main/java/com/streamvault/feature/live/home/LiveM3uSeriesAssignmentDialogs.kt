@@ -33,6 +33,8 @@ import com.streamvault.core.ui.design.browse.SurfaceElevated
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.domain.repository.M3uCategoryItem
 import com.streamvault.domain.repository.M3uSeriesAssignment
+import com.streamvault.core.ui.components.TvOutlinedTextField
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 data class LiveM3uSeriesAssignmentLabels(
     val title: String,
@@ -261,22 +263,12 @@ private fun LiveM3uAssignmentField(
     onValueChange: (String) -> Unit,
     modifier: Modifier
 ) {
-    OutlinedTextField(
+    TvOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = true,
         modifier = modifier,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = AppColors.TextPrimary,
-            unfocusedTextColor = AppColors.TextPrimary,
-            focusedBorderColor = AppColors.Focus,
-            // Rule 14: no stroke at rest; the filled container tells the field apart and the focus border is the ring.
-            unfocusedBorderColor = Color.Transparent,
-            focusedContainerColor = AppColors.ControlContainer,
-            unfocusedContainerColor = AppColors.ControlContainer,
-            focusedLabelColor = AppColors.TextSecondary,
-            unfocusedLabelColor = AppColors.TextSecondary
-        )
+        colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) }
     )
 }

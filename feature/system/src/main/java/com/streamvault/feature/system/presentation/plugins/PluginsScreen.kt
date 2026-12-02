@@ -104,6 +104,8 @@ import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.components.TvOutlinedTextField
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 @Composable
 fun PluginsScreen(
@@ -907,7 +909,7 @@ private fun PluginConfigurationTextField(
     onValueChange: (String) -> Unit
 ) {
     val singleLine = field.type != PluginConfigurationField.TYPE_TEXTAREA
-    OutlinedTextField(
+    TvOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier
@@ -942,23 +944,7 @@ private fun PluginConfigurationTextField(
         } else {
             VisualTransformation.None
         },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = AppColors.TextPrimary,
-            unfocusedTextColor = AppColors.TextPrimary,
-            disabledTextColor = AppColors.TextSecondary,
-            focusedContainerColor = AppColors.ControlContainer,
-            unfocusedContainerColor = AppColors.ControlContainer,
-            disabledContainerColor = AppColors.ControlContainer,
-            errorContainerColor = AppColors.ControlContainer,
-            focusedBorderColor = AppColors.Focus,
-            unfocusedBorderColor = Color.Transparent,
-            disabledBorderColor = Color.Transparent,
-            errorBorderColor = AppColors.Live,
-            focusedLabelColor = AppColors.TextSecondary,
-            unfocusedLabelColor = AppColors.TextSecondary,
-            disabledLabelColor = AppColors.TextTertiary,
-            cursorColor = AppColors.Brand
-        )
+        colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) }
     )
 }
 

@@ -178,25 +178,19 @@ public fun ProviderActionButtons(
 ) {
     val primaryModifier = primaryFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (!isActive) {
-            ProviderActionButton(
-                label = when {
-                    liveOnboardingIncomplete && isSyncing -> stringResource(R.string.settings_syncing_btn)
-                    liveOnboardingIncomplete -> stringResource(R.string.settings_sync_btn)
-                    else -> stringResource(R.string.settings_connect)
-                },
-                primary = true,
-                onClick = if (liveOnboardingIncomplete) onRefresh else onConnect,
-                modifier = (if (targetItemId == "sources.sync") targetFocusModifier else Modifier).then(primaryModifier),
-            )
-        } else {
-            ProviderActionButton(
-                label = if (isSyncing) stringResource(R.string.settings_syncing_btn) else stringResource(R.string.settings_sync_btn),
-                primary = true,
-                onClick = onRefresh,
-                modifier = (if (targetItemId == "sources.sync") targetFocusModifier else Modifier).then(primaryModifier),
-            )
-        }
+        // One call site for the primary: Connect becomes Sync in place when the provider turns active, so the focused
+        // node survives the change. Two branches would swap the node and drop focus to the Settings back arrow.
+        val showsConnect = !isActive && !liveOnboardingIncomplete
+        ProviderActionButton(
+            label = when {
+                isSyncing && (isActive || liveOnboardingIncomplete) -> stringResource(R.string.settings_syncing_btn)
+                showsConnect -> stringResource(R.string.settings_connect)
+                else -> stringResource(R.string.settings_sync_btn)
+            },
+            primary = true,
+            onClick = if (showsConnect) onConnect else onRefresh,
+            modifier = (if (targetItemId == "sources.sync") targetFocusModifier else Modifier).then(primaryModifier),
+        )
 
         ProviderActionButton(
             label = stringResource(R.string.settings_edit),

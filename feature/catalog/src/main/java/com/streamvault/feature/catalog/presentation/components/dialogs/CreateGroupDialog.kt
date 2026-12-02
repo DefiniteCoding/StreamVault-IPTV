@@ -41,9 +41,9 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.SurfaceElevated
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 @Composable
 fun CreateGroupDialog(
@@ -95,11 +95,6 @@ fun CreateGroupDialog(
                     style = MaterialTheme.typography.headlineMedium,
                     color = OnSurface
                 )
-                Text(
-                    text = stringResource(R.string.library_saved_manage_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = OnSurfaceDim
-                )
                 TvOutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
@@ -108,18 +103,7 @@ fun CreateGroupDialog(
                         .focusRequester(focusRequester),
                     singleLine = true,
                     label = { Text(stringResource(R.string.add_group_name_hint)) },
-                    colors = { containerFocused -> OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = OnSurface,
-                        unfocusedTextColor = OnSurface,
-                        cursorColor = Primary,
-                        focusedBorderColor = AppColors.Focus,
-                        // Rule 14: no stroke at rest; the filled container marks the field, the focus border is the ring.
-                        unfocusedBorderColor = if (containerFocused) AppColors.Focus else Color.Transparent,
-                        focusedLabelColor = AppColors.TextSecondary,
-                        unfocusedLabelColor = AppColors.TextSecondary,
-                        focusedContainerColor = AppColors.ControlContainer,
-                        unfocusedContainerColor = AppColors.ControlContainer
-                    ) },
+                    colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(
                         onDone = {
