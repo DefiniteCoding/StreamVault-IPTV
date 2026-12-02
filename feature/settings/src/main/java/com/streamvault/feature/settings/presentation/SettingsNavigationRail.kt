@@ -35,6 +35,8 @@ import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.core.ui.theme.*
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.selectableSurfaceColors
 
@@ -153,10 +155,16 @@ public fun SettingsNavigationRail(
             }
         }
     } else {
-        LazyColumn(
+        // FocusSafeLazyColumn adds FocusOverflowPadding above and below, so the vertical padding is reduced by it.
+        FocusSafeLazyColumn(
             state = rememberRailListState(selectedCategory, headerItemCount = 1, contentHasFocus = contentHasFocus),
             modifier = Modifier.width(SettingsDesignTokens.railWidth).fillMaxHeight().background(colors.canvas),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 20.dp - FocusOverflowPadding,
+                bottom = 24.dp - FocusOverflowPadding,
+            ),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             item {
