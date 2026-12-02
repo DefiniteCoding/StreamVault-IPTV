@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components
 
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
 import androidx.compose.ui.unit.Dp
@@ -44,7 +45,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -469,7 +469,7 @@ fun VodCategoryPickerDialog(
                         else -> 420.dp
                     }
 
-                    LazyColumn(
+                    FocusSafeLazyColumn(
                         modifier = Modifier.height(listHeight),
                         verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
                     ) {
