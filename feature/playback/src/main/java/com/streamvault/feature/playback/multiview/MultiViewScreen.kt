@@ -17,7 +17,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
@@ -92,6 +91,7 @@ import com.streamvault.core.ui.components.dialogs.premiumDialogFieldBackdrops
 import com.streamvault.core.ui.components.inputFieldColors
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.player.PlayerRenderSurfaceType
@@ -898,7 +898,7 @@ private fun ReplaceSlotDialog(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
-                        LazyColumn(
+                        FocusSafeLazyColumn(
                             modifier = Modifier.height(320.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
@@ -929,7 +929,7 @@ private fun ReplaceSlotDialog(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
-                        LazyColumn(
+                        FocusSafeLazyColumn(
                             modifier = Modifier.height(320.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
