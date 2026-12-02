@@ -1,11 +1,11 @@
 package com.streamvault.feature.catalog.presentation.components.dialogs
 
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.selectableFocusBorder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -140,7 +140,7 @@ fun AddToGroupDialog(
                             }
                         }
 
-                        LazyColumn(
+                        FocusSafeLazyColumn(
                             modifier = Modifier.heightIn(max = maxListHeight),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
