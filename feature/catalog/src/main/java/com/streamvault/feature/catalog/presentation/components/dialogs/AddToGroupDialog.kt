@@ -282,7 +282,8 @@ private fun MenuFocusSurface(
             focusedContentColor = AppColors.TextPrimary
         ),
         border = selectableFocusBorder(actionShape),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        // The fill is the same at rest and focused, so a scale change next to the ring marks the focused row (rule 15).
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
         content = content
     )
 }
