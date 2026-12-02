@@ -3,10 +3,7 @@
 import com.streamvault.core.ui.design.BrowseColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
@@ -39,6 +36,8 @@ import com.streamvault.core.ui.components.SearchInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
@@ -640,10 +639,10 @@ private fun MoviesVodContent(
             isLoading = uiState.isLoadingPreviewRows,
             onLoadMore = onLoadMorePreviewRows
         )
-        LazyColumn(
+        FocusSafeLazyColumn(
             state = previewListState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 28.dp)
+            contentPadding = PaddingValues(bottom = 28.dp - FocusOverflowPadding)
         ) {
             uiState.featured?.let { featured ->
                 item(key = "hero") {
@@ -1530,7 +1529,7 @@ private fun MoviesVodClassicContent(
                 prefetchDistance = uiState.selectedCategoryRawPageSize.coerceAtLeast(6),
                 onLoadMore = onLoadMore
             )
-            LazyVerticalGrid(
+            FocusSafeLazyVerticalGrid(
                 state = classicGridState,
                 columns = GridCells.Adaptive(minSize = 100.dp),
                 modifier = Modifier
@@ -1545,7 +1544,8 @@ private fun MoviesVodClassicContent(
                             } else false
                         } else false
                     },
-                contentPadding = PaddingValues(bottom = 24.dp),
+                // The grid adds no ring room of its own, so the padding leaves it.
+                contentPadding = PaddingValues(start = FocusOverflowPadding, top = FocusOverflowPadding, end = FocusOverflowPadding, bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {

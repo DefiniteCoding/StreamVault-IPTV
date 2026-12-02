@@ -69,6 +69,8 @@ import com.streamvault.feature.catalog.presentation.components.TraktRatingAction
 import com.streamvault.feature.catalog.presentation.components.TraktRatingDialog
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
 import com.streamvault.feature.catalog.presentation.time.formatPositionMs
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.components.shell.ContentMetadataStrip
@@ -276,9 +278,11 @@ private fun MovieDetailContent(
 
         val listState = rememberLazyListState()
         ComfortZoneScrollOnFocus {
+            // ComfortZoneScrollOnFocus keeps the focused row far from both edges, well clear of the 32dp fade, so
+            // the fade is applied directly instead of through FocusSafeLazyColumn (whose spec would replace it).
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().fadeWhenMoreContentVertically(listState, MoreContentFadeHeight),
                 contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
