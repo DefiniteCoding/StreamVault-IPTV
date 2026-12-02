@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -58,7 +58,10 @@ import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.dialogs.PinDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.design.BrowseVisualStyle
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvSecondaryButton
 import com.streamvault.core.ui.interaction.TvTertiaryButton
@@ -238,9 +241,11 @@ fun ParentalControlGroupScreen(
                             enabled = true, emphasized = false, onClick = { showCategoryOrder = true })
                     }
                 }
-                LazyColumn(
+                val categoryListState = rememberLazyListState()
+                FocusSafeLazyColumn(
+                    state = categoryListState,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(bottom = LocalAppSpacing.current.lg),
+                    contentPadding = PaddingValues(bottom = LocalAppSpacing.current.lg - FocusOverflowPadding),
                     verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
                 ) {
                 item {
@@ -267,7 +272,11 @@ fun ParentalControlGroupScreen(
                         EmptyCategoryMessage()
                     }
                 } else {
+                    val firstCategoryKey = filteredCategories.first().key
                     items(filteredCategories, key = { it.key }) { item ->
+                        // The summary card above the first row is not focusable when its buttons are disabled, so
+                        // focus returning to the first row must scroll it back into view (rule 28).
+                        Box(if (item.key == firstCategoryKey) Modifier.scrollListToTopOnFocus(categoryListState) else Modifier) {
                         when (currentMode) {
                             CategoryControlsMode.PROTECTION -> CategoryProtectionCard(
                                 item = item,
@@ -303,6 +312,7 @@ fun ParentalControlGroupScreen(
                                     )
                                 }
                             }
+                        }
                         }
                     }
                 }
