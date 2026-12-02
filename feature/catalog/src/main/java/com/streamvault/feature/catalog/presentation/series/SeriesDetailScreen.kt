@@ -3,7 +3,9 @@ package com.streamvault.feature.catalog.presentation.series
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.ComfortZoneScrollOnFocus
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.MoreContentFadeHeight
 import com.streamvault.core.ui.design.contentOnColor
+import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.design.selectableFocusBorder
@@ -365,9 +367,11 @@ private fun SeriesDetailContent(
 
         val listState = rememberLazyListState()
         ComfortZoneScrollOnFocus {
+            // ComfortZoneScrollOnFocus keeps the focused row far from both edges, well clear of the 32dp fade, so
+            // the fade is applied directly instead of through FocusSafeLazyColumn (whose spec would replace it).
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().fadeWhenMoreContentVertically(listState, MoreContentFadeHeight),
                 contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
