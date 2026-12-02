@@ -1,7 +1,7 @@
 package com.streamvault.feature.stremio.presentation
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.shellHorizontalInset
@@ -64,7 +64,7 @@ internal fun StremioGuideContent(
         if (state.failed) Text(stringResource(R.string.stremio_error_catalog_load))
         if (!state.loading && state.channels.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
         val addonId = state.catalogs.firstOrNull { it.key == state.selectedKey }?.addonId
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(state.channels, key = { "${it.type.typeName}:${it.id}" }) { channel ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     TvButton(onClick = { addonId?.let { onOpenItem(it, channel.toPreview()) } }) {

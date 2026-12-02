@@ -3,7 +3,7 @@ package com.streamvault.feature.stremio.presentation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.shellHorizontalInset
@@ -75,7 +75,7 @@ internal fun StremioViewingContent(onBack: () -> Unit, onOpen: (Long, StremioPla
         if (state.failed) Text(stringResource(R.string.stremio_error_generic))
         if (tab == 2) {
             if (state.releases.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.releases, key = { "${it.addonId}:${it.meta.id}:${it.video.id}" }) { row ->
                     TvButton(onClick = { onDetails(row.addonId, row.meta) }, modifier = Modifier.fillMaxWidth()) {
                         Column {
@@ -91,7 +91,7 @@ internal fun StremioViewingContent(onBack: () -> Unit, onOpen: (Long, StremioPla
         } else {
             val rows = if (tab == 0) state.watching else state.history
             if (rows.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(rows, key = { it.history.contentKey }) { row -> ViewingCardContent(row, viewModel, onOpen, onDetails) }
             }
         }

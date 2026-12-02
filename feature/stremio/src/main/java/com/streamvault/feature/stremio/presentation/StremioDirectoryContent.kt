@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.shellHorizontalInset
@@ -48,7 +49,7 @@ internal fun StremioDirectoryContent(
         if (state.loading) CircularProgressIndicator()
         if (state.failed || openFailed) Text(stringResource(R.string.stremio_error_generic))
         if (!state.loading && state.entries.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(state.entries, key = { it.transportUrl }) { entry ->
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(entry.manifest.name)

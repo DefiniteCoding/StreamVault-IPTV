@@ -1,11 +1,11 @@
 package com.streamvault.feature.stremio.presentation
 
 import androidx.compose.foundation.layout.*
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.shellHorizontalInset
 import androidx.compose.material3.Switch
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
@@ -61,7 +61,7 @@ internal fun StremioLibraryContent(onBack: () -> Unit, onOpenItem: (Long, Stremi
         }
         if (loading) CircularProgressIndicator()
         if (!loading && rows.isEmpty()) Text(stringResource(R.string.stremio_empty_catalog))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(sorted, key = { "${it.addonId}:${it.preview.type.typeName}:${it.preview.id}" }) { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvButton(onClick = { onOpenItem(row.addonId, row.preview) }, modifier = Modifier.weight(1f)) {

@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -76,6 +74,8 @@ import com.streamvault.core.ui.components.shell.ExtensionsEmptyState
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.browsePanel
@@ -295,10 +295,10 @@ fun AddonsScreen(
                             Text(stringResource(R.string.stremio_add), style = LocalAppTypeTokens.current.labelReadable)
                         }
                     }
-                    LazyColumn(
+                    FocusSafeLazyColumn(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp)
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp - FocusOverflowPadding)
                     ) {
                         itemsIndexed(items = state.addons, key = { _, entry -> entry.addon.id }) { index, entry ->
                             AddonCard(
