@@ -32,7 +32,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +73,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.interaction.TvSecondaryButton
+import com.streamvault.core.ui.interaction.TvTertiaryButton
 
 @Composable
 fun DownloadsScreen(
@@ -534,18 +534,18 @@ private fun DownloadCard(
                 horizontalArrangement = Arrangement.End
             ) {
                 if (download.status == DownloadStatus.COMPLETED) {
-                    TextButton(onClick = onOpenClick) {
+                    TvTertiaryButton(onClick = onOpenClick) {
                         Text(text = stringResource(R.string.download_play))
                     }
                 }
                 // PAUSED too: an automatic retry whose timer died with the app process would
                 // otherwise leave the item paused with only Delete.
                 if (download.status == DownloadStatus.FAILED || download.status == DownloadStatus.PAUSED) {
-                    TextButton(onClick = onResumeClick) {
+                    TvTertiaryButton(onClick = onResumeClick) {
                         Text(text = stringResource(R.string.download_resume))
                     }
                 }
-                TextButton(onClick = onDeleteClick) {
+                TvTertiaryButton(onClick = onDeleteClick) {
                     Text(text = stringResource(R.string.download_delete))
                 }
             }
