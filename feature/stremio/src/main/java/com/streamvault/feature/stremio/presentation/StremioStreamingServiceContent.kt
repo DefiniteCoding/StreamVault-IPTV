@@ -1,9 +1,10 @@
 package com.streamvault.feature.stremio.presentation
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -11,6 +12,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.components.TvOutlinedTextField
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.domain.model.stremio.StremioStreamingService
 import com.streamvault.domain.model.stremio.StremioStream
@@ -35,8 +38,8 @@ internal fun StremioStreamingServiceContent(viewModel:StremioStreamingServiceVie
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.stremio_streaming_service))
         Text(stringResource(R.string.stremio_streaming_service_description))
-        OutlinedTextField(value=url,onValueChange={ url=it },singleLine=true,modifier=Modifier.fillMaxWidth(),
-            label={ Text(stringResource(R.string.stremio_service_url)) })
+        TvOutlinedTextField(value=url,onValueChange={ url=it },singleLine=true,modifier=Modifier.fillMaxWidth(),
+            label={ Text(stringResource(R.string.stremio_service_url)) },colors={ streamingServiceFieldColors() })
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             TvButton(onClick={ viewModel.save(url) },enabled=state.ready && url.isNotBlank()) { Text(stringResource(R.string.stremio_service_save)) }
             TvButton(onClick=viewModel::clear,enabled=state.url!=null) { Text(stringResource(R.string.stremio_remove)) }
@@ -44,3 +47,13 @@ internal fun StremioStreamingServiceContent(viewModel:StremioStreamingServiceVie
         if(state.error) Text(stringResource(R.string.stremio_error_generic))
     }
 }
+
+@Composable
+private fun streamingServiceFieldColors()=OutlinedTextFieldDefaults.colors(
+    focusedTextColor=BrowseColors.TextPrimary,unfocusedTextColor=BrowseColors.TextPrimary,
+    cursorColor=BrowseColors.Brand,focusedBorderColor=BrowseColors.Focus,
+    // Rule 14: no stroke at rest; the filled container tells the field apart and the focus border is the ring.
+    unfocusedBorderColor=Color.Transparent,
+    focusedContainerColor=BrowseColors.ControlContainer,unfocusedContainerColor=BrowseColors.ControlContainer,
+    focusedLabelColor=BrowseColors.TextSecondary,unfocusedLabelColor=BrowseColors.TextSecondary
+)
