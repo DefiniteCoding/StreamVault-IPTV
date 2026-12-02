@@ -243,9 +243,6 @@
     <string name="m3u_classification_saved">Η ταξινόμηση M3U αποθηκεύτηκε</string>
     <string name="m3u_category_rule_subtitle">Επιλέξτε μια προεπιλογή για αυτήν την ομάδα M3U. Τα μεμονωμένα κανάλια μπορούν ακόμη να παρακαμφθούν.</string>
     <string name="m3u_keep_live">Διατήρηση ως ζωντανή TV</string>
-    <string name="m3u_series_review_title">Οργάνωση σειρών στο %1$s</string>
-    <string name="m3u_series_review_subtitle">Ελέγξτε τις αυτόματες προτάσεις ή αντιστοιχίστε κάθε καταχώριση σε σειρά, σεζόν και επεισόδιο.</string>
-    <string name="m3u_episode_unresolved">Ο αριθμός επεισοδίου δεν επιλύθηκε — θα παραμείνει επισημασμένος για διόρθωση.</string>
     <string name="channel_action_hide">Απόκρυψη αυτού του καναλιού</string>
     <string name="hidden_channels_dialog_title">Κρυφά κανάλια</string>
     <string name="hidden_channels_dialog_subtitle">Επιλέξτε ποια θα επαναφέρετε.</string>

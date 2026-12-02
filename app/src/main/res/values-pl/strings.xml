@@ -245,15 +245,12 @@
     <string name="m3u_classification_saved">Zapisano klasyfikację M3U</string>
     <string name="m3u_category_rule_subtitle">Wybierz domyślną opcję dla tej grupy M3U. Poszczególne kanały nadal można nadpisać.</string>
     <string name="m3u_episode_number">Numer odcinka</string>
-    <string name="m3u_episode_unresolved">Numer odcinka nierozwiązany, pozostanie oznaczony do poprawy.</string>
     <string name="m3u_keep_live">Zachowaj jako telewizję na żywo</string>
     <string name="m3u_move_back_to_live">Przenieś z powrotem do telewizji na żywo</string>
     <string name="m3u_move_to_movies">Przenieś do filmów</string>
     <string name="m3u_move_to_series">Przenieś do seriali</string>
     <string name="m3u_season_number">Numer sezonu</string>
     <string name="m3u_series_name">Nazwa serii</string>
-    <string name="m3u_series_review_title">Organizuj seriale w %1$s</string>
-    <string name="m3u_series_review_subtitle">Przejrzyj automatyczne sugestie lub przypisz każdy wpis do serialu, sezonu i odcinka.</string>
     <string name="download_notification_channel">Pobrane</string>
     <string name="download_notification_channel_description">Pokazuje postęp i ukończenie pobierania</string>
     <string name="download_in_progress">Pobieranie %s</string>

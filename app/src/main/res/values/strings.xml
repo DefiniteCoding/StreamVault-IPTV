@@ -62,9 +62,6 @@
     <string name="m3u_classification_saved">M3U classification saved</string>
     <string name="m3u_category_rule_subtitle">Choose a default for this M3U group. Individual channels can still be overridden.</string>
     <string name="m3u_keep_live">Keep as Live TV</string>
-    <string name="m3u_series_review_title">Organize series in %1$s</string>
-    <string name="m3u_series_review_subtitle">Review the automatic suggestions or assign each entry to a series, season, and episode.</string>
-    <string name="m3u_episode_unresolved">Episode number unresolved — it will remain flagged for correction.</string>
 
     <string name="add_group_manage_title">Manage: %1$s</string>
     <string name="add_group_close_cd">Close</string>

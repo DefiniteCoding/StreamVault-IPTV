@@ -60,9 +60,6 @@
     <string name="m3u_classification_saved">Klasifikasi M3U disimpan</string>
     <string name="m3u_category_rule_subtitle">Pilih tetapan lalai untuk kumpulan M3U ini. Saluran individu masih boleh ditindih.</string>
     <string name="m3u_keep_live">Kekalkan sebagai TV Langsung</string>
-    <string name="m3u_series_review_title">Susun siri dalam %1$s</string>
-    <string name="m3u_series_review_subtitle">Semak cadangan automatik atau tetapkan setiap entri kepada siri, musim dan episod.</string>
-    <string name="m3u_episode_unresolved">Nombor episod tidak dapat ditentukan — ia akan kekal ditandakan untuk pembetulan.</string>
 
     <string name="add_group_manage_title">Urus: %1$s</string>
     <string name="add_group_close_cd">Tutup</string>

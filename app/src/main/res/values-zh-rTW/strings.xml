@@ -54,9 +54,6 @@
     <string name="m3u_classification_saved">已儲存 M3U 分類</string>
     <string name="m3u_category_rule_subtitle">為這個 M3U 群組選擇預設設定。仍可個別覆寫各個頻道。</string>
     <string name="m3u_keep_live">保留為直播電視</string>
-    <string name="m3u_series_review_title">在 %1$s 中整理劇集</string>
-    <string name="m3u_series_review_subtitle">檢視自動建議，或將每個項目指定到劇集、季和集。</string>
-    <string name="m3u_episode_unresolved">集數未解析——將保留標記以便修正。</string>
     <string name="add_group_manage_title">管理：%1$s</string>
     <string name="add_group_close_cd">關閉</string>
     <string name="add_group_name_hint">群組名稱</string>

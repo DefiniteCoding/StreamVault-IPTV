@@ -251,9 +251,6 @@
     <string name="m3u_classification_saved">Класифікацію M3U збережено</string>
     <string name="m3u_category_rule_subtitle">Виберіть правило за замовчуванням для цієї групи M3U. Окремі канали все одно можна перевизначити.</string>
     <string name="m3u_keep_live">Залишити як Прямий ефір</string>
-    <string name="m3u_series_review_title">Упорядкування серіалів у %1$s</string>
-    <string name="m3u_series_review_subtitle">Перегляньте автоматичні пропозиції або призначте кожен запис серіалу, сезону та епізоду.</string>
-    <string name="m3u_episode_unresolved">Номер епізоду не визначено — його буде позначено для виправлення.</string>
     <string name="player_no_external_player">Зовнішній плеєр не встановлено</string>
     <string name="player_unsafe_stream_url">Цей потік не можна відкрити в зовнішньому плеєрі</string>
     <string name="player_external_launch_failed">Не вдалося запустити зовнішній плеєр</string>

@@ -250,9 +250,6 @@
     <string name="m3u_classification_saved">Klasifikace M3U uložena</string>
     <string name="m3u_category_rule_subtitle">Zvolte výchozí nastavení pro tuto skupinu M3U. Jednotlivé kanály lze stále přepsat.</string>
     <string name="m3u_keep_live">Ponechat jako živou TV</string>
-    <string name="m3u_series_review_title">Uspořádat seriály v %1$s</string>
-    <string name="m3u_series_review_subtitle">Zkontrolujte automatické návrhy nebo přiřaďte každou položku k seriálu, sérii a epizodě.</string>
-    <string name="m3u_episode_unresolved">Číslo epizody nebylo rozpoznáno — zůstane označeno k opravě.</string>
     <string name="player_no_external_player">Není nainstalován žádný externí přehrávač</string>
     <string name="player_unsafe_stream_url">Tento stream nelze otevřít v externím přehrávači</string>
     <string name="player_external_launch_failed">Externí přehrávač se nepodařilo spustit</string>

@@ -60,9 +60,6 @@
     <string name="m3u_classification_saved">M3U класификација је сачувана</string>
     <string name="m3u_category_rule_subtitle">Изаберите подразумевано за ову M3U групу. Појединачни канали и даље могу да се промене.</string>
     <string name="m3u_keep_live">Задржи као ТВ уживо</string>
-    <string name="m3u_series_review_title">Уреди серије у %1$s</string>
-    <string name="m3u_series_review_subtitle">Прегледајте аутоматске предлоге или доделите сваку ставку серији, сезони и епизоди.</string>
-    <string name="m3u_episode_unresolved">Број епизоде није одређен — остаће означен за исправку.</string>
 
     <string name="add_group_manage_title">Управљање: %1$s</string>
     <string name="add_group_close_cd">Затвори</string>

@@ -249,9 +249,6 @@
     <string name="m3u_classification_saved">M3U-besorolás mentve</string>
     <string name="m3u_category_rule_subtitle">Válasszon alapértelmezettet ehhez az M3U-csoporthoz. Az egyes csatornák továbbra is felülbírálhatók.</string>
     <string name="m3u_keep_live">Megtartás Élő TV-ként</string>
-    <string name="m3u_series_review_title">Sorozatok rendezése itt: %1$s</string>
-    <string name="m3u_series_review_subtitle">Tekintse át az automatikus javaslatokat, vagy rendeljen minden bejegyzést sorozathoz, évadhoz és epizódhoz.</string>
-    <string name="m3u_episode_unresolved">Az epizódszám nem azonosítható – javításra jelölve marad.</string>
     <string name="settings_crash_report_share_failed">Egy alkalmazás sem tudta fogadni a hibajelentést.</string>
     <string name="settings_crash_report_missing">Nem érhető el hibajelentés.</string>
     <string name="player_no_external_player">Nincs telepítve külső lejátszó</string>

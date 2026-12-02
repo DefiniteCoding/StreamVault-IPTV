@@ -244,9 +244,6 @@
     <string name="m3u_classification_saved">M3U-Klassifizierung gespeichert</string>
     <string name="m3u_category_rule_subtitle">Wähle einen Standard für diese M3U-Gruppe. Einzelne Kanäle können weiterhin überschrieben werden.</string>
     <string name="m3u_keep_live">Als Live-TV behalten</string>
-    <string name="m3u_series_review_title">Serien in %1$s organisieren</string>
-    <string name="m3u_series_review_subtitle">Überprüfe die automatischen Vorschläge oder ordne jeden Eintrag einer Serie, Staffel und Episode zu.</string>
-    <string name="m3u_episode_unresolved">Episodennummer nicht aufgelöst – sie bleibt zur Korrektur markiert.</string>
     <string name="channel_action_hide">Diesen Kanal ausblenden</string>
     <string name="hidden_channels_dialog_title">Ausgeblendete Kanäle</string>
     <string name="hidden_channels_dialog_subtitle">Wähle die aus, die du wiederherstellen möchtest.</string>

@@ -244,9 +244,6 @@
     <string name="m3u_classification_saved">تم حفظ تصنيف M3U</string>
     <string name="m3u_category_rule_subtitle">اختر الإعداد الافتراضي لمجموعة M3U هذه. يمكن مع ذلك تجاوز الإعداد لكل قناة.</string>
     <string name="m3u_keep_live">الإبقاء كبث مباشر</string>
-    <string name="m3u_series_review_title">تنظيم المسلسلات في %1$s</string>
-    <string name="m3u_series_review_subtitle">راجع الاقتراحات التلقائية أو عيّن كل إدخال إلى مسلسل وموسم وحلقة.</string>
-    <string name="m3u_episode_unresolved">رقم الحلقة غير محدد — سيبقى مميزًا للتصحيح.</string>
 
     <string name="dashboard_customize_home">تخصيص الشاشة الرئيسية</string>
     <string name="dashboard_customize_home_subtitle">اختر الأرفف التي تظهر هنا، وأضِف صفوفًا جديدة، وأعِد ترتيبها في أي وقت.</string>

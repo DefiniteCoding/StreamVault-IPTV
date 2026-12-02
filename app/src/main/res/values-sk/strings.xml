@@ -60,9 +60,6 @@
     <string name="m3u_classification_saved">Klasifikácia M3U uložená</string>
     <string name="m3u_category_rule_subtitle">Vyberte predvolenú možnosť pre túto skupinu M3U. Jednotlivé kanály sa dajú stále prepísať.</string>
     <string name="m3u_keep_live">Ponechať ako živú TV</string>
-    <string name="m3u_series_review_title">Usporiadať seriály v %1$s</string>
-    <string name="m3u_series_review_subtitle">Skontrolujte automatické návrhy alebo priraďte každú položku k seriálu, sérii a epizóde.</string>
-    <string name="m3u_episode_unresolved">Číslo epizódy nebolo rozpoznané — zostane označené na opravu.</string>
 
     <string name="add_group_manage_title">Spravovať: %1$s</string>
     <string name="add_group_close_cd">Zavrieť</string>

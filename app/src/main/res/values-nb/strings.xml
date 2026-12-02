@@ -265,9 +265,6 @@
     <string name="m3u_classification_saved">M3U-klassifisering lagret</string>
     <string name="m3u_category_rule_subtitle">Velg en standard for denne M3U-gruppen. Enkeltkanaler kan fortsatt overstyres.</string>
     <string name="m3u_keep_live">Behold som Live TV</string>
-    <string name="m3u_series_review_title">Organiser serier i %1$s</string>
-    <string name="m3u_series_review_subtitle">Se gjennom de automatiske forslagene eller tilordne hver oppføring til en serie, sesong og episode.</string>
-    <string name="m3u_episode_unresolved">Episodenummeret er ikke avklart – det vil forbli flagget for korrigering.</string>
     <string name="nav_vod">VOD</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Gå tilbake til Drive-sikkerhetskopihandlingene.</string>
     <string name="torrent_playback_start_failed">Kunne ikke starte torrentavspillingen. Prøv igjen.</string>

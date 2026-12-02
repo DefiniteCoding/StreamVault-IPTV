@@ -60,9 +60,6 @@
     <string name="m3u_classification_saved">دسته‌بندی M3U ذخیره شد</string>
     <string name="m3u_category_rule_subtitle">برای این گروه M3U یک پیش‌فرض انتخاب کنید. کانال‌های تکی همچنان قابل بازنویسی هستند.</string>
     <string name="m3u_keep_live">نگه داشتن به‌عنوان پخش زنده</string>
-    <string name="m3u_series_review_title">سازمان‌دهی سریال‌ها در %1$s</string>
-    <string name="m3u_series_review_subtitle">پیشنهادهای خودکار را بررسی کنید یا هر مورد را به یک سریال، فصل و قسمت اختصاص دهید.</string>
-    <string name="m3u_episode_unresolved">شماره قسمت مشخص نشد — برای اصلاح علامت‌گذاری‌شده باقی می‌ماند.</string>
 
     <string name="add_group_manage_title">مدیریت: %1$s</string>
     <string name="add_group_close_cd">بستن</string>

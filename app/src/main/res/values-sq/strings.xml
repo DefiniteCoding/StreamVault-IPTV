@@ -60,9 +60,6 @@
     <string name="m3u_classification_saved">Klasifikimi M3U u ruajt</string>
     <string name="m3u_category_rule_subtitle">Zgjidh një vlerë të parazgjedhur për këtë grup M3U. Kanaleve individuale mund t\'u caktohet ende një vlerë tjetër.</string>
     <string name="m3u_keep_live">Mbaje si Live TV</string>
-    <string name="m3u_series_review_title">Organizo serialet në %1$s</string>
-    <string name="m3u_series_review_subtitle">Shqyrto sugjerimet automatike ose cakto çdo zë në një serial, sezon dhe episod.</string>
-    <string name="m3u_episode_unresolved">Numri i episodit nuk u përcaktua — do të mbetet i shënuar për korrigjim.</string>
 
     <string name="add_group_manage_title">Menaxho: %1$s</string>
     <string name="add_group_close_cd">Mbyll</string>

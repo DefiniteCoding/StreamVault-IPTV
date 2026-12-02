@@ -258,9 +258,6 @@
     <string name="m3u_classification_saved">Classification M3U enregistrée</string>
     <string name="m3u_category_rule_subtitle">Choisissez une valeur par défaut pour ce groupe M3U. Les chaînes individuelles peuvent toujours être remplacées.</string>
     <string name="m3u_keep_live">Conserver en TV en direct</string>
-    <string name="m3u_series_review_title">Organiser les séries dans %1$s</string>
-    <string name="m3u_series_review_subtitle">Examinez les suggestions automatiques ou attribuez chaque entrée à une série, une saison et un épisode.</string>
-    <string name="m3u_episode_unresolved">Numéro d’épisode non résolu — il restera signalé pour correction.</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Revenez aux actions de sauvegarde Drive.</string>
     <string name="nav_vod">VOD</string>
 

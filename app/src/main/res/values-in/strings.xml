@@ -250,9 +250,6 @@
     <string name="m3u_classification_saved">Klasifikasi M3U disimpan</string>
     <string name="m3u_category_rule_subtitle">Pilih default untuk grup M3U ini. Saluran individual masih bisa ditimpa.</string>
     <string name="m3u_keep_live">Pertahankan sebagai TV Langsung</string>
-    <string name="m3u_series_review_title">Atur serial di %1$s</string>
-    <string name="m3u_series_review_subtitle">Tinjau saran otomatis atau tetapkan setiap entri ke serial, musim, dan episode.</string>
-    <string name="m3u_episode_unresolved">Nomor episode belum terselesaikan — akan tetap ditandai untuk koreksi.</string>
     <string name="player_no_external_player">Tidak ada pemutar eksternal yang terpasang</string>
     <string name="player_unsafe_stream_url">Streaming ini tidak dapat dibuka di pemutar eksternal</string>
     <string name="player_external_launch_failed">Pemutar eksternal gagal dimulai</string>

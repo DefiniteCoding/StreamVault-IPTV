@@ -252,9 +252,6 @@
     <string name="m3u_classification_saved">M3U-classificatie opgeslagen</string>
     <string name="m3u_category_rule_subtitle">Kies een standaard voor deze M3U-groep. Afzonderlijke kanalen kunnen nog steeds worden overschreven.</string>
     <string name="m3u_keep_live">Behouden als Live TV</string>
-    <string name="m3u_series_review_title">Series ordenen in %1$s</string>
-    <string name="m3u_series_review_subtitle">Controleer de automatische suggesties of wijs elk item toe aan een serie, seizoen en aflevering.</string>
-    <string name="m3u_episode_unresolved">Afleveringsnummer niet opgelost — het blijft gemarkeerd voor correctie.</string>
     <string name="settings_crash_report_share_failed">Geen app kon het crashrapport ontvangen.</string>
     <string name="settings_crash_report_missing">Er is geen crashrapport beschikbaar.</string>
     <string name="player_no_external_player">Geen externe speler geïnstalleerd</string>

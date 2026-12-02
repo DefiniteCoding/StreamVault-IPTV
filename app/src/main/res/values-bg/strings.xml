@@ -60,9 +60,6 @@
     <string name="m3u_classification_saved">M3U класификацията е запазена</string>
     <string name="m3u_category_rule_subtitle">Изберете стойност по подразбиране за тази M3U група. Отделните канали все още могат да бъдат променяни.</string>
     <string name="m3u_keep_live">Запази като ТВ на живо</string>
-    <string name="m3u_series_review_title">Организирай сериали в %1$s</string>
-    <string name="m3u_series_review_subtitle">Прегледайте автоматичните предложения или задайте сериал, сезон и епизод за всеки запис.</string>
-    <string name="m3u_episode_unresolved">Номерът на епизода е неопределен — ще остане маркиран за корекция.</string>
 
     <string name="add_group_manage_title">Управление: %1$s</string>
     <string name="add_group_close_cd">Затвори</string>

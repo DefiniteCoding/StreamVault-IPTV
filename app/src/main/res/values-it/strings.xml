@@ -265,9 +265,6 @@
     <string name="m3u_classification_saved">Classificazione M3U salvata</string>
     <string name="m3u_category_rule_subtitle">Scegli un valore predefinito per questo gruppo M3U. I singoli canali possono comunque essere sovrascritti.</string>
     <string name="m3u_keep_live">Mantieni come TV in diretta</string>
-    <string name="m3u_series_review_title">Organizza le serie in %1$s</string>
-    <string name="m3u_series_review_subtitle">Esamina i suggerimenti automatici o assegna ogni voce a una serie, stagione ed episodio.</string>
-    <string name="m3u_episode_unresolved">Numero episodio non risolto — rimarrà contrassegnato per la correzione.</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Torna alle azioni di backup su Drive.</string>
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Impossibile avviare la riproduzione del torrent. Riprova.</string>

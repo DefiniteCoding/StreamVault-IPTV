@@ -250,9 +250,6 @@
     <string name="m3u_classification_saved">סיווג M3U נשמר</string>
     <string name="m3u_category_rule_subtitle">בחר ברירת מחדל עבור קבוצת M3U זו. עדיין ניתן לעקוף ערוצים בודדים.</string>
     <string name="m3u_keep_live">השאר כ-Live TV</string>
-    <string name="m3u_series_review_title">ארגן סדרות ב-%1$s</string>
-    <string name="m3u_series_review_subtitle">סקור את ההצעות האוטומטיות או שייך כל ערך לסדרה, עונה ופרק.</string>
-    <string name="m3u_episode_unresolved">מספר הפרק לא פוענח — הוא יישאר מסומן לתיקון.</string>
     <string name="player_no_external_player">לא מותקן נגן חיצוני</string>
     <string name="player_unsafe_stream_url">לא ניתן לפתוח זרם זה בנגן חיצוני</string>
     <string name="player_external_launch_failed">הנגן החיצוני לא הצליח להתחיל</string>

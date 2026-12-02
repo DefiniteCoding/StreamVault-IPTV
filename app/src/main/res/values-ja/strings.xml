@@ -245,9 +245,6 @@
     <string name="m3u_classification_saved">M3U の分類を保存しました</string>
     <string name="m3u_category_rule_subtitle">この M3U グループのデフォルトを選択してください。個々のチャンネルは引き続き上書きできます。</string>
     <string name="m3u_keep_live">ライブテレビとして保持</string>
-    <string name="m3u_series_review_title">%1$s のシリーズを整理</string>
-    <string name="m3u_series_review_subtitle">自動提案を確認するか、各項目をシリーズ、シーズン、エピソードに割り当ててください。</string>
-    <string name="m3u_episode_unresolved">エピソード番号を特定できませんでした。修正対象としてフラグが残ります。</string>
     <string name="channel_action_hide">このチャンネルを非表示</string>
     <string name="hidden_channels_dialog_title">非表示のチャンネル</string>
     <string name="hidden_channels_dialog_subtitle">復元する項目を選択してください。</string>

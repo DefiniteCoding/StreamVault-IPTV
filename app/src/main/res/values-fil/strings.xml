@@ -60,9 +60,6 @@
     <string name="m3u_classification_saved">Nai-save ang M3U classification</string>
     <string name="m3u_category_rule_subtitle">Pumili ng default para sa M3U group na ito. Maaari pa ring i-override ang bawat channel.</string>
     <string name="m3u_keep_live">Panatilihin bilang Live TV</string>
-    <string name="m3u_series_review_title">Isaayos ang serye sa %1$s</string>
-    <string name="m3u_series_review_subtitle">Suriin ang mga awtomatikong suhestiyon o italaga ang bawat entry sa serye, season, at episode.</string>
-    <string name="m3u_episode_unresolved">Hindi matukoy ang numero ng episode — mananatili itong naka-flag para sa pagwawasto.</string>
 
     <string name="add_group_manage_title">Pamahalaan: %1$s</string>
     <string name="add_group_close_cd">Isara</string>

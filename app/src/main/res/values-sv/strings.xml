@@ -265,9 +265,6 @@
     <string name="m3u_classification_saved">M3U-klassificering sparad</string>
     <string name="m3u_category_rule_subtitle">Välj en standard för den här M3U-gruppen. Enskilda kanaler kan fortfarande åsidosättas.</string>
     <string name="m3u_keep_live">Behåll som Live-TV</string>
-    <string name="m3u_series_review_title">Organisera serier i %1$s</string>
-    <string name="m3u_series_review_subtitle">Granska de automatiska förslagen eller tilldela varje post en serie, säsong och ett avsnitt.</string>
-    <string name="m3u_episode_unresolved">Avsnittsnummer ej löst — det förblir flaggat för korrigering.</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Återgå till Drive-säkerhetskopieringsåtgärderna.</string>
 
     <!-- M2: Google Drive backup sync -->

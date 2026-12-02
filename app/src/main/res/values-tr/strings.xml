@@ -61,9 +61,6 @@
     <string name="m3u_classification_saved">M3U sınıflandırması kaydedildi</string>
     <string name="m3u_category_rule_subtitle">Bu M3U grubu için bir varsayılan seçin. Tekil kanallar yine de özel olarak değiştirilebilir.</string>
     <string name="m3u_keep_live">Canlı TV Olarak Tut</string>
-    <string name="m3u_series_review_title">%1$s içindeki dizileri düzenle</string>
-    <string name="m3u_series_review_subtitle">Otomatik önerileri inceleyin veya her öğeyi bir dizi, sezon ve bölüme atayın.</string>
-    <string name="m3u_episode_unresolved">Bölüm numarası çözümlenemedi — düzeltilmesi için işaretli kalacak.</string>
 
     <string name="add_group_manage_title">Yönet: %1$s</string>
     <string name="add_group_close_cd">Kapat</string>

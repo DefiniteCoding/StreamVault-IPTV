@@ -250,9 +250,6 @@
     <string name="m3u_classification_saved">Clasificarea M3U a fost salvată</string>
     <string name="m3u_category_rule_subtitle">Alegeți o valoare implicită pentru acest grup M3U. Canalele individuale pot fi încă suprascrise.</string>
     <string name="m3u_keep_live">Păstrați ca TV în direct</string>
-    <string name="m3u_series_review_title">Organizați serialele în %1$s</string>
-    <string name="m3u_series_review_subtitle">Examinați sugestiile automate sau atribuiți fiecare intrare unei serii, unui sezon și unui episod.</string>
-    <string name="m3u_episode_unresolved">Numărul episodului nerezolvat — va rămâne marcat pentru corectare.</string>
     <string name="player_no_external_player">Nu este instalat niciun player extern</string>
     <string name="player_unsafe_stream_url">Acest flux nu poate fi deschis într-un player extern</string>
     <string name="player_external_launch_failed">Playerul extern nu a pornit</string>

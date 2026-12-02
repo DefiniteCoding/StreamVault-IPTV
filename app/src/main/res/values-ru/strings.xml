@@ -241,9 +241,6 @@
     <string name="m3u_classification_saved">Классификация M3U сохранена</string>
     <string name="m3u_category_rule_subtitle">Выберите значение по умолчанию для этой группы M3U. Отдельные каналы всё ещё можно переопределить.</string>
     <string name="m3u_keep_live">Оставить как прямой эфир</string>
-    <string name="m3u_series_review_title">Упорядочить сериалы в %1$s</string>
-    <string name="m3u_series_review_subtitle">Проверьте автоматические предложения или назначьте каждую запись сериалу, сезону и эпизоду.</string>
-    <string name="m3u_episode_unresolved">Номер эпизода не определён — запись останется помеченной для исправления.</string>
     <string name="dashboard_customize_home">Настроить главный экран</string>
     <string name="dashboard_customize_home_subtitle">Выберите, какие полки отображаются здесь, добавляйте новые ряды и меняйте их порядок в любое время.</string>
     <string name="dashboard_customize_home_action">Настроить</string>

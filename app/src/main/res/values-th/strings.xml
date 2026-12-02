@@ -60,9 +60,6 @@
     <string name="m3u_classification_saved">บันทึกการจัดประเภท M3U แล้ว</string>
     <string name="m3u_category_rule_subtitle">เลือกค่าเริ่มต้นสำหรับกลุ่ม M3U นี้ ยังสามารถกำหนดทับเป็นรายช่องได้</string>
     <string name="m3u_keep_live">เก็บเป็นทีวีสด</string>
-    <string name="m3u_series_review_title">จัดระเบียบซีรีส์ใน %1$s</string>
-    <string name="m3u_series_review_subtitle">ตรวจสอบคำแนะนำอัตโนมัติ หรือกำหนดแต่ละรายการให้เป็นซีรีส์ ซีซัน และตอน</string>
-    <string name="m3u_episode_unresolved">ไม่สามารถระบุหมายเลขตอนได้ — รายการนี้จะยังคงถูกทำเครื่องหมายให้แก้ไข</string>
 
     <string name="add_group_manage_title">จัดการ: %1$s</string>
     <string name="add_group_close_cd">ปิด</string>

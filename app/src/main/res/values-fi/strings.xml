@@ -250,9 +250,6 @@
     <string name="m3u_classification_saved">M3U-luokittelu tallennettu</string>
     <string name="m3u_category_rule_subtitle">Valitse oletus tälle M3U-ryhmälle. Yksittäiset kanavat voi yhä ohittaa.</string>
     <string name="m3u_keep_live">Pidä Live-TV:nä</string>
-    <string name="m3u_series_review_title">Järjestä sarjat kohteessa %1$s</string>
-    <string name="m3u_series_review_subtitle">Tarkista automaattiset ehdotukset tai määritä jokainen kohde sarjalle, tuotantokaudelle ja jaksolle.</string>
-    <string name="m3u_episode_unresolved">Jakson numeroa ei voitu selvittää — se merkitään edelleen korjattavaksi.</string>
     <string name="player_no_external_player">Ulkoista soitinta ei ole asennettu</string>
     <string name="player_unsafe_stream_url">Tätä streamia ei voi avata ulkoisessa soittimessa</string>
     <string name="player_external_launch_failed">Ulkoisen soittimen käynnistys epäonnistui</string>

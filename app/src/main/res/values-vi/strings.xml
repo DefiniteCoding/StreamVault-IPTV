@@ -265,9 +265,6 @@
     <string name="m3u_classification_saved">Đã lưu phân loại M3U</string>
     <string name="m3u_category_rule_subtitle">Chọn mặc định cho nhóm M3U này. Từng kênh riêng lẻ vẫn có thể ghi đè.</string>
     <string name="m3u_keep_live">Giữ là TV trực tiếp</string>
-    <string name="m3u_series_review_title">Sắp xếp series trong %1$s</string>
-    <string name="m3u_series_review_subtitle">Xem lại các gợi ý tự động hoặc gán từng mục vào series, mùa và tập.</string>
-    <string name="m3u_episode_unresolved">Số tập chưa xác định — mục này sẽ tiếp tục được đánh dấu để chỉnh sửa.</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Quay lại các thao tác sao lưu Drive.</string>
     <!-- M2: Google Drive backup sync -->
     <string name="torrent_playback_start_failed">Không thể bắt đầu phát torrent. Vui lòng thử lại.</string>
