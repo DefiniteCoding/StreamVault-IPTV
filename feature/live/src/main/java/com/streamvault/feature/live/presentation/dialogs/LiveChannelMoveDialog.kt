@@ -34,6 +34,7 @@ import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.domain.model.Channel
 import com.streamvault.feature.live.R
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 /** Search locates a row in the complete draft; moves always use absolute positions. */
 @Composable
@@ -93,7 +94,7 @@ fun LiveChannelMoveDialog(
                             }
                             TvOutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
                                 modifier = Modifier.fillMaxWidth().focusRequester(searchFocus), label = { Text(searchLabel, color = OnSurfaceDim) },
-                                colors = { containerFocused -> liveOrderFieldColors(containerFocused) })
+                                colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) })
                         }
                         item {
                             FocusSafeLazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -152,7 +153,7 @@ fun LiveChannelMoveDialog(
                         item {
                             TvOutlinedTextField(value = position, onValueChange = { value -> if (value.all(Char::isDigit)) position = value },
                                 label = { Text(stringResource(R.string.live_order_position, maxPosition), color = OnSurfaceDim) }, singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), colors = { containerFocused -> liveOrderFieldColors(containerFocused) })
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) })
                         }
                         item {
                             TvButton(onClick = { target?.let(::move) }, enabled = target != null && target in 1..maxPosition) {
@@ -171,15 +172,3 @@ fun LiveChannelMoveDialog(
         }
     }
 }
-
-@Composable
-private fun liveOrderFieldColors(containerFocused: Boolean) = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = OnSurface, unfocusedTextColor = OnSurface,
-    focusedLabelColor = Primary, unfocusedLabelColor = OnSurfaceDim,
-    focusedBorderColor = AppColors.Focus,
-    // Rule 14: no stroke at rest; the filled container tells the field apart and the focus border is the ring.
-    // The container (before Center opens the keyboard) draws the same ring, otherwise D-pad focus is invisible.
-    unfocusedBorderColor = if (containerFocused) AppColors.Focus else Color.Transparent,
-    focusedContainerColor = AppColors.ControlContainer, unfocusedContainerColor = AppColors.ControlContainer,
-    cursorColor = Primary
-)

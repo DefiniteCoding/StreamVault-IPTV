@@ -42,6 +42,8 @@ import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.feature.live.R
+import com.streamvault.core.ui.components.TvOutlinedTextField
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 @Composable
 internal fun SportsDiscoverySearch(
@@ -174,11 +176,11 @@ internal fun SportsInclusionsDialog(
                     }
                     Column(Modifier.weight(0.6f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.live_sports_leagues), color = BrowseColors.TextPrimary)
-                        OutlinedTextField(
+                        TvOutlinedTextField(
                             value = leagueQuery, onValueChange = { leagueQuery = it }, singleLine = true,
-                            label = { Text(stringResource(R.string.live_sports_search_leagues), color = BrowseColors.TextSecondary) },
+                            label = { Text(stringResource(R.string.live_sports_search_leagues)) },
                             modifier = Modifier.fillMaxWidth(),
-                            colors = sportsSearchColors(),
+                            colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) },
                         )
                         FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
                             items(leagues, key = { it.key }) { league ->

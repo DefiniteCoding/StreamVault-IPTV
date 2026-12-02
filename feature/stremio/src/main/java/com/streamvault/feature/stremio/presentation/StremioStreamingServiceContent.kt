@@ -21,6 +21,7 @@ import com.streamvault.feature.stremio.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.launch
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 @HiltViewModel
 class StremioStreamingServiceViewModel @Inject constructor(private val service:StremioStreamingService):ViewModel() {
@@ -39,7 +40,7 @@ internal fun StremioStreamingServiceContent(viewModel:StremioStreamingServiceVie
         Text(stringResource(R.string.stremio_streaming_service))
         Text(stringResource(R.string.stremio_streaming_service_description))
         TvOutlinedTextField(value=url,onValueChange={ url=it },singleLine=true,modifier=Modifier.fillMaxWidth(),
-            label={ Text(stringResource(R.string.stremio_service_url)) },colors={ containerFocused -> streamingServiceFieldColors(containerFocused) })
+            label={ Text(stringResource(R.string.stremio_service_url)) },colors={ containerFocused -> tvOutlinedFieldColors(containerFocused) })
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             TvButton(onClick={ viewModel.save(url) },enabled=state.ready && url.isNotBlank()) { Text(stringResource(R.string.stremio_service_save)) }
             TvButton(onClick=viewModel::clear,enabled=state.url!=null) { Text(stringResource(R.string.stremio_remove)) }
@@ -47,14 +48,3 @@ internal fun StremioStreamingServiceContent(viewModel:StremioStreamingServiceVie
         if(state.error) Text(stringResource(R.string.stremio_error_generic))
     }
 }
-
-@Composable
-private fun streamingServiceFieldColors(containerFocused: Boolean)=OutlinedTextFieldDefaults.colors(
-    focusedTextColor=BrowseColors.TextPrimary,unfocusedTextColor=BrowseColors.TextPrimary,
-    cursorColor=BrowseColors.Brand,focusedBorderColor=BrowseColors.Focus,
-    // Rule 14: no stroke at rest; the filled container tells the field apart and the focus border is the ring.
-    // The container (before Center opens the keyboard) draws the same ring, otherwise D-pad focus is invisible.
-    unfocusedBorderColor=if(containerFocused) BrowseColors.Focus else Color.Transparent,
-    focusedContainerColor=BrowseColors.ControlContainer,unfocusedContainerColor=BrowseColors.ControlContainer,
-    focusedLabelColor=BrowseColors.TextSecondary,unfocusedLabelColor=BrowseColors.TextSecondary
-)
