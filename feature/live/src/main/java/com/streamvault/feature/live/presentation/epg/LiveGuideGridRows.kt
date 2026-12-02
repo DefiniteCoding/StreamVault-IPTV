@@ -2,7 +2,6 @@ package com.streamvault.feature.live.presentation.epg
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,6 +53,7 @@ import com.streamvault.core.ui.design.browse.TextSecondary
 import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Program
 import com.streamvault.domain.playback.archivePlaybackCapability
+import com.streamvault.feature.live.presentation.components.LiveFocusedMarqueeText
 import com.streamvault.feature.live.presentation.time.LocalLiveTimeFormat
 import com.streamvault.feature.live.presentation.time.createLiveTimeFormatter
 import java.time.Instant
@@ -173,22 +173,12 @@ fun LiveGuideGridRow(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    Text(
+                    LiveFocusedMarqueeText(
                         text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                        isFocused = isFocused,
                         style = MaterialTheme.typography.labelLarge,
                         color = if (isFocused) TextPrimary else OnSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = if (isFocused) {
-                            Modifier.basicMarquee(
-                                iterations = Int.MAX_VALUE,
-                                initialDelayMillis = 900,
-                                repeatDelayMillis = 1200,
-                                velocity = 24.dp
-                            )
-                        } else {
-                            Modifier
-                        }
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Text(
                         text = currentProgram?.title ?: labels.noSchedule,
