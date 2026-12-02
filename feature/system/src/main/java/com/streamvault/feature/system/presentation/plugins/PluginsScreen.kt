@@ -2,6 +2,11 @@
 
 package com.streamvault.feature.system.presentation.plugins
 
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.layout.AdaptiveRow
 
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +19,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
@@ -32,10 +39,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -291,10 +296,11 @@ internal fun PluginsContent(
                         uiState.syncProgress?.let {
                             Text(text = it, style = MaterialTheme.typography.bodySmall, color = AppColors.Brand)
                         }
-                        LazyVerticalGrid(
+                        FocusSafeLazyVerticalGrid(
                             columns = GridCells.Adaptive(400.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.weight(1f).fillMaxWidth(),
+                            contentPadding = PaddingValues(FocusOverflowPadding),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             gridItems(uiState.plugins, key = { it.owner.toBundleSafeKey() }) { plugin ->
@@ -611,17 +617,22 @@ private fun PluginConfigurationPanel(
             onSave = onSave
         )
 
-        LazyColumn(
+        val listState = rememberLazyListState()
+        FocusSafeLazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            configuration.schema.sections.forEach { section ->
+            configuration.schema.sections.forEachIndexed { index, section ->
                 item(key = section.id) {
                     PluginConfigurationSectionCard(
                         section = section,
                         configuration = configuration,
                         busy = busy,
-                        onValueChange = onValueChange
+                        onValueChange = onValueChange,
+                        // The card title sits above its first field; entering the first card from below must
+                        // scroll that title back into view (rule 28).
+                        modifier = if (index == 0) Modifier.scrollListToTopOnFocus(listState) else Modifier
                     )
                 }
             }
@@ -724,10 +735,11 @@ private fun PluginConfigurationSectionCard(
     section: PluginConfigurationSection,
     configuration: ActivePluginConfiguration,
     busy: Boolean,
-    onValueChange: (String, String) -> Unit
+    onValueChange: (String, String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .browsePanel()
             .padding(14.dp),
@@ -859,13 +871,11 @@ private fun PluginConfigurationSelectField(
                 color = AppColors.TextSecondary
             )
         }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        FocusSafeLazyRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            field.options.forEach { option ->
+            items(field.options) { option ->
                 PluginButton(
                     enabled = !busy && !field.readOnly,
                     onClick = { onValueChange(option.value) }
@@ -971,14 +981,12 @@ private fun PluginConfigurationActions(
             style = MaterialTheme.typography.titleSmall,
             color = AppColors.TextPrimary
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+        FocusSafeLazyRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            actions.forEach { action ->
+            items(actions) { action ->
                 PluginButton(
                     enabled = !busy && runningActionId == null,
                     onClick = { onRunAction(action) },
