@@ -8,7 +8,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,6 +59,7 @@ import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.design.focusRingButtonBorder
@@ -405,7 +404,7 @@ fun PlayerTrackSelectionDialog(
                     )
                 }
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (trackType == TrackType.TEXT) {
                         item {
                             TrackSelectionItem(
@@ -809,7 +808,7 @@ fun ChannelVariantSelectionDialog(
                     ?.rawChannelId
                     ?: channel.variants.firstOrNull()?.rawChannelId
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(variants, key = { _, variant -> variant.rawChannelId }) { index, variant ->
                         TrackSelectionItem(
                             name = buildVariantSelectionLabel(variant),
@@ -899,7 +898,7 @@ fun StreamFormatSelectionDialog(
                     modifier = Modifier.padding(top = 6.dp, bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(formatOptions, key = { _, option -> option.url!! }) { index, option ->
                         TrackSelectionItem(
                             name = option.label,
@@ -978,7 +977,7 @@ fun PlayerSpeedSelectionDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(speedOptions, key = { it }) { speed ->
                         TrackSelectionItem(
                             name = formatPlaybackSpeedLabel(speed),
@@ -1058,7 +1057,7 @@ fun PlayerSleepTimerDialog(
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(options, key = { it }) { minutes ->
                         TrackSelectionItem(
                             name = formatTimerPresetLabel(minutes),
@@ -1199,7 +1198,7 @@ fun PlayerAudioVideoOffsetDialog(
                     modifier = Modifier.padding(top = 6.dp, bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         TrackSelectionItem(
                             name = stringResource(R.string.player_av_sync_minus_50),
@@ -1331,7 +1330,7 @@ fun PlayerSubtitleOffsetDialog(
                     modifier = Modifier.padding(top = 12.dp, bottom = 16.dp)
                 )
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         TrackSelectionItem(
                             name = stringResource(R.string.player_subtitle_delay_earlier, SUBTITLE_OFFSET_STEP_MS),
