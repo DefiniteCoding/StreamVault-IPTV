@@ -35,4 +35,16 @@ class FocusSafePaddingTest {
             assertThat(padded.calculateBottomPadding()).isEqualTo(2.dp + FocusOverflowPadding)
         }
     }
+
+    @Test
+    fun `horizontal overflow adds to start and end in both directions`() {
+        LayoutDirection.entries.forEach { direction ->
+            val padded = asymmetric.withFocusOverflow(direction, horizontal = 8.dp)
+
+            val startSide = if (direction == LayoutDirection.Ltr) padded.calculateLeftPadding(direction) else padded.calculateRightPadding(direction)
+            val endSide = if (direction == LayoutDirection.Ltr) padded.calculateRightPadding(direction) else padded.calculateLeftPadding(direction)
+            assertThat(startSide).isEqualTo(18.dp)
+            assertThat(endSide).isEqualTo(38.dp)
+        }
+    }
 }

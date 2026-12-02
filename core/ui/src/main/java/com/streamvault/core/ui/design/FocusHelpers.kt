@@ -405,7 +405,7 @@ val MoreContentFadeHeight = 32.dp
 
 /**
  * A [LazyColumn] for lists of focusable rows, with the two fixes a vertical list needs on TV:
- *  - The first and last row keep their focus ring: [FocusOverflowPadding] is added above and below, because a
+ *  - The first and last row keep their focus ring: [FocusOverflowPadding] is added around the rows (bled out of the layout), because a
  *    scrolling list clips along its scroll axis.
  *  - While more rows exist past an edge, the list fades out over [fadeHeight] at that edge instead of cutting a row
  *    in half. The focused row is scrolled clear of the fade zone, so the fade never covers the row being acted on.
@@ -436,11 +436,12 @@ fun FocusSafeLazyColumn(
     }
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
         LazyColumn(
-            modifier = modifier.then(
+            // The ring room beside the rows is bled out of the layout, so the rows keep their width and position.
+            modifier = modifier.bleed(start = FocusOverflowPadding, end = FocusOverflowPadding, vertical = 0.dp).then(
                 if (fadeHeight > 0.dp) Modifier.fadeWhenMoreContentVertically(state, fadeHeight) else Modifier
             ),
             state = state,
-            contentPadding = contentPadding.withFocusOverflow(direction),
+            contentPadding = contentPadding.withFocusOverflow(direction, horizontal = FocusOverflowPadding),
             verticalArrangement = verticalArrangement,
             content = content
         )
@@ -621,10 +622,10 @@ private fun ScrollableState.backwardFadeStrength(fadePx: Float): Float = when {
 }
 
 // PaddingValues(start, end) already follows the layout direction, so feed it start and end, not left and right.
-internal fun PaddingValues.withFocusOverflow(direction: LayoutDirection): PaddingValues = PaddingValues(
-    start = calculateStart(direction),
+internal fun PaddingValues.withFocusOverflow(direction: LayoutDirection, horizontal: Dp = 0.dp): PaddingValues = PaddingValues(
+    start = calculateStart(direction) + horizontal,
     top = calculateTopPadding() + FocusOverflowPadding,
-    end = calculateEnd(direction),
+    end = calculateEnd(direction) + horizontal,
     bottom = calculateBottomPadding() + FocusOverflowPadding
 )
 
