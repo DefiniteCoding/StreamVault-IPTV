@@ -153,8 +153,11 @@ fun ComfortZoneScrollOnFocus(content: @Composable () -> Unit) {
 @Composable
 fun Modifier.scrollListToTopOnFocus(state: LazyListState): Modifier {
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val minPxPerMs = remember(density) { with(density) { GRID_TO_TOP_MIN_SPEED.toPx() } }
+    val unseenItemPx = remember(density) { with(density) { GRID_TO_TOP_UNSEEN_ITEM.toPx() } }
     return onFocusChanged { focus ->
-        if (focus.hasFocus && state.canScrollBackward) scope.launch { state.animateToTop() }
+        if (focus.hasFocus && state.canScrollBackward) scope.launch { state.animateToTop(minPxPerMs, unseenItemPx) }
     }
 }
 
@@ -243,18 +246,27 @@ private suspend fun LazyGridState.animateToTop(minPxPerMs: Float, unseenItemPx: 
 
 private const val SCROLL_TO_TOP_MILLIS = 350
 
-// A list item scrolled out of composition has no measured height, so the distance back to the top is unknown and a
-// pixel tween cannot be sized. Only while the first item is still composed (index 0) is the distance known: its scroll
-// offset. Farther away, jump; the header is already off screen, so the animation would only show rows streaming past.
-internal fun shouldJumpToTop(firstVisibleItemIndex: Int): Boolean = firstVisibleItemIndex > 0
+// A list item scrolled out of composition has no measured height, so the distance back to the top is unknown. While
+// the first item is composed (index 0) the distance is its scroll offset, a tween can be sized to it. Farther away
+// the distance is estimated, one [GRID_TO_TOP_UNSEEN_ITEM] per unseen item, and covered by the same time-based
+// ease-out the grid uses, until the first item is back in composition.
+internal fun isFirstItemOffscreen(firstVisibleItemIndex: Int): Boolean = firstVisibleItemIndex > 0
 
 // UserInput priority: the focus-driven bring-into-view that follows the focus change takes the same scroll lock at
-// default priority and would cancel a default-priority animation after its first frame.
-private suspend fun LazyListState.animateToTop() {
+// default priority and would cancel a default-priority animation after its first frame. A scrollToItem call would
+// take that lock at default priority too, from inside this block it is refused, so the whole way is animated.
+private suspend fun LazyListState.animateToTop(minPxPerMs: Float, unseenItemPx: Float) {
     scroll(MutatePriority.UserInput) {
-        if (shouldJumpToTop(firstVisibleItemIndex)) {
-            scrollToItem(0)
-            return@scroll
+        if (isFirstItemOffscreen(firstVisibleItemIndex)) {
+            var lastNanos = withFrameNanos { it }
+            while (isFirstItemOffscreen(firstVisibleItemIndex)) {
+                val nowNanos = withFrameNanos { it }
+                val elapsedMs = (nowNanos - lastNanos) / 1_000_000f
+                lastNanos = nowNanos
+                val remaining = firstVisibleItemScrollOffset + firstVisibleItemIndex * unseenItemPx
+                val eased = remaining * (1f - kotlin.math.exp(-elapsedMs / GRID_TO_TOP_TAU_MS))
+                if (scrollBy(-maxOf(eased, minPxPerMs * elapsedMs)) == 0f) break
+            }
         }
         var previous = 0f
         animate(0f, -firstVisibleItemScrollOffset.toFloat(), animationSpec = tween(SCROLL_TO_TOP_MILLIS)) { value, _ ->
@@ -400,6 +412,9 @@ val MoreContentFadeHeight = 32.dp
  *
  * The fade is an offscreen mask, used only while the list can scroll. Pass a [fadeHeight] of 0 to skip it, with no
  * modifier and no offscreen layer.
+ *
+ * A list that scrolls under a floating bar passes the bar's height as [topClearance]: a focused row is then kept
+ * below the bar and not only below the fade.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -409,11 +424,16 @@ fun FocusSafeLazyColumn(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     fadeHeight: Dp = MoreContentFadeHeight,
+    topClearance: Dp = 0.dp,
     content: LazyListScope.() -> Unit
 ) {
     val direction = LocalLayoutDirection.current
-    val fadePx = with(LocalDensity.current) { fadeHeight.toPx() }
-    val bringIntoViewSpec = remember(fadePx) { ClearOfFadeBringIntoViewSpec(fadePx) }
+    val density = LocalDensity.current
+    val fadePx = with(density) { fadeHeight.toPx() }
+    val topClearancePx = with(density) { topClearance.toPx() }
+    val bringIntoViewSpec = remember(fadePx, topClearancePx) {
+        ClearOfFadeBringIntoViewSpec(startInsetPx = maxOf(fadePx, topClearancePx), endInsetPx = fadePx)
+    }
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
         LazyColumn(
             modifier = modifier.then(
