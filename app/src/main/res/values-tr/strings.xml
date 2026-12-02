@@ -53,7 +53,6 @@
     <string name="category_options_cancel">İptal</string>
     <string name="m3u_move_to_movies">Filmlere Taşı</string>
     <string name="m3u_move_to_series">Dizilere Taşı</string>
-    <string name="m3u_move_back_to_live">Canlı TV\'ye Geri Taşı</string>
     <string name="m3u_series_name">Dizi adı</string>
     <string name="m3u_episode_number">Bölüm numarası</string>
     <string name="m3u_season_number">Sezon numarası</string>
@@ -62,25 +61,14 @@
     <string name="m3u_category_rule_subtitle">Bu M3U grubu için bir varsayılan seçin. Tekil kanallar yine de özel olarak değiştirilebilir.</string>
     <string name="m3u_keep_live">Canlı TV Olarak Tut</string>
 
-    <string name="add_group_manage_title">Yönet: %1$s</string>
-    <string name="add_group_close_cd">Kapat</string>
     <string name="add_group_name_hint">Grup Adı</string>
     <string name="add_group_cancel">İptal</string>
-    <string name="add_group_create">Oluştur</string>
     <string name="add_group_rename">Yeniden Adlandır</string>
-    <string name="add_group_remove_favorites">Favorilerden Çıkar</string>
-    <string name="add_group_add_favorites">Favorilere Ekle</string>
-    <string name="channel_options_remove_from_recent">Geçmişten Çıkar</string>
     <string name="add_group_reorder_title">Yeniden Sırala</string>
     <string name="add_group_move_up">Yukarı Taşı</string>
     <string name="add_group_move_down">Aşağı Taşı</string>
-    <string name="add_group_custom_groups_title">Özel Gruplar</string>
-    <string name="add_group_remove_btn">Kaldır</string>
-    <string name="add_group_add_btn">Ekle</string>
-    <string name="add_group_create_new_btn">Yeni Grup Oluştur</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Bu kanalı gizle</string>
     <string name="hidden_channels_dialog_title">Gizli kanallar</string>
     <string name="hidden_channels_dialog_subtitle">Geri yüklemek istediklerinizi seçin.</string>
     <string name="hidden_channels_dialog_unhide_all">Tümünü Göster</string>
@@ -255,8 +243,6 @@
     <string name="player_live_timeshift_failed">Bu yayın için yerel canlı geri sarma kullanılamıyor.</string>
 
 
-    <string name="multiview_add_to_split">Çoklu Ekrana Ekle</string>
-    <string name="multiview_queued">Çoklu Ekranda</string>
 
 
     <string name="settings_privacy_subtitle">İzleme geçmişini ve gizli modu yönetin.</string>

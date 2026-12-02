@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">Ακύρωση</string>
     <string name="category_options_rename">Μετονομασία ομάδας</string>
     <string name="category_options_cancel">Ακύρωση</string>
-    <string name="add_group_manage_title">Διαχείριση: %1$s</string>
-    <string name="add_group_close_cd">Κλείσιμο</string>
     <string name="add_group_name_hint">Όνομα ομάδας</string>
     <string name="add_group_cancel">Ακύρωση</string>
-    <string name="add_group_create">Δημιουργία</string>
     <string name="add_group_rename">Μετονομασία</string>
-    <string name="add_group_remove_favorites">Αφαίρεση από τα Αγαπημένα</string>
-    <string name="add_group_add_favorites">Προσθήκη στα Αγαπημένα</string>
     <string name="add_group_reorder_title">Αναδιάταξη</string>
     <string name="add_group_move_up">Μετακίνηση πάνω</string>
     <string name="add_group_move_down">Μετακίνηση κάτω</string>
-    <string name="add_group_custom_groups_title">Προσαρμοσμένες ομάδες</string>
-    <string name="add_group_remove_btn">Αφαίρεση</string>
-    <string name="add_group_add_btn">Προσθήκη</string>
-    <string name="add_group_create_new_btn">Δημιουργία νέας ομάδας</string>
     <string name="card_live_badge">ΖΩΝΤΑΝΑ</string>
     <string name="card_locked">Κλειδωμένο</string>
     <string name="playlist_no_provider">Χωρίς πάροχο</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">Η επανάληψη μπορεί να αποτύχει επειδή ο πάροχος δεν παρείχε αναγνωριστικό ροής επανάληψης.</string>
     <string name="parental_group_title">Προστατευμένες ομάδες</string>
     <string name="parental_group_search">Αναζήτηση κατηγοριών…</string>
-    <string name="multiview_add_to_split">Προσθήκη σε διαχωρισμένη οθόνη</string>
-    <string name="multiview_queued">Σε διαχωρισμένη οθόνη</string>
     <string name="settings_privacy_subtitle">Διαχείριση ιστορικού παρακολούθησης και λειτουργίας ανώνυμης περιήγησης.</string>
     <string name="action_done">Τέλος</string>
     <string name="action_delete">Διαγραφή</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">Δοκιμάστε ξανά την αυτόματη σάρωση</string>
     <string name="tv_input_setup_retry_scan">Δοκιμάστε ξανά την αυτόματη σάρωση</string>
     <string name="tv_input_setup_success_hint">Το Android TV Live TV μπορεί πλέον να ανοίξει τα κανάλια σας StreamVault.</string>
-    <string name="channel_options_remove_from_recent">Αφαίρεση από Πρόσφατα</string>
     <string name="player_diagnostics_policy_buffer">Προφίλ Buffer</string>
     <string name="player_diagnostics_policy_guard">Φρουρός Πολιτικής</string>
     <string name="player_diagnostics_policy_known_bad">Γνωστή Κακή Πολιτική</string>
@@ -235,7 +223,6 @@
     <string name="dashboard_customize_home_action">Προσαρμογή</string>
     <string name="m3u_move_to_movies">Μετακίνηση στις Ταινίες</string>
     <string name="m3u_move_to_series">Μετακίνηση στις Σειρές</string>
-    <string name="m3u_move_back_to_live">Επιστροφή στη ζωντανή TV</string>
     <string name="m3u_series_name">Όνομα σειράς</string>
     <string name="m3u_episode_number">Αριθμός επεισοδίου</string>
     <string name="m3u_season_number">Αριθμός σεζόν</string>
@@ -243,7 +230,6 @@
     <string name="m3u_classification_saved">Η ταξινόμηση M3U αποθηκεύτηκε</string>
     <string name="m3u_category_rule_subtitle">Επιλέξτε μια προεπιλογή για αυτήν την ομάδα M3U. Τα μεμονωμένα κανάλια μπορούν ακόμη να παρακαμφθούν.</string>
     <string name="m3u_keep_live">Διατήρηση ως ζωντανή TV</string>
-    <string name="channel_action_hide">Απόκρυψη αυτού του καναλιού</string>
     <string name="hidden_channels_dialog_title">Κρυφά κανάλια</string>
     <string name="hidden_channels_dialog_subtitle">Επιλέξτε ποια θα επαναφέρετε.</string>
     <string name="hidden_channels_dialog_unhide_all">Επαναφορά όλων</string>

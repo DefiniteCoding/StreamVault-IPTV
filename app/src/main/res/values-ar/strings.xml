@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">إلغاء</string>
     <string name="category_options_rename">إعادة تسمية المجموعة</string>
     <string name="category_options_cancel">إلغاء</string>
-    <string name="add_group_manage_title">إدارة: %1$s</string>
-    <string name="add_group_close_cd">إغلاق</string>
     <string name="add_group_name_hint">اسم المجموعة</string>
     <string name="add_group_cancel">إلغاء</string>
-    <string name="add_group_create">إنشاء</string>
     <string name="add_group_rename">إعادة التسمية</string>
-    <string name="add_group_remove_favorites">إزالة من المفضلة</string>
-    <string name="add_group_add_favorites">إضافة إلى المفضلة</string>
     <string name="add_group_reorder_title">إعادة الترتيب</string>
     <string name="add_group_move_up">نقل لأعلى</string>
     <string name="add_group_move_down">نقل لأسفل</string>
-    <string name="add_group_custom_groups_title">المجموعات المخصصة</string>
-    <string name="add_group_remove_btn">إزالة</string>
-    <string name="add_group_add_btn">إضافة</string>
-    <string name="add_group_create_new_btn">إنشاء مجموعة جديدة</string>
     <string name="card_live_badge">مباشر</string>
     <string name="card_locked">مقفل</string>
     <string name="playlist_no_provider">لا يوجد مزود</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">قد تفشل الإعادة لأن المزوّد لم يوفّر معرّف بث للإعادة.</string>
     <string name="parental_group_title">المجموعات المحمية</string>
     <string name="parental_group_search">ابحث في الفئات…</string>
-    <string name="multiview_add_to_split">أضف إلى الشاشة المقسمة</string>
-    <string name="multiview_queued">في الشاشة المقسمة</string>
     <string name="settings_privacy_subtitle">إدارة سجل المشاهدة ووضع التصفح المتخفي.</string>
     <string name="action_done">تم</string>
     <string name="action_delete">حذف</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">حاول الفحص التلقائي مرة أخرى</string>
     <string name="tv_input_setup_retry_scan">إعادة محاولة الفحص التلقائي</string>
     <string name="tv_input_setup_success_hint">يمكن لـ Android TV Live TV الآن فتح قنوات StreamVault الخاصة بك.</string>
-    <string name="channel_options_remove_from_recent">إزالة من الأخيرة</string>
     <string name="player_diagnostics_policy_buffer">ملف المؤقت</string>
     <string name="player_diagnostics_policy_guard">حارس السياسة</string>
     <string name="player_diagnostics_policy_known_bad">سياسة معروفة بالخطأ</string>
@@ -236,7 +224,6 @@
     <string name="nav_vod">VOD</string>
     <string name="m3u_move_to_movies">نقل إلى الأفلام</string>
     <string name="m3u_move_to_series">نقل إلى المسلسلات</string>
-    <string name="m3u_move_back_to_live">نقل مرة أخرى إلى البث المباشر</string>
     <string name="m3u_series_name">اسم المسلسل</string>
     <string name="m3u_episode_number">رقم الحلقة</string>
     <string name="m3u_season_number">رقم الموسم</string>
@@ -248,7 +235,6 @@
     <string name="dashboard_customize_home">تخصيص الشاشة الرئيسية</string>
     <string name="dashboard_customize_home_subtitle">اختر الأرفف التي تظهر هنا، وأضِف صفوفًا جديدة، وأعِد ترتيبها في أي وقت.</string>
     <string name="dashboard_customize_home_action">تخصيص</string>
-    <string name="channel_action_hide">إخفاء هذه القناة</string>
     <string name="hidden_channels_dialog_title">القنوات المخفية</string>
     <string name="hidden_channels_dialog_subtitle">اختر القنوات التي تريد استعادتها.</string>
     <string name="hidden_channels_dialog_unhide_all">إظهار الكل</string>

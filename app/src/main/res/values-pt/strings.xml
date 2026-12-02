@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">Cancelar</string>
     <string name="category_options_rename">Renomear grupo</string>
     <string name="category_options_cancel">Cancelar</string>
-    <string name="add_group_manage_title">Gerenciar: %1$s</string>
-    <string name="add_group_close_cd">Fechar</string>
     <string name="add_group_name_hint">Nome do grupo</string>
     <string name="add_group_cancel">Cancelar</string>
-    <string name="add_group_create">Criar</string>
     <string name="add_group_rename">Renomear</string>
-    <string name="add_group_remove_favorites">Remover dos Favoritos</string>
-    <string name="add_group_add_favorites">Adicionar aos Favoritos</string>
     <string name="add_group_reorder_title">Reordenar</string>
     <string name="add_group_move_up">Subir</string>
     <string name="add_group_move_down">Mover para baixo</string>
-    <string name="add_group_custom_groups_title">Grupos personalizados</string>
-    <string name="add_group_remove_btn">Remover</string>
-    <string name="add_group_add_btn">Adicionar</string>
-    <string name="add_group_create_new_btn">Criar novo grupo</string>
     <string name="card_live_badge">AO VIVO</string>
     <string name="card_locked">Bloqueado</string>
     <string name="playlist_no_provider">Nenhum provedor</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">A reprodução pode falhar porque o provedor não expôs um identificador de stream de reprodução.</string>
     <string name="parental_group_title">Grupos Protegidos</string>
     <string name="parental_group_search">Pesquisar categorias…</string>
-    <string name="multiview_add_to_split">Adicionar à tela dividida</string>
-    <string name="multiview_queued">Em tela dividida</string>
     <string name="settings_privacy_subtitle">Gerencie o histórico de visualização e o modo anônimo.</string>
     <string name="action_done">Concluído</string>
     <string name="action_delete">Excluir</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">Tentar busca automática novamente</string>
     <string name="tv_input_setup_retry_scan">Tentar busca automática novamente</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV agora pode abrir seus canais StreamVault.</string>
-    <string name="channel_options_remove_from_recent">Remover dos recentes</string>
     <string name="player_diagnostics_policy_buffer">Perfil de buffer</string>
     <string name="player_diagnostics_policy_guard">Policy Guard</string>
     <string name="player_diagnostics_policy_known_bad">Política com falha conhecida</string>
@@ -235,7 +223,6 @@
     <string name="dashboard_customize_home_action">Personalizar</string>
     <string name="m3u_move_to_movies">Mover para Filmes</string>
     <string name="m3u_move_to_series">Mover para Séries</string>
-    <string name="m3u_move_back_to_live">Mover de volta para TV ao vivo</string>
     <string name="m3u_series_name">Nome da série</string>
     <string name="m3u_episode_number">Número do episódio</string>
     <string name="m3u_season_number">Número da temporada</string>
@@ -243,7 +230,6 @@
     <string name="m3u_classification_saved">Classificação M3U salva</string>
     <string name="m3u_category_rule_subtitle">Escolha um padrão para este grupo M3U. Canais individuais ainda podem ser substituídos.</string>
     <string name="m3u_keep_live">Manter como TV ao vivo</string>
-    <string name="channel_action_hide">Ocultar este canal</string>
     <string name="hidden_channels_dialog_title">Canais ocultos</string>
     <string name="hidden_channels_dialog_subtitle">Escolha os que deseja restaurar.</string>
     <string name="hidden_channels_dialog_unhide_all">Mostrar todos</string>

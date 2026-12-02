@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">Avbryt</string>
     <string name="category_options_rename">Byt namn på grupp</string>
     <string name="category_options_cancel">Avbryt</string>
-    <string name="add_group_manage_title">Hantera: %1$s</string>
-    <string name="add_group_close_cd">Stäng</string>
     <string name="add_group_name_hint">Gruppnamn</string>
     <string name="add_group_cancel">Avbryt</string>
-    <string name="add_group_create">Skapa</string>
     <string name="add_group_rename">Byt namn</string>
-    <string name="add_group_remove_favorites">Ta bort från Favoriter</string>
-    <string name="add_group_add_favorites">Lägg till i Favoriter</string>
     <string name="add_group_reorder_title">Ordna om</string>
     <string name="add_group_move_up">Flytta upp</string>
     <string name="add_group_move_down">Flytta ner</string>
-    <string name="add_group_custom_groups_title">Anpassade grupper</string>
-    <string name="add_group_remove_btn">Ta bort</string>
-    <string name="add_group_add_btn">Lägg till</string>
-    <string name="add_group_create_new_btn">Skapa ny grupp</string>
     <string name="card_live_badge">LIVE</string>
     <string name="card_locked">Låst</string>
     <string name="playlist_no_provider">Ingen leverantör</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">Uppspelning kan misslyckas eftersom leverantören inte har angett något återspelningsström-ID.</string>
     <string name="parental_group_title">Skyddade grupper</string>
     <string name="parental_group_search">Sök kategorier…</string>
-    <string name="multiview_add_to_split">Lägg till på delad skärm</string>
-    <string name="multiview_queued">I delad skärm</string>
     <string name="settings_privacy_subtitle">Hantera visningshistorik och inkognitoläge.</string>
     <string name="action_done">Klart</string>
     <string name="action_delete">Ta bort</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">Prova Auto Scan igen</string>
     <string name="tv_input_setup_retry_scan">Försök automatisk skanning igen</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV kan nu öppna dina StreamVault-kanaler.</string>
-    <string name="channel_options_remove_from_recent">Ta bort från senaste</string>
     <string name="player_diagnostics_policy_buffer">Bufferprofil</string>
     <string name="player_diagnostics_policy_guard">Policyvakt</string>
     <string name="player_diagnostics_policy_known_bad">Känd dålig policy</string>
@@ -235,7 +223,6 @@
     <string name="dashboard_customize_home">Anpassa hem</string>
     <string name="dashboard_customize_home_subtitle">Välj vilka hyllor som visas här, lägg till fler rader och ordna om dem när som helst.</string>
     <string name="dashboard_customize_home_action">Anpassa</string>
-    <string name="channel_action_hide">Dölj denna kanal</string>
     <string name="hidden_channels_dialog_title">Dolda kanaler</string>
     <string name="hidden_channels_dialog_subtitle">Välj de du vill återställa.</string>
     <string name="hidden_channels_dialog_unhide_all">Visa alla</string>
@@ -257,7 +244,6 @@
     <string name="download_play_local">Spela</string>
     <string name="m3u_move_to_movies">Flytta till filmer</string>
     <string name="m3u_move_to_series">Flytta till serier</string>
-    <string name="m3u_move_back_to_live">Flytta tillbaka till Live-TV</string>
     <string name="m3u_series_name">Serienamn</string>
     <string name="m3u_episode_number">Avsnittsnummer</string>
     <string name="m3u_season_number">Säsongsnummer</string>

@@ -46,7 +46,6 @@
     <string name="category_options_cancel">取消</string>
     <string name="m3u_move_to_movies">移至電影</string>
     <string name="m3u_move_to_series">移至劇集</string>
-    <string name="m3u_move_back_to_live">移回直播電視</string>
     <string name="m3u_series_name">劇集名稱</string>
     <string name="m3u_episode_number">集數</string>
     <string name="m3u_season_number">季數</string>
@@ -54,25 +53,14 @@
     <string name="m3u_classification_saved">已儲存 M3U 分類</string>
     <string name="m3u_category_rule_subtitle">為這個 M3U 群組選擇預設設定。仍可個別覆寫各個頻道。</string>
     <string name="m3u_keep_live">保留為直播電視</string>
-    <string name="add_group_manage_title">管理：%1$s</string>
-    <string name="add_group_close_cd">關閉</string>
     <string name="add_group_name_hint">群組名稱</string>
     <string name="add_group_cancel">取消</string>
-    <string name="add_group_create">建立</string>
     <string name="add_group_rename">重新命名</string>
-    <string name="add_group_remove_favorites">從收藏中移除</string>
-    <string name="add_group_add_favorites">加入收藏</string>
-    <string name="channel_options_remove_from_recent">從最近記錄中移除</string>
     <string name="add_group_reorder_title">重新排序</string>
     <string name="add_group_move_up">上移</string>
     <string name="add_group_move_down">下移</string>
-    <string name="add_group_custom_groups_title">自訂群組</string>
-    <string name="add_group_remove_btn">移除</string>
-    <string name="add_group_add_btn">新增</string>
-    <string name="add_group_create_new_btn">建立新群組</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">隱藏此頻道</string>
     <string name="hidden_channels_dialog_title">隱藏的頻道</string>
     <string name="hidden_channels_dialog_subtitle">選擇要還原的項目。</string>
     <string name="hidden_channels_dialog_unhide_all">全部取消隱藏</string>
@@ -232,8 +220,6 @@
     <string name="player_live_timeshift_ready">Timeshift 就緒。</string>
     <string name="player_live_timeshift_failed">此串流無法使用本機直播倒轉。</string>
 
-    <string name="multiview_add_to_split">新增至分割畫面</string>
-    <string name="multiview_queued">已在分割畫面中</string>
 
     <string name="settings_privacy_subtitle">管理觀看記錄和無痕模式。</string>
 

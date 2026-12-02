@@ -52,7 +52,6 @@
     <string name="category_options_cancel">Откажи</string>
     <string name="m3u_move_to_movies">Премести во Филмови</string>
     <string name="m3u_move_to_series">Премести во Серии</string>
-    <string name="m3u_move_back_to_live">Врати во ТВ во живо</string>
     <string name="m3u_series_name">Име на серија</string>
     <string name="m3u_episode_number">Број на епизода</string>
     <string name="m3u_season_number">Број на сезона</string>
@@ -61,25 +60,14 @@
     <string name="m3u_category_rule_subtitle">Избери стандардно за оваа M3U група. Поединечните канали сè уште можат да се сменат.</string>
     <string name="m3u_keep_live">Задржи како ТВ во живо</string>
 
-    <string name="add_group_manage_title">Управување: %1$s</string>
-    <string name="add_group_close_cd">Затвори</string>
     <string name="add_group_name_hint">Име на група</string>
     <string name="add_group_cancel">Откажи</string>
-    <string name="add_group_create">Создај</string>
     <string name="add_group_rename">Преименувај</string>
-    <string name="add_group_remove_favorites">Отстрани од Омилени</string>
-    <string name="add_group_add_favorites">Додај во Омилени</string>
-    <string name="channel_options_remove_from_recent">Отстрани од Неодамнешни</string>
     <string name="add_group_reorder_title">Прераспореди</string>
     <string name="add_group_move_up">Помести нагоре</string>
     <string name="add_group_move_down">Помести надолу</string>
-    <string name="add_group_custom_groups_title">Прилагодени групи</string>
-    <string name="add_group_remove_btn">Отстрани</string>
-    <string name="add_group_add_btn">Додај</string>
-    <string name="add_group_create_new_btn">Создај нова група</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Скриј го овој канал</string>
     <string name="hidden_channels_dialog_title">Скриени канали</string>
     <string name="hidden_channels_dialog_subtitle">Избери ги оние што сакаш да ги вратиш.</string>
     <string name="hidden_channels_dialog_unhide_all">Прикажи ги сите</string>
@@ -253,8 +241,6 @@
     <string name="player_live_timeshift_failed">Локалното враќање на ТВ во живо е недостапно за овој пренос.</string>
 
 
-    <string name="multiview_add_to_split">Додај во поделен екран</string>
-    <string name="multiview_queued">Во поделен екран</string>
 
 
     <string name="settings_privacy_subtitle">Управувај со историјата на гледање и режимот без траги.</string>

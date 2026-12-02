@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">取消</string>
     <string name="category_options_rename">重命名组</string>
     <string name="category_options_cancel">取消</string>
-    <string name="add_group_manage_title">管理：%1$s</string>
-    <string name="add_group_close_cd">关闭</string>
     <string name="add_group_name_hint">组名称</string>
     <string name="add_group_cancel">取消</string>
-    <string name="add_group_create">创建</string>
     <string name="add_group_rename">重命名</string>
-    <string name="add_group_remove_favorites">从收藏中移除</string>
-    <string name="add_group_add_favorites">添加到收藏</string>
     <string name="add_group_reorder_title">重新排序</string>
     <string name="add_group_move_up">上移</string>
     <string name="add_group_move_down">下移</string>
-    <string name="add_group_custom_groups_title">自定义组</string>
-    <string name="add_group_remove_btn">删除</string>
-    <string name="add_group_add_btn">添加</string>
-    <string name="add_group_create_new_btn">创建新组</string>
     <string name="card_live_badge">直播</string>
     <string name="card_locked">已锁定</string>
     <string name="playlist_no_provider">无提供商</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">提供商未公开回看流标识，可能导致回看失败。</string>
     <string name="parental_group_title">受保护分组</string>
     <string name="parental_group_search">搜索分类…</string>
-    <string name="multiview_add_to_split">添加到分屏</string>
-    <string name="multiview_queued">已在分屏中</string>
     <string name="settings_privacy_subtitle">管理观看历史和隐身模式。</string>
     <string name="action_done">完成</string>
     <string name="action_delete">删除</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">再次尝试自动扫描</string>
     <string name="tv_input_setup_retry_scan">重试自动扫描</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV 现在可以打开您的 StreamVault 频道。</string>
-    <string name="channel_options_remove_from_recent">从最近记录中移除</string>
     <string name="player_diagnostics_policy_buffer">缓冲配置</string>
     <string name="player_diagnostics_policy_guard">策略守卫</string>
     <string name="player_diagnostics_policy_known_bad">已知问题策略</string>
@@ -240,7 +228,6 @@
     <string name="dashboard_customize_home">自定义首页</string>
     <string name="dashboard_customize_home_subtitle">选择要在此显示的栏目、添加更多行，并可随时重新排序。</string>
     <string name="dashboard_customize_home_action">自定义</string>
-    <string name="channel_action_hide">隐藏此频道</string>
     <string name="settings_crash_report_share_failed">没有应用能接收崩溃报告。</string>
     <string name="settings_crash_report_missing">没有可用的崩溃报告。</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">返回 Drive 备份操作。</string>
@@ -261,7 +248,6 @@
     <string name="m3u_keep_live">保留为直播电视</string>
     <string name="m3u_move_to_movies">移至电影</string>
     <string name="m3u_move_to_series">移至剧集</string>
-    <string name="m3u_move_back_to_live">移回直播电视</string>
     <string name="m3u_category_rule_subtitle">为此 M3U 分组选择默认设置。仍可单独覆盖各个频道。</string>
     <string name="m3u_classification_saved">已保存 M3U 分类</string>
     <string name="m3u_series_name">剧集名称</string>
