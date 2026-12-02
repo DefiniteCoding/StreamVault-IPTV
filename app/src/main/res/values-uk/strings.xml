@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">Скасувати</string>
     <string name="category_options_rename">Перейменувати групу</string>
     <string name="category_options_cancel">Скасувати</string>
-    <string name="add_group_manage_title">Керування: %1$s</string>
-    <string name="add_group_close_cd">Закрити</string>
     <string name="add_group_name_hint">Назва групи</string>
     <string name="add_group_cancel">Скасувати</string>
-    <string name="add_group_create">Створити</string>
     <string name="add_group_rename">Перейменувати</string>
-    <string name="add_group_remove_favorites">Видалити з обраного</string>
-    <string name="add_group_add_favorites">Додати до обраного</string>
     <string name="add_group_reorder_title">Перевпорядкувати</string>
     <string name="add_group_move_up">Перемістити вгору</string>
     <string name="add_group_move_down">Перемістити вниз</string>
-    <string name="add_group_custom_groups_title">Користувацькі групи</string>
-    <string name="add_group_remove_btn">Видалити</string>
-    <string name="add_group_add_btn">Додати</string>
-    <string name="add_group_create_new_btn">Створити нову групу</string>
     <string name="card_live_badge">ПРЯМО ЗАРАЗ</string>
     <string name="card_locked">Заблоковано</string>
     <string name="playlist_no_provider">Немає провайдера</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">Повтор може не працювати, бо провайдер не надав ідентифікатор потоку повтору.</string>
     <string name="parental_group_title">Захищені групи</string>
     <string name="parental_group_search">Пошук категорій…</string>
-    <string name="multiview_add_to_split">Додати до розділеного екрана</string>
-    <string name="multiview_queued">У розділеному екрані</string>
     <string name="settings_privacy_subtitle">Керуйте історією переглядів і режимом інкогніто.</string>
     <string name="action_done">Готово</string>
     <string name="action_delete">Видалити</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">Спробуйте автоматичне сканування знову</string>
     <string name="tv_input_setup_retry_scan">Повторіть автоматичне сканування</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV тепер може відкривати ваші канали StreamVault.</string>
-    <string name="channel_options_remove_from_recent">Видалити з нещодавніх</string>
     <string name="player_diagnostics_policy_buffer">Профіль буфера</string>
     <string name="player_diagnostics_policy_guard">Захист політики</string>
     <string name="player_diagnostics_policy_known_bad">Політика відомих збоїв</string>
@@ -235,7 +223,6 @@
     <string name="hidden_channels_dialog_subtitle">Виберіть ті, які потрібно відновити.</string>
     <string name="hidden_channels_dialog_unhide_all">Показати всі</string>
     <string name="hidden_channels_dialog_close">Закрити</string>
-    <string name="channel_action_hide">Приховати цей канал</string>
     <string name="nav_vod">VOD</string>
     <string name="nav_downloads">Завантаження</string>
     <string name="dashboard_customize_home">Налаштувати головний екран</string>
@@ -243,7 +230,6 @@
     <string name="dashboard_customize_home_action">Налаштувати</string>
     <string name="m3u_move_to_movies">Перемістити до фільмів</string>
     <string name="m3u_move_to_series">Перемістити до серіалів</string>
-    <string name="m3u_move_back_to_live">Повернути до Прямого ефіру</string>
     <string name="m3u_series_name">Назва серіалу</string>
     <string name="m3u_episode_number">Номер епізоду</string>
     <string name="m3u_season_number">Номер сезону</string>
@@ -251,9 +237,6 @@
     <string name="m3u_classification_saved">Класифікацію M3U збережено</string>
     <string name="m3u_category_rule_subtitle">Виберіть правило за замовчуванням для цієї групи M3U. Окремі канали все одно можна перевизначити.</string>
     <string name="m3u_keep_live">Залишити як Прямий ефір</string>
-    <string name="m3u_series_review_title">Упорядкування серіалів у %1$s</string>
-    <string name="m3u_series_review_subtitle">Перегляньте автоматичні пропозиції або призначте кожен запис серіалу, сезону та епізоду.</string>
-    <string name="m3u_episode_unresolved">Номер епізоду не визначено — його буде позначено для виправлення.</string>
     <string name="player_no_external_player">Зовнішній плеєр не встановлено</string>
     <string name="player_unsafe_stream_url">Цей потік не можна відкрити в зовнішньому плеєрі</string>
     <string name="player_external_launch_failed">Не вдалося запустити зовнішній плеєр</string>

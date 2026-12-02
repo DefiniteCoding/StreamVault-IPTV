@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.presentation.epg
 
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
@@ -200,7 +200,7 @@ fun LiveGuideEpgOverrideDialog(
                         color = OnSurfaceDim
                     )
                 } else {
-                    LazyColumn(
+                    FocusSafeLazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 320.dp)

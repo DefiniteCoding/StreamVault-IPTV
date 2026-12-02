@@ -1,7 +1,6 @@
 package com.streamvault.feature.live.sports
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
@@ -39,6 +38,7 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextOverflow
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.feature.live.R
@@ -164,7 +164,7 @@ internal fun SportsInclusionsDialog(
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     Column(Modifier.weight(0.4f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.nav_sports), color = BrowseColors.TextPrimary)
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(4.dp)) {
+                        FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
                             items(SportType.entries.filter { it != SportType.UNKNOWN }, key = { it.name }) { sport ->
                                 InclusionRow(stringResource(sport.labelResource()), sport.discoveryKey !in state.excludedSports) {
                                     onSport(sport, sport.discoveryKey in state.excludedSports)
@@ -180,7 +180,7 @@ internal fun SportsInclusionsDialog(
                             modifier = Modifier.fillMaxWidth(),
                             colors = sportsSearchColors(),
                         )
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(4.dp)) {
+                        FocusSafeLazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
                             items(leagues, key = { it.key }) { league ->
                                 InclusionRow(league.value, league.key !in state.excludedLeagues) {
                                     onLeague(league.key, league.key in state.excludedLeagues)
@@ -200,12 +200,15 @@ internal fun SportsInclusionsDialog(
 }
 
 @Composable
-private fun sportsSearchColors() = OutlinedTextFieldDefaults.colors(
+internal fun sportsSearchColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = BrowseColors.TextPrimary,
     unfocusedTextColor = BrowseColors.TextPrimary,
     cursorColor = BrowseColors.Brand,
     focusedBorderColor = BrowseColors.Brand,
-    unfocusedBorderColor = BrowseColors.TextSecondary,
+    // Rule 14: no stroke at rest; the filled container tells the field apart and the focus border is the ring.
+    unfocusedBorderColor = Color.Transparent,
+    focusedContainerColor = BrowseColors.ControlContainer,
+    unfocusedContainerColor = BrowseColors.ControlContainer,
 )
 
 @Composable

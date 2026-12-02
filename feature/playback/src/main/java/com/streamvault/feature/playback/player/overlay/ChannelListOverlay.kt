@@ -7,7 +7,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.History
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
@@ -29,10 +28,12 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.domain.model.Channel
@@ -118,7 +119,8 @@ fun ChannelListOverlay(
                 }
             }
         }
-        LazyColumn(
+        FocusSafeLazyColumn(
+            fadeHeight = 0.dp,
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(spacing.xs),
@@ -126,7 +128,11 @@ fun ChannelListOverlay(
         ) {
             if (recentChannels.isNotEmpty()) {
                 item(key = "recent") {
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    // The label above the recent row is not focusable; focus returning to the row scrolls it back in.
+                    Column(
+                        modifier = Modifier.scrollListToTopOnFocus(listState),
+                        verticalArrangement = Arrangement.spacedBy(spacing.xs)
+                    ) {
                         Text(
                             stringResource(R.string.player_recent_channels),
                             style = MaterialTheme.typography.bodyMedium,

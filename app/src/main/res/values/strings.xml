@@ -54,7 +54,6 @@
     <string name="category_options_cancel">Cancel</string>
     <string name="m3u_move_to_movies">Move to Movies</string>
     <string name="m3u_move_to_series">Move to Series</string>
-    <string name="m3u_move_back_to_live">Move back to Live TV</string>
     <string name="m3u_series_name">Series name</string>
     <string name="m3u_episode_number">Episode number</string>
     <string name="m3u_season_number">Season number</string>
@@ -62,29 +61,15 @@
     <string name="m3u_classification_saved">M3U classification saved</string>
     <string name="m3u_category_rule_subtitle">Choose a default for this M3U group. Individual channels can still be overridden.</string>
     <string name="m3u_keep_live">Keep as Live TV</string>
-    <string name="m3u_series_review_title">Organize series in %1$s</string>
-    <string name="m3u_series_review_subtitle">Review the automatic suggestions or assign each entry to a series, season, and episode.</string>
-    <string name="m3u_episode_unresolved">Episode number unresolved — it will remain flagged for correction.</string>
 
-    <string name="add_group_manage_title">Manage: %1$s</string>
-    <string name="add_group_close_cd">Close</string>
     <string name="add_group_name_hint">Group Name</string>
     <string name="add_group_cancel">Cancel</string>
-    <string name="add_group_create">Create</string>
     <string name="add_group_rename">Rename</string>
-    <string name="add_group_remove_favorites">Remove from Favorites</string>
-    <string name="add_group_add_favorites">Add to Favorites</string>
-    <string name="channel_options_remove_from_recent">Remove from Recent</string>
     <string name="add_group_reorder_title">Reorder</string>
     <string name="add_group_move_up">Move Up</string>
     <string name="add_group_move_down">Move Down</string>
-    <string name="add_group_custom_groups_title">Custom Groups</string>
-    <string name="add_group_remove_btn">Remove</string>
-    <string name="add_group_add_btn">Add</string>
-    <string name="add_group_create_new_btn">Create New Group</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Hide this channel</string>
     <string name="hidden_channels_dialog_title">Hidden channels</string>
     <string name="hidden_channels_dialog_subtitle">Pick the ones to restore.</string>
     <string name="hidden_channels_dialog_unhide_all">Unhide all</string>
@@ -259,8 +244,6 @@
     <string name="player_live_timeshift_failed">Local live rewind is unavailable for this stream.</string>
 
     
-    <string name="multiview_add_to_split">Add to Split Screen</string>
-    <string name="multiview_queued">In Split Screen</string>
 
     
     <string name="settings_privacy_subtitle">Manage watch history and incognito mode.</string>

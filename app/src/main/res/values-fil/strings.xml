@@ -52,7 +52,6 @@
     <string name="category_options_cancel">Kanselahin</string>
     <string name="m3u_move_to_movies">Ilipat sa Mga Pelikula</string>
     <string name="m3u_move_to_series">Ilipat sa Mga Serye</string>
-    <string name="m3u_move_back_to_live">Ibalik sa Live TV</string>
     <string name="m3u_series_name">Pangalan ng serye</string>
     <string name="m3u_episode_number">Numero ng episode</string>
     <string name="m3u_season_number">Numero ng season</string>
@@ -60,29 +59,15 @@
     <string name="m3u_classification_saved">Nai-save ang M3U classification</string>
     <string name="m3u_category_rule_subtitle">Pumili ng default para sa M3U group na ito. Maaari pa ring i-override ang bawat channel.</string>
     <string name="m3u_keep_live">Panatilihin bilang Live TV</string>
-    <string name="m3u_series_review_title">Isaayos ang serye sa %1$s</string>
-    <string name="m3u_series_review_subtitle">Suriin ang mga awtomatikong suhestiyon o italaga ang bawat entry sa serye, season, at episode.</string>
-    <string name="m3u_episode_unresolved">Hindi matukoy ang numero ng episode — mananatili itong naka-flag para sa pagwawasto.</string>
 
-    <string name="add_group_manage_title">Pamahalaan: %1$s</string>
-    <string name="add_group_close_cd">Isara</string>
     <string name="add_group_name_hint">Pangalan ng Grupo</string>
     <string name="add_group_cancel">Kanselahin</string>
-    <string name="add_group_create">Gumawa</string>
     <string name="add_group_rename">Palitan ang Pangalan</string>
-    <string name="add_group_remove_favorites">Alisin sa Favorites</string>
-    <string name="add_group_add_favorites">Idagdag sa Favorites</string>
-    <string name="channel_options_remove_from_recent">Alisin sa Kamakailan</string>
     <string name="add_group_reorder_title">Isaayos</string>
     <string name="add_group_move_up">Ilipat Pataas</string>
     <string name="add_group_move_down">Ilipat Pababa</string>
-    <string name="add_group_custom_groups_title">Mga Custom na Grupo</string>
-    <string name="add_group_remove_btn">Alisin</string>
-    <string name="add_group_add_btn">Idagdag</string>
-    <string name="add_group_create_new_btn">Gumawa ng Bagong Grupo</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">Itago ang channel na ito</string>
     <string name="hidden_channels_dialog_title">Mga nakatagong channel</string>
     <string name="hidden_channels_dialog_subtitle">Piliin ang mga ibabalik.</string>
     <string name="hidden_channels_dialog_unhide_all">Ibalik lahat</string>
@@ -257,8 +242,6 @@
     <string name="player_live_timeshift_failed">Walang lokal na live rewind para sa stream na ito.</string>
 
 
-    <string name="multiview_add_to_split">Idagdag sa Split Screen</string>
-    <string name="multiview_queued">Nasa Split Screen</string>
 
 
     <string name="settings_privacy_subtitle">Pamahalaan ang watch history at incognito mode.</string>

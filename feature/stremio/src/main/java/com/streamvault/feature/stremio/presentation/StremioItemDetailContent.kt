@@ -3,6 +3,9 @@ package com.streamvault.feature.stremio.presentation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.interaction.TvIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
@@ -25,6 +27,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -32,6 +35,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -148,10 +153,14 @@ private fun StremioItemDetailContent(
     LaunchedEffect(seasons) {
         if (selectedSeason !in seasons) selectedSeason = seasons.firstOrNull()
     }
-    LazyColumn(
+    val listState = rememberLazyListState()
+    val findStreamsFocus = remember { FocusRequester() }
+    var initialFocusDone by remember { mutableStateOf(false) }
+    FocusSafeLazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp - FocusOverflowPadding)
     ) {
         if (externalFailed) item { StremioDetailMessage(stringResource(R.string.stremio_error_generic), error = true) }
         if (state.replayOriginUnavailable) {
@@ -210,13 +219,28 @@ private fun StremioItemDetailContent(
 
         if (state.preview.type == StremioMediaType.TV || state.metadata?.isLive == true || state.videos.isEmpty()) {
             item(key = "movie-streams") {
-                TvPrimaryButton(onClick = onLoadMovieStreams, enabled = !state.replayOriginUnavailable) {
-                    Text(stringResource(R.string.stremio_item_find_streams))
+                // The hero above is not focusable; focus returning to this first control scrolls it back into view.
+                Box(Modifier.scrollListToTopOnFocus(listState)) {
+                    // Once: the item leaves and re-enters composition as the list scrolls, which must not pull focus back.
+                    LaunchedEffect(Unit) {
+                        if (!initialFocusDone) {
+                            initialFocusDone = true
+                            runCatching { findStreamsFocus.requestFocus() }
+                        }
+                    }
+                    TvPrimaryButton(
+                        onClick = onLoadMovieStreams,
+                        modifier = Modifier.focusRequester(findStreamsFocus),
+                        enabled = !state.replayOriginUnavailable
+                    ) {
+                        Text(stringResource(R.string.stremio_item_find_streams))
+                    }
                 }
             }
         } else {
             if (state.preview.type == StremioMediaType.SERIES && state.videos.isNotEmpty()) {
                 item(key = "bulk-watched") {
+                    Box(Modifier.scrollListToTopOnFocus(listState)) {
                     FocusSafeLazyRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         edgeGutterStart = LocalAppSpacing.current.shellHorizontalInset,
@@ -226,6 +250,7 @@ private fun StremioItemDetailContent(
                         item { TvButton(onClick = { onSetSeasonWatched(selectedSeason, false) }, enabled = !state.libraryBusy) { Text(stringResource(R.string.stremio_season_unwatched)) } }
                         item { TvButton(onClick = { onSetSeasonWatched(null, true) }, enabled = !state.libraryBusy) { Text(stringResource(R.string.stremio_series_watched)) } }
                         item { TvButton(onClick = { onSetSeasonWatched(null, false) }, enabled = !state.libraryBusy) { Text(stringResource(R.string.stremio_series_unwatched)) } }
+                    }
                     }
                 }
             }

@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -38,6 +36,7 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
@@ -333,14 +332,13 @@ public fun CreateCombinedM3uDialog(
                     color = OnSurfaceDim
                 )
             } else {
-                Column(
+                FocusSafeLazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .heightIn(max = 360.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    m3uProviders.forEach { provider ->
+                    items(m3uProviders, key = { it.id }) { provider ->
                         val isSelected = provider.id in selectedProviderIds
                         TvClickableSurface(
                             onClick = {
@@ -436,14 +434,13 @@ public fun AddCombinedProviderDialog(
                     color = OnSurfaceDim
                 )
             } else {
-                Column(
+                FocusSafeLazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 320.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .heightIn(max = 320.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    candidateProviders.forEach { provider ->
+                    items(candidateProviders, key = { it.id }) { provider ->
                         val isSelected = selectedProviderId == provider.id
                         TvClickableSurface(
                             onClick = { selectedProviderId = provider.id },

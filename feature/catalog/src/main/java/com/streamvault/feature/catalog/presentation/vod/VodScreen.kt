@@ -5,13 +5,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
@@ -42,7 +41,10 @@ import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.core.ui.components.shell.AppMessageState
 import com.streamvault.core.ui.components.shell.LoadMoreCard
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.domain.model.LibraryFilterType
@@ -244,7 +246,7 @@ private fun VodModernShelves(
     var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     InfiniteScrollEffect(listState, true, canLoadMore, false, onLoadMore = onLoadMore)
-    LazyColumn(
+    FocusSafeLazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -343,7 +345,7 @@ private fun VodClassicCategories(
     var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     InfiniteScrollEffect(listState, true, canLoadMore, false, onLoadMore = onLoadMore)
-    LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+    FocusSafeLazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
         if (portalSearchEnabled) {
             item(key = "vod_portal_search") {
                 SearchInput(
@@ -490,10 +492,12 @@ private fun SelectedVodCategory(
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
         }
-        LazyVerticalGrid(
+        FocusSafeLazyVerticalGrid(
             state = gridState,
             columns = GridCells.Adaptive(136.dp),
             modifier = Modifier.fillMaxSize(),
+            // The grid adds no ring room of its own, so the padding leaves it.
+            contentPadding = PaddingValues(FocusOverflowPadding),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

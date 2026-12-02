@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">Abbrechen</string>
     <string name="category_options_rename">Gruppe umbenennen</string>
     <string name="category_options_cancel">Abbrechen</string>
-    <string name="add_group_manage_title">Verwalten: %1$s</string>
-    <string name="add_group_close_cd">Schließen</string>
     <string name="add_group_name_hint">Gruppenname</string>
     <string name="add_group_cancel">Abbrechen</string>
-    <string name="add_group_create">Erstellen</string>
     <string name="add_group_rename">Umbenennen</string>
-    <string name="add_group_remove_favorites">Aus Favoriten entfernen</string>
-    <string name="add_group_add_favorites">Zu Favoriten hinzufügen</string>
     <string name="add_group_reorder_title">Neu anordnen</string>
     <string name="add_group_move_up">Nach oben bewegen</string>
     <string name="add_group_move_down">Nach unten bewegen</string>
-    <string name="add_group_custom_groups_title">Benutzerdefinierte Gruppen</string>
-    <string name="add_group_remove_btn">Entfernen</string>
-    <string name="add_group_add_btn">Hinzufügen</string>
-    <string name="add_group_create_new_btn">Neue Gruppe erstellen</string>
     <string name="card_live_badge">LEBEN</string>
     <string name="card_locked">Gesperrt</string>
     <string name="playlist_no_provider">Kein Anbieter</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">Die Wiedergabe kann fehlschlagen, weil der Anbieter keine Wiedergabe-Stream-ID bereitgestellt hat.</string>
     <string name="parental_group_title">Geschützte Gruppen</string>
     <string name="parental_group_search">Kategorien durchsuchen…</string>
-    <string name="multiview_add_to_split">Zu Split-Screen hinzufügen</string>
-    <string name="multiview_queued">Im geteilten Bildschirm</string>
     <string name="settings_privacy_subtitle">Verwalten Sie den Wiedergabeverlauf und den Inkognito-Modus.</string>
     <string name="action_done">Fertig</string>
     <string name="action_delete">Löschen</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">Versuchen Sie es erneut mit dem automatischen Scan</string>
     <string name="tv_input_setup_retry_scan">Wiederholen Sie den automatischen Scan</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV kann jetzt Ihre StreamVault-Kanäle öffnen.</string>
-    <string name="channel_options_remove_from_recent">Aus Zuletzt gesehen entfernen</string>
     <string name="player_diagnostics_policy_buffer">Pufferprofil</string>
     <string name="player_diagnostics_policy_guard">Policy Guard</string>
     <string name="player_diagnostics_policy_known_bad">Bekannte Fehlerrichtlinie</string>
@@ -236,7 +224,6 @@
     <string name="dashboard_customize_home_action">Anpassen</string>
     <string name="m3u_move_to_movies">Zu Filme verschieben</string>
     <string name="m3u_move_to_series">Zu Serien verschieben</string>
-    <string name="m3u_move_back_to_live">Zurück zu Live-TV verschieben</string>
     <string name="m3u_series_name">Serienname</string>
     <string name="m3u_episode_number">Episodennummer</string>
     <string name="m3u_season_number">Staffelnummer</string>
@@ -244,10 +231,6 @@
     <string name="m3u_classification_saved">M3U-Klassifizierung gespeichert</string>
     <string name="m3u_category_rule_subtitle">Wähle einen Standard für diese M3U-Gruppe. Einzelne Kanäle können weiterhin überschrieben werden.</string>
     <string name="m3u_keep_live">Als Live-TV behalten</string>
-    <string name="m3u_series_review_title">Serien in %1$s organisieren</string>
-    <string name="m3u_series_review_subtitle">Überprüfe die automatischen Vorschläge oder ordne jeden Eintrag einer Serie, Staffel und Episode zu.</string>
-    <string name="m3u_episode_unresolved">Episodennummer nicht aufgelöst – sie bleibt zur Korrektur markiert.</string>
-    <string name="channel_action_hide">Diesen Kanal ausblenden</string>
     <string name="hidden_channels_dialog_title">Ausgeblendete Kanäle</string>
     <string name="hidden_channels_dialog_subtitle">Wähle die aus, die du wiederherstellen möchtest.</string>
     <string name="hidden_channels_dialog_unhide_all">Alle einblenden</string>

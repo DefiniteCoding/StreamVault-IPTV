@@ -2,6 +2,9 @@
 
 package com.streamvault.feature.stremio.presentation
 
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.layout.AdaptiveRow
 
 import androidx.compose.foundation.layout.FlowRow
@@ -22,14 +25,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.shellHorizontalInset
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -381,7 +382,7 @@ internal fun StremioCatalogBrowseContent(
                 }
             }
         } else {
-            LazyVerticalGrid(
+            FocusSafeLazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = when {
                     selected.metas.any { it.posterShape == "landscape" } -> 260.dp
                     selected.metas.any { it.posterShape == "square" } -> 180.dp
@@ -391,7 +392,8 @@ internal fun StremioCatalogBrowseContent(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(2.dp)
+                // The grid adds no ring room of its own, so the padding leaves it.
+                contentPadding = PaddingValues(FocusOverflowPadding)
             ) {
                 items(selected.metas, key = { "${it.type.typeName}:${it.id}" }) { meta ->
                     val focusRequester = itemFocusRequesters.getOrPut(meta.id) { FocusRequester() }
@@ -669,7 +671,10 @@ private fun CatalogMetaCard(
             )
             Column(
                 modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.94f))))
+                    .background(Brush.verticalGradient(
+                        // Rule 9: the 28dp top padding is the fade-in, the text region sits at 0.6 alpha or more.
+                        0f to Color.Transparent, 0.28f to Color.Black.copy(alpha = 0.6f), 1f to Color.Black.copy(alpha = 0.94f)
+                    ))
                     .padding(start = 10.dp, end = 10.dp, top = 28.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
@@ -732,7 +737,7 @@ private fun CustomExtraDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
             } else {
-                LazyColumn(
+                FocusSafeLazyColumn(
                     modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {

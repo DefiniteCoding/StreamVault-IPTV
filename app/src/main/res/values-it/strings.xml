@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">Annulla</string>
     <string name="category_options_rename">Rinomina gruppo</string>
     <string name="category_options_cancel">Annulla</string>
-    <string name="add_group_manage_title">Gestisci: %1$s</string>
-    <string name="add_group_close_cd">Chiudi</string>
     <string name="add_group_name_hint">Nome del gruppo</string>
     <string name="add_group_cancel">Annulla</string>
-    <string name="add_group_create">Crea</string>
     <string name="add_group_rename">Rinominare</string>
-    <string name="add_group_remove_favorites">Rimuovi dai preferiti</string>
-    <string name="add_group_add_favorites">Aggiungi ai preferiti</string>
     <string name="add_group_reorder_title">Riordina</string>
     <string name="add_group_move_up">Spostati in alto</string>
     <string name="add_group_move_down">Sposta giù</string>
-    <string name="add_group_custom_groups_title">Gruppi personalizzati</string>
-    <string name="add_group_remove_btn">Rimuovi</string>
-    <string name="add_group_add_btn">Aggiungi</string>
-    <string name="add_group_create_new_btn">Crea nuovo gruppo</string>
     <string name="card_live_badge">Live</string>
     <string name="card_locked">Bloccato</string>
     <string name="playlist_no_provider">Nessun fornitore</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">La riproduzione potrebbe non riuscire perché il provider non ha esposto un identificatore del flusso di riproduzione.</string>
     <string name="parental_group_title">Gruppi protetti</string>
     <string name="parental_group_search">Cerca categorie…</string>
-    <string name="multiview_add_to_split">Aggiungi a schermo diviso</string>
-    <string name="multiview_queued">Nello schermo diviso</string>
     <string name="settings_privacy_subtitle">Gestisci la cronologia visualizzazioni e la modalità di navigazione in incognito.</string>
     <string name="action_done">Fatto</string>
     <string name="action_delete">Elimina</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">Prova di nuovo la scansione automatica</string>
     <string name="tv_input_setup_retry_scan">Riprovare la scansione automatica</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV ora può aprire i tuoi canali StreamVault.</string>
-    <string name="channel_options_remove_from_recent">Rimuovi dai recenti</string>
     <string name="player_diagnostics_policy_buffer">Profilo buffer</string>
     <string name="player_diagnostics_policy_guard">Policy Guard</string>
     <string name="player_diagnostics_policy_known_bad">Policy errata nota</string>
@@ -234,7 +222,6 @@
     <string name="dashboard_customize_home">Personalizza Home</string>
     <string name="dashboard_customize_home_subtitle">Scegli quali sezioni mostrare qui, aggiungi altre righe e riordinali in qualsiasi momento.</string>
     <string name="dashboard_customize_home_action">Personalizza</string>
-    <string name="channel_action_hide">Nascondi questo canale</string>
     <string name="hidden_channels_dialog_title">Canali nascosti</string>
     <string name="hidden_channels_dialog_subtitle">Scegli quelli da ripristinare.</string>
     <string name="hidden_channels_dialog_unhide_all">Mostra tutti</string>
@@ -257,7 +244,6 @@
     <string name="download_play_local">Riproduci</string>
     <string name="m3u_move_to_movies">Sposta in Film</string>
     <string name="m3u_move_to_series">Sposta in Serie</string>
-    <string name="m3u_move_back_to_live">Riporta a TV in diretta</string>
     <string name="m3u_series_name">Nome serie</string>
     <string name="m3u_episode_number">Numero episodio</string>
     <string name="m3u_season_number">Numero stagione</string>
@@ -265,9 +251,6 @@
     <string name="m3u_classification_saved">Classificazione M3U salvata</string>
     <string name="m3u_category_rule_subtitle">Scegli un valore predefinito per questo gruppo M3U. I singoli canali possono comunque essere sovrascritti.</string>
     <string name="m3u_keep_live">Mantieni come TV in diretta</string>
-    <string name="m3u_series_review_title">Organizza le serie in %1$s</string>
-    <string name="m3u_series_review_subtitle">Esamina i suggerimenti automatici o assegna ogni voce a una serie, stagione ed episodio.</string>
-    <string name="m3u_episode_unresolved">Numero episodio non risolto — rimarrà contrassegnato per la correzione.</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Torna alle azioni di backup su Drive.</string>
     <string name="nav_vod">VOD</string>
     <string name="torrent_playback_start_failed">Impossibile avviare la riproduzione del torrent. Riprova.</string>

@@ -52,7 +52,6 @@
     <string name="category_options_cancel">ยกเลิก</string>
     <string name="m3u_move_to_movies">ย้ายไปภาพยนตร์</string>
     <string name="m3u_move_to_series">ย้ายไปซีรีส์</string>
-    <string name="m3u_move_back_to_live">ย้ายกลับไปทีวีสด</string>
     <string name="m3u_series_name">ชื่อซีรีส์</string>
     <string name="m3u_episode_number">หมายเลขตอน</string>
     <string name="m3u_season_number">หมายเลขซีซัน</string>
@@ -60,29 +59,15 @@
     <string name="m3u_classification_saved">บันทึกการจัดประเภท M3U แล้ว</string>
     <string name="m3u_category_rule_subtitle">เลือกค่าเริ่มต้นสำหรับกลุ่ม M3U นี้ ยังสามารถกำหนดทับเป็นรายช่องได้</string>
     <string name="m3u_keep_live">เก็บเป็นทีวีสด</string>
-    <string name="m3u_series_review_title">จัดระเบียบซีรีส์ใน %1$s</string>
-    <string name="m3u_series_review_subtitle">ตรวจสอบคำแนะนำอัตโนมัติ หรือกำหนดแต่ละรายการให้เป็นซีรีส์ ซีซัน และตอน</string>
-    <string name="m3u_episode_unresolved">ไม่สามารถระบุหมายเลขตอนได้ — รายการนี้จะยังคงถูกทำเครื่องหมายให้แก้ไข</string>
 
-    <string name="add_group_manage_title">จัดการ: %1$s</string>
-    <string name="add_group_close_cd">ปิด</string>
     <string name="add_group_name_hint">ชื่อกลุ่ม</string>
     <string name="add_group_cancel">ยกเลิก</string>
-    <string name="add_group_create">สร้าง</string>
     <string name="add_group_rename">เปลี่ยนชื่อ</string>
-    <string name="add_group_remove_favorites">ลบออกจากรายการโปรด</string>
-    <string name="add_group_add_favorites">เพิ่มไปยังรายการโปรด</string>
-    <string name="channel_options_remove_from_recent">ลบออกจากรายการล่าสุด</string>
     <string name="add_group_reorder_title">จัดลำดับ</string>
     <string name="add_group_move_up">เลื่อนขึ้น</string>
     <string name="add_group_move_down">เลื่อนลง</string>
-    <string name="add_group_custom_groups_title">กลุ่มที่กำหนดเอง</string>
-    <string name="add_group_remove_btn">ลบออก</string>
-    <string name="add_group_add_btn">เพิ่ม</string>
-    <string name="add_group_create_new_btn">สร้างกลุ่มใหม่</string>
 
     <!-- M4 hide individual channels -->
-    <string name="channel_action_hide">ซ่อนช่องนี้</string>
     <string name="hidden_channels_dialog_title">ช่องที่ซ่อนไว้</string>
     <string name="hidden_channels_dialog_subtitle">เลือกรายการที่ต้องการกู้คืน</string>
     <string name="hidden_channels_dialog_unhide_all">แสดงทั้งหมด</string>
@@ -257,8 +242,6 @@
     <string name="player_live_timeshift_failed">ไม่สามารถย้อนดูช่องสดในเครื่องได้สำหรับสตรีมนี้</string>
 
 
-    <string name="multiview_add_to_split">เพิ่มไปยังหน้าจอแยก</string>
-    <string name="multiview_queued">อยู่ในหน้าจอแยก</string>
 
 
     <string name="settings_privacy_subtitle">จัดการประวัติการรับชมและโหมดไม่ระบุตัวตน</string>

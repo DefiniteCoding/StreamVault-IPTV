@@ -22,8 +22,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -105,9 +107,6 @@ public fun SettingsContentPane(
     val searchTargetModifier = Modifier
         .focusRequester(searchTargetFocus)
         .onGloballyPositioned { searchTargetPlaced = true }
-    val directEntryModifier = Modifier
-        .focusRequester(overviewEntryFocus)
-        .onGloballyPositioned { overviewEntryPlaced = true }
     val savedScrollPositions = rememberSaveable(saver = SettingsScrollPositionsSaver) {
         mutableMapOf<String, SettingsScrollPosition>()
     }
@@ -123,6 +122,12 @@ public fun SettingsContentPane(
     val overviewScrollState = remember(overviewScrollKey) { scrollState(overviewScrollKey) }
     val activeScrollKey = settingsScrollKey(category, page)
     val activeScrollState = remember(activeScrollKey) { scrollState(activeScrollKey) }
+    // The first focus target of a page can sit under a section title in the same list; returning focus to it must
+    // scroll the title back into view (rule 28).
+    val directEntryModifier = Modifier
+        .focusRequester(overviewEntryFocus)
+        .onGloballyPositioned { overviewEntryPlaced = true }
+        .scrollListToTopOnFocus(activeScrollState)
     LaunchedEffect(activeScrollKey, activeScrollState) {
         snapshotFlow {
             SettingsScrollPosition(
@@ -250,15 +255,14 @@ public fun SettingsContentPane(
                         .focusRequester(pageHeaderFocus)
                         .onGloballyPositioned { pageHeaderPlaced = true },
                 )
-                LazyColumn(
+                FocusSafeLazyColumn(
                     state = activeScrollState,
                     modifier = Modifier.weight(1f).fillMaxWidth().imePadding(),
                     contentPadding = PaddingValues(
-                        top = SettingsDesignTokens.space12,
-                        bottom = SettingsDesignTokens.space24,
+                        top = SettingsDesignTokens.space12 - FocusOverflowPadding,
+                        bottom = SettingsDesignTokens.space24 - FocusOverflowPadding,
                     ),
                     verticalArrangement = Arrangement.spacedBy(SettingsDesignTokens.space8),
-                    userScrollEnabled = true,
                 ) {
                 if (category == SettingsCategory.TRAKT) {
                     item { TraktSettingsSection(modifier = if (activeSearchTarget?.itemId == "trakt.account")

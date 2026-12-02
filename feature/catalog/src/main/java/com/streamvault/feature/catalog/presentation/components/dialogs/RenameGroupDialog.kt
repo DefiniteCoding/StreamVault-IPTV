@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.components.TvOutlinedTextField
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -67,7 +68,8 @@ fun RenameGroupDialog(
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocusSafely(tag = "RenameGroupDialog", target = "Rename group field")
-        keyboardController?.show()
+        // On TV the field starts in D-pad mode and opens the keyboard on Center, so Down can reach the buttons.
+        if (!isTelevisionDevice) keyboardController?.show()
         delay(500)
         canInteract = true
     }
@@ -110,7 +112,7 @@ fun RenameGroupDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnSurfaceDim
                 )
-                OutlinedTextField(
+                TvOutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
                     modifier = Modifier
@@ -118,17 +120,18 @@ fun RenameGroupDialog(
                         .focusRequester(focusRequester),
                     singleLine = true,
                     label = { Text(stringResource(R.string.add_group_name_hint)) },
-                    colors = OutlinedTextFieldDefaults.colors(
+                    colors = { containerFocused -> OutlinedTextFieldDefaults.colors(
                         focusedTextColor = OnSurface,
                         unfocusedTextColor = OnSurface,
                         cursorColor = Primary,
-                        focusedBorderColor = Primary,
-                        unfocusedBorderColor = Primary.copy(alpha = 0.55f),
-                        focusedLabelColor = Primary,
-                        unfocusedLabelColor = OnSurfaceDim,
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent
-                    ),
+                        focusedBorderColor = AppColors.Focus,
+                        // Rule 14: no stroke at rest; the filled container marks the field, the focus border is the ring.
+                        unfocusedBorderColor = if (containerFocused) AppColors.Focus else Color.Transparent,
+                        focusedLabelColor = AppColors.TextSecondary,
+                        unfocusedLabelColor = AppColors.TextSecondary,
+                        focusedContainerColor = AppColors.ControlContainer,
+                        unfocusedContainerColor = AppColors.ControlContainer
+                    ) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(
                         onDone = {

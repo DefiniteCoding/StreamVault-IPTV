@@ -36,24 +36,14 @@
     <string name="home_delete_group_cancel">Annuler</string>
     <string name="category_options_rename">Renommer le groupe</string>
     <string name="category_options_cancel">Annuler</string>
-    <string name="add_group_manage_title">Gérer : %1$s</string>
-    <string name="add_group_close_cd">Fermer</string>
     <string name="add_group_name_hint">Nom du groupe</string>
     <string name="add_group_cancel">Annuler</string>
-    <string name="add_group_create">Créer</string>
     <string name="add_group_rename">Renommer</string>
-    <string name="add_group_remove_favorites">Supprimer des favoris</string>
-    <string name="add_group_add_favorites">Ajouter aux favoris</string>
     <string name="add_group_reorder_title">Réorganiser</string>
     <string name="add_group_move_up">Monter</string>
     <string name="add_group_move_down">Descendre</string>
-    <string name="add_group_custom_groups_title">Groupes personnalisés</string>
-    <string name="add_group_remove_btn">Supprimer</string>
-    <string name="add_group_add_btn">Ajouter</string>
-    <string name="add_group_create_new_btn">Créer un nouveau groupe</string>
 
     <!-- M4 masquage individuel de chaînes -->
-    <string name="channel_action_hide">Masquer cette chaîne</string>
     <string name="hidden_channels_dialog_title">Chaînes masquées</string>
     <string name="hidden_channels_dialog_subtitle">Choisissez celles à démasquer.</string>
     <string name="hidden_channels_dialog_unhide_all">Tout démasquer</string>
@@ -187,8 +177,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">La replay peut échouer car le fournisseur n’a pas exposé d’identifiant de flux de replay.</string>
     <string name="parental_group_title">Groupes protégés</string>
     <string name="parental_group_search">Catégories de recherche…</string>
-    <string name="multiview_add_to_split">Ajouter à l’écran partagé</string>
-    <string name="multiview_queued">En écran partagé</string>
     <string name="settings_privacy_subtitle">Gérez l’historique des vidéos regardées et le mode navigation privée.</string>
     <string name="action_done">Terminé</string>
     <string name="action_delete">Supprimer</string>
@@ -222,7 +210,6 @@
     <string name="tv_input_setup_try_scan_again">Réessayer l’analyse automatique</string>
     <string name="tv_input_setup_retry_scan">Relancer l’analyse automatique</string>
     <string name="tv_input_setup_success_hint">Android TV TV en direct peut maintenant ouvrir vos chaînes StreamVault.</string>
-    <string name="channel_options_remove_from_recent">Retirer du récent</string>
     <string name="player_diagnostics_policy_buffer">Profil de tampon</string>
     <string name="player_diagnostics_policy_guard">Policy Guard</string>
     <string name="player_diagnostics_policy_known_bad">Politique d’erreurs connues</string>
@@ -250,7 +237,6 @@
 
     <string name="m3u_move_to_movies">Déplacer vers Films</string>
     <string name="m3u_move_to_series">Déplacer vers Séries</string>
-    <string name="m3u_move_back_to_live">Revenir à la TV en direct</string>
     <string name="m3u_series_name">Nom de la série</string>
     <string name="m3u_episode_number">Numéro d’épisode</string>
     <string name="m3u_season_number">Numéro de saison</string>
@@ -258,9 +244,6 @@
     <string name="m3u_classification_saved">Classification M3U enregistrée</string>
     <string name="m3u_category_rule_subtitle">Choisissez une valeur par défaut pour ce groupe M3U. Les chaînes individuelles peuvent toujours être remplacées.</string>
     <string name="m3u_keep_live">Conserver en TV en direct</string>
-    <string name="m3u_series_review_title">Organiser les séries dans %1$s</string>
-    <string name="m3u_series_review_subtitle">Examinez les suggestions automatiques ou attribuez chaque entrée à une série, une saison et un épisode.</string>
-    <string name="m3u_episode_unresolved">Numéro d’épisode non résolu — il restera signalé pour correction.</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Revenez aux actions de sauvegarde Drive.</string>
     <string name="nav_vod">VOD</string>
 

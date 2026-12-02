@@ -1,5 +1,8 @@
 package com.streamvault.feature.catalog.presentation.favorites
 
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -28,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -417,10 +419,10 @@ fun FavoritesScreen(
 
                 else -> {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        LazyColumn(
+                        FocusSafeLazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 32.dp),
+                            contentPadding = PaddingValues(bottom = 32.dp - FocusOverflowPadding),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                         item(key = "summary") {
@@ -431,6 +433,8 @@ fun FavoritesScreen(
                         }
 
                         item(key = "provider_scope") {
+                            // The summary card above is not focusable; focus returning to this first row must scroll it back in.
+                            Box(Modifier.scrollListToTopOnFocus(listState)) {
                             SelectionChipRow(
                                 title = stringResource(R.string.saved_scope_title),
                                 subtitle = stringResource(
@@ -444,6 +448,7 @@ fun FavoritesScreen(
                                 },
                                 contentPadding = PaddingValues(horizontal = 0.dp)
                             )
+                            }
                         }
 
                         item(key = "filters") {

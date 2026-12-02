@@ -1,5 +1,10 @@
 package com.streamvault.feature.catalog.presentation.dashboard
 
+import com.streamvault.core.ui.design.FocusOverflowPadding
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
+import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -211,17 +216,21 @@ fun DashboardScreen(
                 onDispose { downTarget.requester = null }
             }
             if (provider == null) {
+                val emptyScroll = rememberScrollState()
+                ProvideClearOfFadeBringIntoView(MoreContentFadeHeight) {
                 Column(
                     Modifier
                         .fillMaxSize()
                         .padding(top = LocalTopBarContentInset.current)
-                        .verticalScroll(rememberScrollState())
+                        .fadeWhenMoreContentVertically(emptyScroll, MoreContentFadeHeight)
+                        .verticalScroll(emptyScroll)
                 ) {
                     val hasStremio = stremioContent()
                     if (!hasStremio) Box(Modifier.fillMaxWidth().height(380.dp)) {
                         EmptyDashboard(onAddProvider = onAddProvider,
                             onOpenSettings = { onDestinationRequested(AppDestination.Settings()) })
                     }
+                }
                 }
                 return@scaffold
             }
@@ -250,9 +259,14 @@ fun DashboardScreen(
                 onMarkWatched = viewModel::onMarkContinueWatchingWatched
             )
 
-            androidx.compose.foundation.lazy.LazyColumn(
+            // Rows scroll under the floating top bar, so a focused row is kept below it, not only below the fade.
+            FocusSafeLazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = LocalTopBarContentInset.current, bottom = 28.dp)
+                contentPadding = PaddingValues(
+                    top = LocalTopBarContentInset.current - FocusOverflowPadding,
+                    bottom = 28.dp - FocusOverflowPadding
+                ),
+                topClearance = LocalTopBarContentInset.current
             ) {
                 item(key = "stremio_viewing") { stremioContent() }
                 if (uiState.isLoading && orderedSections.isEmpty()) {

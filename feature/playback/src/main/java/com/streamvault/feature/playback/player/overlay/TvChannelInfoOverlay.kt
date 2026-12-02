@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -122,6 +121,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.time.LocalUiTimeFormat
@@ -1728,7 +1728,8 @@ private fun TvSideSheetContent(
                 )
                 subtitle()
             }
-            LazyColumn(
+            FocusSafeLazyColumn(
+                fadeHeight = 0.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusGroup()

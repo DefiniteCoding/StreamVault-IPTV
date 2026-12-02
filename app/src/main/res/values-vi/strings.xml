@@ -37,21 +37,12 @@
     <string name="home_delete_group_cancel">Hủy</string>
     <string name="category_options_rename">Đổi tên nhóm</string>
     <string name="category_options_cancel">Hủy</string>
-    <string name="add_group_manage_title">Quản lý: %1$s</string>
-    <string name="add_group_close_cd">Đóng</string>
     <string name="add_group_name_hint">Tên nhóm</string>
     <string name="add_group_cancel">Hủy</string>
-    <string name="add_group_create">Tạo</string>
     <string name="add_group_rename">Đổi tên</string>
-    <string name="add_group_remove_favorites">Xóa khỏi Yêu thích</string>
-    <string name="add_group_add_favorites">Thêm vào Yêu thích</string>
     <string name="add_group_reorder_title">Sắp xếp lại</string>
     <string name="add_group_move_up">Di chuyển lên</string>
     <string name="add_group_move_down">Di chuyển xuống</string>
-    <string name="add_group_custom_groups_title">Nhóm tùy chỉnh</string>
-    <string name="add_group_remove_btn">Xóa</string>
-    <string name="add_group_add_btn">Thêm</string>
-    <string name="add_group_create_new_btn">Tạo nhóm mới</string>
     <string name="card_live_badge">TRỰC TIẾP</string>
     <string name="card_locked">Bị khóa</string>
     <string name="playlist_no_provider">Không có nhà cung cấp</string>
@@ -180,8 +171,6 @@
     <string name="epg_provider_troubleshooting_missing_stream_id">Phát lại có thể thất bại vì nhà cung cấp không cung cấp mã định danh luồng phát lại.</string>
     <string name="parental_group_title">Nhóm được bảo vệ</string>
     <string name="parental_group_search">Tìm danh mục…</string>
-    <string name="multiview_add_to_split">Thêm vào màn hình chia đôi</string>
-    <string name="multiview_queued">Trong màn hình chia đôi</string>
     <string name="settings_privacy_subtitle">Quản lý lịch sử xem và chế độ ẩn danh.</string>
     <string name="action_done">Xong</string>
     <string name="action_delete">Xóa</string>
@@ -215,7 +204,6 @@
     <string name="tv_input_setup_try_scan_again">Thử quét tự động lại</string>
     <string name="tv_input_setup_retry_scan">Thử quét tự động lại</string>
     <string name="tv_input_setup_success_hint">Android TV Live TV giờ có thể mở các kênh StreamVault của bạn.</string>
-    <string name="channel_options_remove_from_recent">Xóa khỏi Gần Đây</string>
     <string name="player_diagnostics_policy_buffer">Hồ Sơ Bộ Đệm</string>
     <string name="player_diagnostics_policy_guard">Bảo Vệ Chính Sách</string>
     <string name="player_diagnostics_policy_known_bad">Chính Sách Lỗi Đã Biết</string>
@@ -237,7 +225,6 @@
     <string name="dashboard_customize_home">Tùy chỉnh Trang chủ</string>
     <string name="dashboard_customize_home_subtitle">Chọn các kệ xuất hiện ở đây, thêm hàng mới và sắp xếp lại bất cứ lúc nào.</string>
     <string name="dashboard_customize_home_action">Tùy chỉnh</string>
-    <string name="channel_action_hide">Ẩn kênh này</string>
     <string name="settings_crash_report_share_failed">Không có ứng dụng nào có thể nhận báo cáo sự cố.</string>
     <string name="settings_crash_report_missing">Không có báo cáo sự cố nào.</string>
     <string name="player_no_external_player">Chưa cài trình phát bên ngoài</string>
@@ -257,7 +244,6 @@
     <string name="nav_vod">VOD</string>
     <string name="m3u_move_to_movies">Chuyển vào Phim</string>
     <string name="m3u_move_to_series">Chuyển vào Series</string>
-    <string name="m3u_move_back_to_live">Chuyển lại về TV trực tiếp</string>
     <string name="m3u_series_name">Tên series</string>
     <string name="m3u_episode_number">Số tập</string>
     <string name="m3u_season_number">Số mùa</string>
@@ -265,9 +251,6 @@
     <string name="m3u_classification_saved">Đã lưu phân loại M3U</string>
     <string name="m3u_category_rule_subtitle">Chọn mặc định cho nhóm M3U này. Từng kênh riêng lẻ vẫn có thể ghi đè.</string>
     <string name="m3u_keep_live">Giữ là TV trực tiếp</string>
-    <string name="m3u_series_review_title">Sắp xếp series trong %1$s</string>
-    <string name="m3u_series_review_subtitle">Xem lại các gợi ý tự động hoặc gán từng mục vào series, mùa và tập.</string>
-    <string name="m3u_episode_unresolved">Số tập chưa xác định — mục này sẽ tiếp tục được đánh dấu để chỉnh sửa.</string>
     <string name="settings_drive_cancel_backup_choice_subtitle">Quay lại các thao tác sao lưu Drive.</string>
     <!-- M2: Google Drive backup sync -->
     <string name="torrent_playback_start_failed">Không thể bắt đầu phát torrent. Vui lòng thử lại.</string>
