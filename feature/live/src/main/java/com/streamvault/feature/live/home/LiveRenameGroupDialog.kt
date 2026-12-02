@@ -45,14 +45,13 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.SurfaceElevated
 import kotlinx.coroutines.delay
+import com.streamvault.core.ui.components.tvOutlinedFieldColors
 
 data class LiveRenameGroupDialogLabels(
     val title: String,
-    val hint: String,
     val nameLabel: String,
     val cancel: String,
     val confirm: String
@@ -115,11 +114,6 @@ fun LiveRenameGroupDialog(
                         style = MaterialTheme.typography.headlineMedium,
                         color = OnSurface
                     )
-                    Text(
-                        text = labels.hint,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = OnSurfaceDim
-                    )
                     TvOutlinedTextField(
                         value = value,
                         onValueChange = { value = it },
@@ -128,18 +122,7 @@ fun LiveRenameGroupDialog(
                             .focusRequester(focusRequester),
                         singleLine = true,
                         label = { Text(labels.nameLabel) },
-                        colors = { containerFocused -> OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = OnSurface,
-                            unfocusedTextColor = OnSurface,
-                            cursorColor = Primary,
-                            focusedBorderColor = AppColors.Focus,
-                            // Rule 14: no stroke at rest; the filled container marks the field, the focus border is the ring.
-                            unfocusedBorderColor = if (containerFocused) AppColors.Focus else Color.Transparent,
-                            focusedLabelColor = AppColors.TextSecondary,
-                            unfocusedLabelColor = AppColors.TextSecondary,
-                            focusedContainerColor = AppColors.ControlContainer,
-                            unfocusedContainerColor = AppColors.ControlContainer
-                        ) },
+                        colors = { containerFocused -> tvOutlinedFieldColors(containerFocused) },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(
                             onDone = {
