@@ -50,7 +50,7 @@
   <string name="category_options_unlock">Lås opp gruppe</string>
   <string name="category_options_unpin">Løsne kategori</string>
   <string name="category_pin">Fest</string>
-  <string name="category_see_all">Se alle →</string>
+  <string name="category_see_all">Se alle</string>
   <string name="category_unpin">Løsne</string>
   <string name="channel_action_hide">Skjul denne kanalen</string>
   <string name="channel_menu_action_failed">Kunne ikke oppdatere kanalen. Prøv igjen.</string>

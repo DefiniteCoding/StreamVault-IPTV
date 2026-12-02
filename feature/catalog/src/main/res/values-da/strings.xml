@@ -50,7 +50,7 @@
   <string name="category_options_unlock">Lås gruppe op</string>
   <string name="category_options_unpin">Frigør kategori</string>
   <string name="category_pin">Fastgør</string>
-  <string name="category_see_all">Se alle →</string>
+  <string name="category_see_all">Se alle</string>
   <string name="category_unpin">Fjern fastgørelse</string>
   <string name="channel_action_hide">Skjul denne kanal</string>
   <string name="channel_menu_action_failed">Kunne ikke opdatere kanalen. Prøv igen.</string>

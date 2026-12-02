@@ -50,7 +50,7 @@
   <string name="category_options_unlock">Déverrouiller le groupe</string>
   <string name="category_options_unpin">Désépingler la catégorie</string>
   <string name="category_pin">Épingler</string>
-  <string name="category_see_all">Tout voir →</string>
+  <string name="category_see_all">Tout voir</string>
   <string name="category_unpin">Désépingler</string>
   <string name="channel_action_hide">Masquer cette chaîne</string>
   <string name="channel_menu_action_failed">Impossible de mettre à jour la chaîne. Réessayez.</string>

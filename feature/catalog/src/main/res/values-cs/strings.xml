@@ -50,7 +50,7 @@
   <string name="category_options_unlock">Odemknout skupinu</string>
   <string name="category_options_unpin">Odepnout kategorii</string>
   <string name="category_pin">Připnout</string>
-  <string name="category_see_all">Zobrazit vše →</string>
+  <string name="category_see_all">Zobrazit vše</string>
   <string name="category_unpin">Odepnout</string>
   <string name="channel_action_hide">Skrýt tento kanál</string>
   <string name="channel_menu_action_failed">Kanál se nepodařilo aktualizovat. Zkuste to znovu.</string>

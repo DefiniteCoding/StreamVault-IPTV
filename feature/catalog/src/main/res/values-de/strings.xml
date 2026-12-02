@@ -50,7 +50,7 @@
   <string name="category_options_unlock">Gruppe entsperren</string>
   <string name="category_options_unpin">Kategorie lösen</string>
   <string name="category_pin">Anheften</string>
-  <string name="category_see_all">Alle anzeigen →</string>
+  <string name="category_see_all">Alle anzeigen</string>
   <string name="category_unpin">Lösen</string>
   <string name="channel_action_hide">Diesen Kanal ausblenden</string>
   <string name="channel_menu_action_failed">Der Sender konnte nicht aktualisiert werden. Versuchen Sie es erneut.</string>

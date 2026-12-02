@@ -50,7 +50,7 @@
   <string name="category_options_unlock">Lås upp grupp</string>
   <string name="category_options_unpin">Lossa kategori</string>
   <string name="category_pin">Fäst</string>
-  <string name="category_see_all">Se alla →</string>
+  <string name="category_see_all">Se alla</string>
   <string name="category_unpin">Lossa</string>
   <string name="channel_action_hide">Dölj denna kanal</string>
   <string name="channel_menu_action_failed">Det gick inte att uppdatera kanalen. Försök igen.</string>

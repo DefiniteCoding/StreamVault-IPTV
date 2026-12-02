@@ -50,7 +50,7 @@
   <string name="category_options_unlock">Csoport feloldása</string>
   <string name="category_options_unpin">Kategória rögzítésének feloldása</string>
   <string name="category_pin">Rögzítés</string>
-  <string name="category_see_all">Lásd Összes →</string>
+  <string name="category_see_all">Lásd Összes</string>
   <string name="category_unpin">Rögzítés feloldása</string>
   <string name="channel_action_hide">Csatorna elrejtése</string>
   <string name="channel_menu_action_failed">Nem sikerült frissíteni a csatornát. Próbálja újra.</string>
