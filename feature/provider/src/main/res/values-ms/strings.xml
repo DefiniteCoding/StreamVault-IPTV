@@ -96,7 +96,6 @@
     <string name="setup_username">Nama Pengguna</string>
     <string name="setup_password">Kata Laluan</string>
     <string name="setup_name">Nama</string>
-    <string name="setup_name_placeholder">Pelayan Jellyfin Saya</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Import dari Drive</string>

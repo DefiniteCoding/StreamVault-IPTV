@@ -96,7 +96,6 @@
     <string name="setup_username">Korisničko ime</string>
     <string name="setup_password">Lozinka</string>
     <string name="setup_name">Naziv</string>
-    <string name="setup_name_placeholder">Moj Jellyfin poslužitelj</string>
     <string name="settings_drive_signin" translatable="false">Sign in to Google Drive</string>
     <string name="settings_drive_pull" translatable="false">Restore from Drive</string>
     <string name="setup_import_from_drive">Uvezi s Drivea</string>
