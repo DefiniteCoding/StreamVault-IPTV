@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">V aktuálnom poskytovateľovi je k dispozícii %1$d titulov</string>
   <string name="library_full_browse_title_movies">Prehľadať celú knižnicu filmov</string>
   <string name="library_full_browse_title_series">Prehľadať celú knižnicu seriálov</string>
+  <string name="library_full_browse_category_movies">Všetky filmy</string>
+  <string name="library_full_browse_category_series">Všetky seriály</string>
   <string name="library_lens_continue">Pokračovať v sledovaní</string>
   <string name="library_lens_favorites">Uložené obľúbené</string>
   <string name="library_lens_fresh_movies">Najnovšie filmy</string>

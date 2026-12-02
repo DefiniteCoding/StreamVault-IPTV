@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">%1$d titler tilgængelige hos den aktuelle udbyder</string>
   <string name="library_full_browse_title_movies">Gennemse hele filmbiblioteket</string>
   <string name="library_full_browse_title_series">Gennemse hele seriens bibliotek</string>
+  <string name="library_full_browse_category_movies">Alle film</string>
+  <string name="library_full_browse_category_series">Alle serier</string>
   <string name="library_lens_continue">Fortsæt med at se</string>
   <string name="library_lens_favorites">Gemte favoritter</string>
   <string name="library_lens_fresh_movies">Nyeste film</string>

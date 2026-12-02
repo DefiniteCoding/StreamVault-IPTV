@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">Доступно %1$d назв у поточного провайдера</string>
   <string name="library_full_browse_title_movies">Переглянути повну бібліотеку фільмів</string>
   <string name="library_full_browse_title_series">Переглянути повну бібліотеку серіалів</string>
+  <string name="library_full_browse_category_movies">Усі фільми</string>
+  <string name="library_full_browse_category_series">Усі серіали</string>
   <string name="library_lens_continue">Продовжити перегляд</string>
   <string name="library_lens_favorites">Збережені обрані</string>
   <string name="library_lens_fresh_movies">Найновіші фільми</string>

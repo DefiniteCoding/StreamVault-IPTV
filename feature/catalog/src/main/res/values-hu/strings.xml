@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">A jelenlegi szolgáltatóban %1$d cím érhető el</string>
   <string name="library_full_browse_title_movies">Teljes filmkönyvtár böngészése</string>
   <string name="library_full_browse_title_series">Teljes sorozatkönyvtár böngészése</string>
+  <string name="library_full_browse_category_movies">Összes film</string>
+  <string name="library_full_browse_category_series">Összes sorozat</string>
   <string name="library_lens_continue">Folytassa a nézést</string>
   <string name="library_lens_favorites">Mentett kedvencek</string>
   <string name="library_lens_fresh_movies">Legújabb filmek</string>

@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">Достапни се %1$d наслови кај тековниот провајдер</string>
   <string name="library_full_browse_title_movies">Прегледај ја целата библиотека со филмови</string>
   <string name="library_full_browse_title_series">Прегледај ја целата библиотека со серии</string>
+  <string name="library_full_browse_category_movies">Сите филмови</string>
+  <string name="library_full_browse_category_series">Сите серии</string>
   <string name="library_lens_continue">Продолжи со гледање</string>
   <string name="library_lens_favorites">Зачувани омилени</string>
   <string name="library_lens_fresh_movies">Најнови филмови</string>

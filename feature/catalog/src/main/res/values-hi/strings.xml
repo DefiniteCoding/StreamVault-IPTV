@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">वर्तमान प्रदाता में %1$d शीर्षक उपलब्ध</string>
   <string name="library_full_browse_title_movies">पूरी फ़िल्म लाइब्रेरी ब्राउज़ करें</string>
   <string name="library_full_browse_title_series">पूरी सीरीज़ लाइब्रेरी ब्राउज़ करें</string>
+  <string name="library_full_browse_category_movies">सभी फ़िल्में</string>
+  <string name="library_full_browse_category_series">सभी सीरीज़</string>
   <string name="library_lens_continue">देखना जारी रखें</string>
   <string name="library_lens_favorites">सहेजे गए पसंदीदा</string>
   <string name="library_lens_fresh_movies">सबसे नई फ़िल्में</string>

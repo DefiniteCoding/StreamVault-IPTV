@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">目前供應商提供 %1$d 個標題</string>
   <string name="library_full_browse_title_movies">瀏覽完整電影庫</string>
   <string name="library_full_browse_title_series">瀏覽完整影集庫</string>
+  <string name="library_full_browse_category_movies">全部電影</string>
+  <string name="library_full_browse_category_series">全部影集</string>
   <string name="library_lens_continue">繼續觀看</string>
   <string name="library_lens_favorites">已儲存的收藏</string>
   <string name="library_lens_fresh_movies">最新電影</string>

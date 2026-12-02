@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">当前提供商中有 %1$d 个可用条目</string>
   <string name="library_full_browse_title_movies">浏览完整电影库</string>
   <string name="library_full_browse_title_series">浏览完整剧集库</string>
+  <string name="library_full_browse_category_movies">全部电影</string>
+  <string name="library_full_browse_category_series">全部剧集</string>
   <string name="library_lens_continue">继续观看</string>
   <string name="library_lens_favorites">已保存的收藏</string>
   <string name="library_lens_fresh_movies">最新电影</string>

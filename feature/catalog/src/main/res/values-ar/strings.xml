@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">%1$d عنوانًا متاحًا لدى المزوّد الحالي</string>
   <string name="library_full_browse_title_movies">تصفّح مكتبة الأفلام الكاملة</string>
   <string name="library_full_browse_title_series">تصفح مكتبة المسلسلات الكاملة</string>
+  <string name="library_full_browse_category_movies">كل الأفلام</string>
+  <string name="library_full_browse_category_series">كل المسلسلات</string>
   <string name="library_lens_continue">متابعة المشاهدة</string>
   <string name="library_lens_favorites">المفضلة المحفوظة</string>
   <string name="library_lens_fresh_movies">أحدث الأفلام</string>

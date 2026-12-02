@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">%1$d tituj të disponueshëm te ofruesi aktual</string>
   <string name="library_full_browse_title_movies">Shfleto bibliotekën e plotë të filmave</string>
   <string name="library_full_browse_title_series">Shfleto bibliotekën e plotë të serialeve</string>
+  <string name="library_full_browse_category_movies">Të gjitha filmat</string>
+  <string name="library_full_browse_category_series">Të gjitha serialet</string>
   <string name="library_lens_continue">Vazhdo shikimin</string>
   <string name="library_lens_favorites">Të preferuarat e ruajtura</string>
   <string name="library_lens_fresh_movies">Filmat më të rinj</string>
