@@ -66,6 +66,7 @@ import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.LocalBrowseVisuals
+import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.design.requestFocusSafely
@@ -336,17 +337,20 @@ private fun ColumnScope.PremiumDialogScrollableBody(
                 if (scrollHint != null) Modifier.stepScrollOnDpad(scrollState, coroutineScope) else Modifier
             )
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fadeWhenMoreContentVertically(scrollState, ScrollFadeHeight)
-                .verticalScroll(scrollState)
-        ) {
-            Column(
-                modifier = Modifier.padding(DialogBodyFocusBleed),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                content = content
-            )
+        // Scroll a focused control clear of the fade, so the fade never covers the control being acted on.
+        ProvideClearOfFadeBringIntoView(ScrollFadeHeight) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fadeWhenMoreContentVertically(scrollState, ScrollFadeHeight)
+                    .verticalScroll(scrollState)
+            ) {
+                Column(
+                    modifier = Modifier.padding(DialogBodyFocusBleed),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = content
+                )
+            }
         }
 
         if (!scrollHint.isNullOrBlank() && (canScrollUp || canScrollDown)) {

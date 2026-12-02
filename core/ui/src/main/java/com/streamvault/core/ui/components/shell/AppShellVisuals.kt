@@ -1,5 +1,6 @@
 package com.streamvault.core.ui.components.shell
 
+import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
 import com.streamvault.core.ui.layout.AdaptiveRow
 
 import androidx.compose.foundation.layout.FlowRow
@@ -467,33 +468,36 @@ private fun TopNavigationBar(
                     )
                 }
             }
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .glassSurface(tier, CircleShape)
-                    .then(downProperties)
-                    // Inside the glass so the pill background stays solid and only the tabs fade.
-                    .fadeWhenMoreContent(scrollState, edgeInset = 0.dp, fadeWidth = TopNavFadeWidth)
-                    .horizontalScroll(scrollState)
-                    // Inside the scroll so the first and last pills keep room for their focus scale and ring.
-                    .padding(horizontal = spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(spacing.xs)
-            ) {
-                tabs.forEach { destination ->
-                    val requester = focusRequesters.getOrPut(destination.id) { FocusRequester() }
-                    TopNavigationButton(
-                        destination = destination,
-                        selected = currentDestinationId.startsWith(destination.id),
-                        colors = pillColors,
-                        focusRequester = requester,
-                        onClick = {
-                            if (!currentDestinationId.startsWith(destination.id)) {
-                                onDestinationSelected(destination.id)
+            // A focused tab is scrolled clear of the fade at the pill edge instead of being drawn under it.
+            ProvideClearOfFadeBringIntoView(TopNavFadeWidth) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .glassSurface(tier, CircleShape)
+                        .then(downProperties)
+                        // Inside the glass so the pill background stays solid and only the tabs fade.
+                        .fadeWhenMoreContent(scrollState, edgeInset = 0.dp, fadeWidth = TopNavFadeWidth)
+                        .horizontalScroll(scrollState)
+                        // Inside the scroll so the first and last pills keep room for their focus scale and ring.
+                        .padding(horizontal = spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs)
+                ) {
+                    tabs.forEach { destination ->
+                        val requester = focusRequesters.getOrPut(destination.id) { FocusRequester() }
+                        TopNavigationButton(
+                            destination = destination,
+                            selected = currentDestinationId.startsWith(destination.id),
+                            colors = pillColors,
+                            focusRequester = requester,
+                            onClick = {
+                                if (!currentDestinationId.startsWith(destination.id)) {
+                                    onDestinationSelected(destination.id)
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }
