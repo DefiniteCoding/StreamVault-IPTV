@@ -41,6 +41,7 @@ fun TvOutlinedTextField(
     maxLines: Int = Int.MAX_VALUE,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    supportingText: @Composable (() -> Unit)? = null,
     colors: @Composable (containerFocused: Boolean) -> TextFieldColors,
 ) {
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -91,6 +92,7 @@ fun TvOutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             label = label,
+            supportingText = supportingText,
             singleLine = singleLine,
             minLines = minLines,
             maxLines = maxLines,
