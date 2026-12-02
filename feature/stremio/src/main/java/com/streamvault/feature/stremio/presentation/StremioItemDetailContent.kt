@@ -35,6 +35,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -152,6 +154,8 @@ private fun StremioItemDetailContent(
         if (selectedSeason !in seasons) selectedSeason = seasons.firstOrNull()
     }
     val listState = rememberLazyListState()
+    val findStreamsFocus = remember { FocusRequester() }
+    var initialFocusDone by remember { mutableStateOf(false) }
     FocusSafeLazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().padding(vertical = 8.dp),
@@ -217,7 +221,18 @@ private fun StremioItemDetailContent(
             item(key = "movie-streams") {
                 // The hero above is not focusable; focus returning to this first control scrolls it back into view.
                 Box(Modifier.scrollListToTopOnFocus(listState)) {
-                    TvPrimaryButton(onClick = onLoadMovieStreams, enabled = !state.replayOriginUnavailable) {
+                    // Once: the item leaves and re-enters composition as the list scrolls, which must not pull focus back.
+                    LaunchedEffect(Unit) {
+                        if (!initialFocusDone) {
+                            initialFocusDone = true
+                            runCatching { findStreamsFocus.requestFocus() }
+                        }
+                    }
+                    TvPrimaryButton(
+                        onClick = onLoadMovieStreams,
+                        modifier = Modifier.focusRequester(findStreamsFocus),
+                        enabled = !state.replayOriginUnavailable
+                    ) {
                         Text(stringResource(R.string.stremio_item_find_streams))
                     }
                 }
