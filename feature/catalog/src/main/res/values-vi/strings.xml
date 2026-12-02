@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">Có %1$d tựa trong nhà cung cấp hiện tại</string>
   <string name="library_full_browse_title_movies">Duyệt toàn bộ thư viện phim</string>
   <string name="library_full_browse_title_series">Duyệt toàn bộ thư viện series</string>
+  <string name="library_full_browse_category_movies">Tất cả phim</string>
+  <string name="library_full_browse_category_series">Tất cả phim bộ</string>
   <string name="library_lens_continue">Tiếp tục xem</string>
   <string name="library_lens_favorites">Mục yêu thích đã lưu</string>
   <string name="library_lens_fresh_movies">Phim mới nhất</string>

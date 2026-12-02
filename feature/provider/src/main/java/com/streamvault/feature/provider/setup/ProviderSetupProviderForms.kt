@@ -259,8 +259,6 @@ internal fun ProviderFormContent(
                     onUsernameChange = onUsernameChange,
                     password = password,
                     onPasswordChange = onPasswordChange,
-                    name = name,
-                    onNameChange = onNameChange,
                     quickConnectCode = quickConnectCode,
                     onQuickConnectRequest = onQuickConnectRequest,
                     onLogin = onLoginJellyfin

@@ -201,8 +201,6 @@ internal fun JellyfinProviderSetupForm(
     onUsernameChange: (String) -> Unit,
     password: String,
     onPasswordChange: (String) -> Unit,
-    name: String,
-    onNameChange: (String) -> Unit,
     quickConnectCode: String,
     onQuickConnectRequest: () -> Unit,
     onLogin: () -> Unit
@@ -214,8 +212,6 @@ internal fun JellyfinProviderSetupForm(
         onUsernameChange = onUsernameChange,
         password = password,
         onPasswordChange = onPasswordChange,
-        name = name,
-        onNameChange = onNameChange,
         quickConnectCode = quickConnectCode,
         onQuickConnectRequest = onQuickConnectRequest,
         isEditing = uiState.isEditing

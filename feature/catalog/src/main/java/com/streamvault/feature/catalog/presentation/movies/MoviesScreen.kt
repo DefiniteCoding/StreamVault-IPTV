@@ -970,7 +970,7 @@ private fun MoviesVodContent(
         onLoadMore = onLoadMore
     )
     val categoryTitle = when (uiState.selectedCategory) {
-        uiState.fullLibraryCategoryKey -> stringResource(R.string.library_full_browse_title_movies)
+        uiState.fullLibraryCategoryKey -> stringResource(R.string.library_full_browse_category_movies)
         VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY -> traktWatchlistLabel
         VodBrowseDefaults.TRAKT_TRENDING_MOVIES_CATEGORY -> traktTrendingLabel
         VodBrowseDefaults.TRAKT_POPULAR_MOVIES_CATEGORY -> traktPopularLabel

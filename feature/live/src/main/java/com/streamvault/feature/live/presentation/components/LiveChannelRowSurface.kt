@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.presentation.components
 
+import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalAppTypeTokens
 import androidx.compose.ui.res.stringResource
@@ -152,7 +153,7 @@ fun LiveChannelRowSurface(
                 }
             }
             if (!isLocked && !isReorderMode && channel.isFavorite) {
-                Box(modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(4.dp)).padding(4.dp)) {
+                Box(modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(Color.Black.copy(alpha = BadgeScrimAlpha), RoundedCornerShape(4.dp)).padding(4.dp)) {
                     Icon(imageVector = Icons.Filled.Star, contentDescription = null, tint = AppColors.MediaWarning, modifier = Modifier.size(11.dp))
                 }
             }

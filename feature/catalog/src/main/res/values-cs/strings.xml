@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">%1$d titulů je k dispozici u aktuálního poskytovatele</string>
   <string name="library_full_browse_title_movies">Procházet celou knihovnu filmů</string>
   <string name="library_full_browse_title_series">Procházet celou knihovnu seriálů</string>
+  <string name="library_full_browse_category_movies">Všechny filmy</string>
+  <string name="library_full_browse_category_series">Všechny seriály</string>
   <string name="library_lens_continue">Pokračovat ve sledování</string>
   <string name="library_lens_favorites">Uložené oblíbené</string>
   <string name="library_lens_fresh_movies">Nejnovější filmy</string>

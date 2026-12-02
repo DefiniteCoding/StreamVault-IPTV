@@ -17,7 +17,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
@@ -91,6 +90,8 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.components.dialogs.premiumDialogFieldBackdrops
 import com.streamvault.core.ui.components.inputFieldColors
 import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.player.PlayerRenderSurfaceType
@@ -504,6 +505,10 @@ private fun GridPlayerCell(
     )
 }
 
+// The grid is black whatever the theme (it frames video), so the ring is the over-video focus token: the plain focus
+// color is near-black in light themes and would vanish against the slots.
+internal val MultiViewSlotFill = Color(0xFF111111)
+
 @Composable
 private fun PlayerCell(
     slot: MultiViewSlot?,
@@ -514,6 +519,7 @@ private fun PlayerCell(
     onFocused: () -> Unit
 ) {
     val showBorder = isFocused && showSelectionBorder
+    val ring = AppColors.FocusOverVideo
 
     TvClickableSurface(
         onClick = onClick,
@@ -525,16 +531,19 @@ private fun PlayerCell(
             border = Border(
                 border = androidx.compose.foundation.BorderStroke(
                     width = if (showBorder) 4.dp else 0.dp,
-                    color = if (showBorder) Color.White else Color.Transparent
+                    color = if (showBorder) ring else Color.Transparent
                 )
             ),
-            focusedBorder = Border.None,
+            // The temporary selection border above fades out after a few seconds; real focus keeps its own ring.
+            focusedBorder = Border(
+                border = androidx.compose.foundation.BorderStroke(width = 4.dp, color = ring)
+            ),
             pressedBorder = Border.None
         ),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color(0xFF111111),
+            containerColor = MultiViewSlotFill,
             contentColor = Color.White,
-            focusedContainerColor = Color(0xFF111111)
+            focusedContainerColor = MultiViewSlotFill
         ),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(4.dp))
     ) {
@@ -889,7 +898,7 @@ private fun ReplaceSlotDialog(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
-                        LazyColumn(
+                        FocusSafeLazyColumn(
                             modifier = Modifier.height(320.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
@@ -920,7 +929,7 @@ private fun ReplaceSlotDialog(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
-                        LazyColumn(
+                        FocusSafeLazyColumn(
                             modifier = Modifier.height(320.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {

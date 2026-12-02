@@ -35,8 +35,6 @@ internal fun JellyfinProviderForm(
     onUsernameChange: (String) -> Unit,
     password: String,
     onPasswordChange: (String) -> Unit,
-    name: String,
-    onNameChange: (String) -> Unit,
     quickConnectCode: String,
     onQuickConnectRequest: () -> Unit,
     isEditing: Boolean
@@ -115,11 +113,6 @@ internal fun JellyfinProviderForm(
             onValueChange = onPasswordChange,
             placeholder = stringResource(R.string.setup_password),
             isPassword = true
-        )
-        ProviderTextField(
-            value = name,
-            onValueChange = onNameChange,
-            placeholder = stringResource(R.string.setup_name_placeholder)
         )
     }
 }

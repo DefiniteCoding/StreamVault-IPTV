@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">Διαθέσιμοι %1$d τίτλοι στον τρέχοντα πάροχο</string>
   <string name="library_full_browse_title_movies">Περιήγηση σε όλη τη βιβλιοθήκη ταινιών</string>
   <string name="library_full_browse_title_series">Περιήγηση στην πλήρη βιβλιοθήκη σειρών</string>
+  <string name="library_full_browse_category_movies">Όλες οι ταινίες</string>
+  <string name="library_full_browse_category_series">Όλες οι σειρές</string>
   <string name="library_lens_continue">Συνέχεια προβολής</string>
   <string name="library_lens_favorites">Αποθηκευμένα Αγαπημένα</string>
   <string name="library_lens_fresh_movies">Νεότερες ταινίες</string>

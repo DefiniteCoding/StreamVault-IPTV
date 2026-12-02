@@ -274,6 +274,8 @@
   <string name="library_full_browse_subtitle">%1$d titles available in the current provider</string>
   <string name="library_full_browse_title_movies">Browse Full Movie Library</string>
   <string name="library_full_browse_title_series">Browse Full Series Library</string>
+  <string name="library_full_browse_category_movies">All Movies</string>
+  <string name="library_full_browse_category_series">All Series</string>
   <string name="library_lens_continue">Continue Watching</string>
   <string name="library_lens_favorites">Saved Favorites</string>
   <string name="library_lens_fresh_movies">Newest Movies</string>

@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">%1$d títulos disponíveis no provedor atual</string>
   <string name="library_full_browse_title_movies">Navegue pela biblioteca completa de filmes</string>
   <string name="library_full_browse_title_series">Navegar na biblioteca de séries completas</string>
+  <string name="library_full_browse_category_movies">Todos os filmes</string>
+  <string name="library_full_browse_category_series">Todas as séries</string>
   <string name="library_lens_continue">Continuar assistindo</string>
   <string name="library_lens_favorites">Favoritos salvos</string>
   <string name="library_lens_fresh_movies">Filmes mais recentes</string>

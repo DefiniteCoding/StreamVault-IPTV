@@ -996,7 +996,7 @@ private fun SeriesVodContent(
         onLoadMore = onLoadMore
     )
     val categoryTitle = when (uiState.selectedCategory) {
-        uiState.fullLibraryCategoryKey -> stringResource(R.string.library_full_browse_title_series)
+        uiState.fullLibraryCategoryKey -> stringResource(R.string.library_full_browse_category_series)
         VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY -> traktWatchlistLabel
         VodBrowseDefaults.TRAKT_TRENDING_SERIES_CATEGORY -> traktTrendingLabel
         VodBrowseDefaults.TRAKT_POPULAR_SERIES_CATEGORY -> traktPopularLabel

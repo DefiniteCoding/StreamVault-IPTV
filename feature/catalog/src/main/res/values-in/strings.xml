@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">%1$d judul tersedia di penyedia saat ini</string>
   <string name="library_full_browse_title_movies">Telusuri Perpustakaan Film Lengkap</string>
   <string name="library_full_browse_title_series">Jelajahi Perpustakaan Seri Lengkap</string>
+  <string name="library_full_browse_category_movies">Semua Film</string>
+  <string name="library_full_browse_category_series">Semua Serial</string>
   <string name="library_lens_continue">Lanjutkan Menonton</string>
   <string name="library_lens_favorites">Favorit Tersimpan</string>
   <string name="library_lens_fresh_movies">Film Terbaru</string>

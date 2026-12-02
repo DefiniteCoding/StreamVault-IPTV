@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">%1$d titluri disponibile în furnizorul actual</string>
   <string name="library_full_browse_title_movies">Răsfoiți biblioteca completă de filme</string>
   <string name="library_full_browse_title_series">Răsfoiți biblioteca completă a seriei</string>
+  <string name="library_full_browse_category_movies">Toate filmele</string>
+  <string name="library_full_browse_category_series">Toate serialele</string>
   <string name="library_lens_continue">Continuați vizionarea</string>
   <string name="library_lens_favorites">Favorite salvate</string>
   <string name="library_lens_fresh_movies">Cele mai noi filme</string>

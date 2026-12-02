@@ -47,7 +47,6 @@ internal fun ProviderTextField(
     var hasInputFocus by remember { mutableStateOf(false) }
     var acceptsInput by remember(isTelevisionDevice) { mutableStateOf(!isTelevisionDevice) }
     var pendingInputActivation by remember { mutableStateOf(false) }
-    var editBaselineValue by remember { mutableStateOf(value) }
     var fieldValue by remember {
         mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
     }
@@ -73,9 +72,6 @@ internal fun ProviderTextField(
     }
 
     fun activateInput() {
-        if (!acceptsInput) {
-            editBaselineValue = value
-        }
         if (!isTelevisionDevice) {
             acceptsInput = true
             inputFocusRequester.requestFocus()
@@ -197,14 +193,9 @@ internal fun ProviderTextField(
                     }
                     val cursor = fieldValue.selection.end
                     when (event.nativeKeyEvent.keyCode) {
+                        // Typed text is already committed on every keystroke. Back leaves edit mode and keeps it:
+                        // a silent revert would discard what the user just entered.
                         android.view.KeyEvent.KEYCODE_BACK -> {
-                            fieldValue = TextFieldValue(
-                                text = editBaselineValue,
-                                selection = TextRange(editBaselineValue.length)
-                            )
-                            if (editBaselineValue != value) {
-                                onValueChange(editBaselineValue)
-                            }
                             acceptsInput = false
                             pendingInputActivation = false
                             keyboardController?.hide()

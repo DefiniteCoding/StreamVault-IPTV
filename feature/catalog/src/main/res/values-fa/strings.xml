@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">%1$d عنوان در سرویس‌دهنده فعلی موجود است</string>
   <string name="library_full_browse_title_movies">مرور کل کتابخانه فیلم</string>
   <string name="library_full_browse_title_series">مرور کل کتابخانه سریال</string>
+  <string name="library_full_browse_category_movies">همه فیلم‌ها</string>
+  <string name="library_full_browse_category_series">همه سریال‌ها</string>
   <string name="library_lens_continue">ادامه تماشا</string>
   <string name="library_lens_favorites">موارد دلخواه ذخیره‌شده</string>
   <string name="library_lens_fresh_movies">جدیدترین فیلم‌ها</string>

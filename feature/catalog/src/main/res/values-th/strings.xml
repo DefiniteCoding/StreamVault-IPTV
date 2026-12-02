@@ -234,6 +234,8 @@
   <string name="library_full_browse_subtitle">มี %1$d เรื่องในผู้ให้บริการปัจจุบัน</string>
   <string name="library_full_browse_title_movies">เรียกดูคลังภาพยนตร์ทั้งหมด</string>
   <string name="library_full_browse_title_series">เรียกดูคลังซีรีส์ทั้งหมด</string>
+  <string name="library_full_browse_category_movies">ภาพยนตร์ทั้งหมด</string>
+  <string name="library_full_browse_category_series">ซีรีส์ทั้งหมด</string>
   <string name="library_lens_continue">ดูต่อ</string>
   <string name="library_lens_favorites">รายการโปรดที่บันทึกไว้</string>
   <string name="library_lens_fresh_movies">ภาพยนตร์มาใหม่</string>
