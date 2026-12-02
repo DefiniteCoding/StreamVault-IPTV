@@ -38,6 +38,7 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.interaction.TvPrimaryButton
 import com.streamvault.core.ui.design.browse.OnSurface
 import com.streamvault.core.ui.design.browse.OnSurfaceDim
 import com.streamvault.core.ui.design.browse.Primary
@@ -157,10 +158,9 @@ fun LiveCompactGuideProgramDialog(
                                 firstButtonFocusRequester.requestFocus()
                             }
                         }
-                        TvButton(
+                        TvPrimaryButton(
                             onClick = onWatchLive,
-                            modifier = Modifier.fillMaxWidth().focusRequester(firstButtonFocusRequester),
-                            scale = ButtonDefaults.scale(focusedScale = 1f)
+                            modifier = Modifier.fillMaxWidth().focusRequester(firstButtonFocusRequester)
                         ) { Text(labels.watchLive) }
                     }
                     if (onAdjustEpgMatch != null && labels.adjustEpgMatch != null) item {
