@@ -1025,7 +1025,7 @@ fun LiveHomeScreen(
                             .fillMaxHeight()
                     ) {
                         LiveChannelResultsHeader(
-                            heading = displayedCategory?.name ?: if (hasBlockedCategorySearch) {
+                            heading = displayedCategory?.localizedName() ?: if (hasBlockedCategorySearch) {
                                 stringResource(R.string.home_locked_short)
                             } else {
                                 stringResource(R.string.home_all_channels)
