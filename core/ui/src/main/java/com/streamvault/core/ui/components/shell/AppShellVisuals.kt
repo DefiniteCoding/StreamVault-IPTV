@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -94,6 +95,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.Border
@@ -318,33 +320,53 @@ private val TopNavFadeWidth = 32.dp
 private val TopNavIconSize = 18.dp
 // Same height as a tab: titleSmall line height (20) plus xs padding above and below.
 private val TopNavSearchPillSize = 36.dp
-// How far the brand scrim runs under the tab pill, so the hard right edge of its gradient is hidden behind it.
-private val TopNavScrimTabOverlap = 40.dp
+// Brand scrim shape: an ellipse centred on the screen's top edge, so it starts flush with the edge and fades out
+// smoothly on the right and bottom instead of ending on a rectangle's hard sides.
+private val TopNavScrimCenterX = 120.dp
+private val TopNavScrimRadiusX = 340.dp
+private val TopNavScrimRadiusY = 96.dp
+// Inner share of the radius that stays near-opaque. Covers the mark and most of the search pill. The vertical radius
+// stops above the first content row title so that text is never dimmed.
+private const val TopNavScrimPlateau = 0.7f
 
 /**
  * Fades the canvas in behind the brand mark and search pill so the logo keeps its contrast while rows scroll under
  * the bar. The tab pill is opaque glass and needs nothing. Limited to this region on purpose: a full-width gradient
  * cost about 1.1 ms of GPU p50 when measured on the TV, this one covers a fraction of the pixels. Drawn in the
  * draw phase with no layer, and it is not focusable.
+ *
+ * The receiver must sit at the bar's top-start corner; [topInset] and [startInset] are the distances from there to
+ * the screen's top and start edges.
  */
-private fun Modifier.brandScrim(canvas: Color, extraEnd: Dp, topInset: Dp, bottomInset: Dp, startInset: Dp): Modifier =
+private fun Modifier.brandScrim(canvas: Color, topInset: Dp, startInset: Dp): Modifier =
     drawWithCache {
-        val top = -topInset.toPx()
-        val left = -startInset.toPx()
-        val width = size.width + startInset.toPx() + extraEnd.toPx()
-        val height = size.height + topInset.toPx() + bottomInset.toPx()
-        val brush = Brush.verticalGradient(
+        val radiusY = TopNavScrimRadiusY.toPx()
+        val scaleX = TopNavScrimRadiusX.toPx() / radiusY
+        val isRtl = layoutDirection == LayoutDirection.Rtl
+        val centerX = if (isRtl) {
+            size.width + startInset.toPx() - TopNavScrimCenterX.toPx()
+        } else {
+            -startInset.toPx() + TopNavScrimCenterX.toPx()
+        }
+        val center = Offset(centerX, -topInset.toPx())
+        val brush = Brush.radialGradient(
             colorStops = arrayOf(
-                0f to canvas.copy(alpha = 0.97f),
-                // The mark sits in the lower 85% of the rect, so stay near-opaque there and fade only below it.
-                0.85f to canvas.copy(alpha = 0.9f),
+                0f to canvas.copy(alpha = 0.92f),
+                TopNavScrimPlateau to canvas.copy(alpha = 0.92f),
                 1f to Color.Transparent
             ),
-            startY = top,
-            endY = top + height
+            center = center,
+            radius = radiusY
         )
         onDrawBehind {
-            drawRect(brush = brush, topLeft = Offset(left, top), size = Size(width, height))
+            // The gradient is circular, so stretch it horizontally around its centre to get the ellipse.
+            withTransform({ scale(scaleX = scaleX, scaleY = 1f, pivot = center) }) {
+                drawRect(
+                    brush = brush,
+                    topLeft = Offset(center.x - radiusY, center.y),
+                    size = Size(radiusY * 2f, radiusY)
+                )
+            }
         }
     }
 
@@ -425,19 +447,15 @@ private fun TopNavigationBar(
         if (brand != null) {
             val canvas = BrowseColors.current.canvas
             Box(
+                // Fills the bar's height so its top is the bar's top, which the scrim measures its insets from.
                 modifier = if (brandScrim) {
-                    // Covers the search pill and the gaps around it.
-                    val searchWidth = if (search != null) TopBarHeight + spacing.sm else 0.dp
-                    Modifier.brandScrim(
-                        canvas = canvas,
-                        extraEnd = spacing.sm + searchWidth + TopNavScrimTabOverlap,
-                        topInset = spacing.md,
-                        bottomInset = spacing.sm,
-                        startInset = spacing.md
-                    )
+                    Modifier
+                        .fillMaxHeight()
+                        .brandScrim(canvas = canvas, topInset = spacing.md, startInset = spacing.md)
                 } else {
                     Modifier
-                }
+                },
+                contentAlignment = Alignment.CenterStart
             ) { brand() }
         }
         // One focus group for the search pill and the tabs, so entering from anywhere lands on the active item.
