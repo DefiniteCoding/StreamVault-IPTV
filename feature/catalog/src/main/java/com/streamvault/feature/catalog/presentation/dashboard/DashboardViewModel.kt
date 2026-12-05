@@ -29,6 +29,10 @@ import com.streamvault.domain.repository.MovieRepository
 import com.streamvault.domain.repository.PlaybackHistoryRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.repository.SeriesRepository
+import com.streamvault.feature.catalog.presentation.series.HeroSeriesResolver
+import com.streamvault.feature.catalog.presentation.movies.HeroMovieResolver
+import com.streamvault.feature.catalog.presentation.components.toVodHeroModel
+import com.streamvault.feature.catalog.presentation.components.VodHeroModel
 import com.streamvault.domain.usecase.ContinueWatchingResult
 import com.streamvault.domain.usecase.ContinueWatchingScope
 import com.streamvault.domain.usecase.GetContinueWatching
@@ -982,6 +986,28 @@ class DashboardViewModel @Inject constructor(
 
     private fun showUserMessage(messageRes: Int) {
         _uiState.value = _uiState.value.copy(userMessage = appContext.getString(messageRes))
+    }
+
+    private val heroMovieResolver = HeroMovieResolver(movieRepository)
+    private val heroSeriesResolver = HeroSeriesResolver(seriesRepository)
+
+    /** [target] with its full local row, and one provider details call when the backdrop or plot is missing. */
+    internal suspend fun resolveHomeHero(target: HomeHeroTarget): VodHeroModel = when (target) {
+        is HomeHeroTarget.FreshMovie -> heroMovieResolver.resolve(target.movie).toVodHeroModel()
+        is HomeHeroTarget.FreshSeries -> heroSeriesResolver.resolve(target.series).toVodHeroModel()
+        is HomeHeroTarget.Resume -> {
+            val history = target.history
+            val movie = if (history.contentType == ContentType.MOVIE || history.contentType == ContentType.VOD) {
+                movieRepository.getMovie(history.contentId)
+            } else {
+                null
+            }
+            when {
+                target.series != null -> heroSeriesResolver.resolve(target.series).toVodHeroModel()
+                movie != null -> heroMovieResolver.resolve(movie).toVodHeroModel()
+                else -> target.placeholderModel()
+            }
+        }
     }
 
     fun userMessageShown() {

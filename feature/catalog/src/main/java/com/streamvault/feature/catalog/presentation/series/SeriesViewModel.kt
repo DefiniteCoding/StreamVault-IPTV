@@ -854,11 +854,9 @@ class SeriesViewModel @Inject constructor(
         }
     }
 
-    /**
-     * The hero's view of [series]: the full local row, which has the plot the shelf projection leaves out. Series
-     * details also pull every episode, so nothing is requested from the provider here.
-     */
-    suspend fun resolveHeroSeries(series: Series): Series = seriesRepository.getSeriesById(series.id) ?: series
+    private val heroSeriesResolver = HeroSeriesResolver(seriesRepository)
+
+    suspend fun resolveHeroSeries(series: Series): Series = heroSeriesResolver.resolve(series)
 
     fun loadMorePreviewRows() {
         if (_uiState.value.hasMorePreviewRows && !_uiState.value.isLoadingPreviewRows) {

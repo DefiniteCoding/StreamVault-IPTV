@@ -50,6 +50,19 @@ class VodHeroMappingTest {
     }
 
     @Test
+    fun `hero keeps a backdrop and drops a blank one`() {
+        assertThat(Movie(id = 1, name = "A", backdropUrl = "https://img/b.jpg").toVodHeroModel().backdropUrl)
+            .isEqualTo("https://img/b.jpg")
+        assertThat(Series(id = 2, name = "B", backdropUrl = "  ").toVodHeroModel().backdropUrl).isNull()
+    }
+
+    @Test
+    fun `a placeholder category name is not shown as the kicker`() {
+        assertThat(Movie(id = 1, name = "A", categoryName = "Category 163").toVodHeroModel().kicker).isEmpty()
+        assertThat(Series(id = 2, name = "B", categoryName = "Crime").toVodHeroModel().kicker).isEqualTo("Crime")
+    }
+
+    @Test
     fun `movie hero falls back to the release date year`() {
         val hero = Movie(id = 1, name = "Title", releaseDate = "2020-01-01").toVodHeroModel()
 

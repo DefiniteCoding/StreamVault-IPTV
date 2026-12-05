@@ -16,7 +16,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.streamvault.feature.catalog.presentation.components.heroEdgeBleed
+import com.streamvault.core.ui.components.shell.LocalTopBarContentInset
+import com.streamvault.core.ui.components.shell.LocalTopBarDownTarget
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.*
 import androidx.compose.ui.layout.ContentScale
@@ -91,9 +95,9 @@ import com.streamvault.feature.catalog.presentation.components.VodClassicCategor
 import com.streamvault.feature.catalog.presentation.components.VodClassicContentHeader
 import com.streamvault.feature.catalog.presentation.components.VodClassicSplitLayout
 import com.streamvault.feature.catalog.presentation.components.VodFilterRow
-import com.streamvault.feature.catalog.presentation.components.VodFocusHero
+import com.streamvault.feature.catalog.presentation.components.VodHero
+import com.streamvault.feature.catalog.presentation.components.withCategoryName
 import com.streamvault.feature.catalog.presentation.components.rememberHeroDetails
-import com.streamvault.feature.catalog.presentation.components.rememberHeroItem
 import com.streamvault.feature.catalog.presentation.components.toVodHeroModel
 import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
 import com.streamvault.core.ui.design.FocusRestoreHost
@@ -192,13 +196,21 @@ fun SeriesScreen(
             com.streamvault.core.navigation.AppDestination.Series,
             stringResource(R.string.nav_series),
             null,
-            CatalogNavigationChrome.TopBar,
+            CatalogNavigationChrome.TopBarOverlay,
             true,
             true,
             false
         ) {
+        val topInset = LocalTopBarContentInset.current
+        // The floating bar's Down key needs an explicit target; it falls through when nothing carries the requester.
+        val downTarget = LocalTopBarDownTarget.current
+        DisposableEffect(downTarget) {
+            downTarget.requester = initialContentFocusRequester
+            onDispose { downTarget.requester = null }
+        }
         if (uiState.isReorderMode && uiState.reorderCategory != null) {
             ReorderTopBar(
+                modifier = Modifier.padding(top = topInset),
                 categoryName = uiState.reorderCategory!!.name,
                 onSave = { viewModel.saveReorder() },
                 onCancel = { viewModel.exitCategoryReorderMode() },
@@ -250,6 +262,7 @@ fun SeriesScreen(
         } else {
             SeriesVodContent(
                 uiState = uiState,
+                topInset = topInset,
                 selectedFilterType = uiState.selectedLibraryFilterType,
                 onSelectedFilterTypeChange = viewModel::setSelectedLibraryFilterType,
                 selectedSortBy = uiState.selectedLibrarySortBy,
@@ -388,6 +401,7 @@ fun SeriesScreen(
 @Composable
 private fun SeriesVodContent(
     uiState: SeriesUiState,
+    topInset: Dp,
     onContinueWatchingRemove: (PlaybackHistory) -> Unit,
     onContinueWatchingMarkWatched: (PlaybackHistory) -> Unit,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
@@ -487,10 +501,9 @@ private fun SeriesVodContent(
     val heroSeries = remember(freshSeries, topRatedSeries, favoriteSeries, isSeriesLocked) {
         firstUnlockedHeroTitle(listOf(freshSeries, topRatedSeries, favoriteSeries), isSeriesLocked)
     }
-    val focusedHeroSeries = remember { mutableStateOf<Series?>(null) }
-    val onPosterFocused = remember(isSeriesLocked) {
-        { series: Series -> if (!isSeriesLocked(series)) focusedHeroSeries.value = series }
-    }
+    val featuredSeries = uiState.featured?.candidate?.series?.takeUnless(isSeriesLocked)
+    val heroTitle = featuredSeries ?: heroSeries
+    val hasHero = heroTitle != null
     val openProtectedCategory: (Category) -> Unit = onProtectedCategoryClick
     val browseCategoryKeys = remember(uiState.categoryKeys, uiState.providerCategories, uiState.categories, uiState.favoriteCategoryKey) {
         buildList {
@@ -606,6 +619,7 @@ private fun SeriesVodContent(
     }
 
     if (uiState.vodViewMode == VodViewMode.CLASSIC) {
+        Box(Modifier.fillMaxSize().padding(top = topInset)) {
         SeriesVodClassicContent(
             uiState = uiState,
             selectedFilterType = selectedFilterType,
@@ -631,6 +645,7 @@ private fun SeriesVodContent(
             onMoveReorderItemDown = onMoveReorderItemDown,
             initialFocusRequester = initialFocusRequester
         )
+        }
         return
     }
 
@@ -650,58 +665,47 @@ private fun SeriesVodContent(
         FocusSafeLazyColumn(
             state = previewListState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 28.dp - FocusOverflowPadding),
+            // The hero reaches under the floating bar by itself; without one the rows start below it.
+            contentPadding = PaddingValues(
+                top = if (hasHero) 0.dp else topInset - FocusOverflowPadding,
+                bottom = 28.dp - FocusOverflowPadding
+            ),
+            topClearance = topInset,
+            edgeBleed = if (hasHero) heroEdgeBleed() else 0.dp,
             content = pinKeeper.counting {
-            uiState.featured?.let { featured ->
+            heroTitle?.let { title ->
                 item(key = "hero") {
-                    com.streamvault.feature.catalog.presentation.components.VodHeroStrip(
-                        title = featured.candidate.title,
-                        subtitle = featured.episode?.let { stringResource(R.string.continue_watching_season_episode, it.seasonNumber, it.episodeNumber) }
-                            ?: stringResource(when (featured.mode) {
-                                com.streamvault.domain.model.VodFeaturedMode.LATEST_RELEASE -> R.string.featured_latest
-                                com.streamvault.domain.model.VodFeaturedMode.RECENTLY_ADDED -> R.string.featured_updated
-                                com.streamvault.domain.model.VodFeaturedMode.RANDOM -> R.string.featured_random
-                                com.streamvault.domain.model.VodFeaturedMode.FOR_YOU -> R.string.featured_for_you
-                                com.streamvault.domain.model.VodFeaturedMode.UP_NEXT -> R.string.featured_up_next
-                                else -> R.string.featured_continue
-                            }),
-                        actionLabel = stringResource(if (featured.episode != null) R.string.featured_up_next
-                            else if (featured.history != null) R.string.player_resume else R.string.featured_details),
-                        focusRequester = initialFocusRequester,
-                        onClick = {
-                            val episode = featured.episode
-                            val history = featured.history
-                            if (episode != null && history != null) onFeaturedPlay(history.copy(
-                                id = 0, contentId = episode.id, contentType = ContentType.SERIES_EPISODE,
-                                seriesId = featured.candidate.id, title = episode.titleOrCode(), streamUrl = episode.streamUrl,
-                                remoteContentId = null, remoteSeriesId = null,
-                                resumePositionMs = episode.watchProgress, totalDurationMs = episode.durationSeconds.toLong() * 1000,
-                                seasonNumber = episode.seasonNumber, episodeNumber = episode.episodeNumber,
-                                watchedStatus = com.streamvault.domain.model.PlaybackWatchedStatus.IN_PROGRESS,
-                            )) else if (history != null) onFeaturedPlay(history)
-                            else featured.candidate.series?.let(onSeriesClick)
+                    val shown = rememberHeroDetails(title, onResolveHero) ?: title
+                    val featured = uiState.featured?.takeIf { featuredSeries != null }
+                    val episode = featured?.episode
+                    val history = featured?.history
+                    VodHero(
+                        model = shown.toVodHeroModel().withCategoryName(shown.categoryId?.let { categoryNamer(VodCategoryKey.provider(it)) }),
+                        actionLabel = stringResource(
+                            when {
+                                episode != null -> R.string.featured_up_next
+                                history != null -> R.string.player_resume
+                                else -> R.string.featured_details
+                            }
+                        ),
+                        onActionClick = {
+                            when {
+                                isSeriesLocked(shown) -> onProtectedSeriesClick(shown)
+                                episode != null && history != null -> onFeaturedPlay(history.copy(
+                                    id = 0, contentId = episode.id, contentType = ContentType.SERIES_EPISODE,
+                                    seriesId = featured.candidate.id, title = episode.titleOrCode(), streamUrl = episode.streamUrl,
+                                    remoteContentId = null, remoteSeriesId = null,
+                                    resumePositionMs = episode.watchProgress, totalDurationMs = episode.durationSeconds.toLong() * 1000,
+                                    seasonNumber = episode.seasonNumber, episodeNumber = episode.episodeNumber,
+                                    watchedStatus = com.streamvault.domain.model.PlaybackWatchedStatus.IN_PROGRESS,
+                                ))
+                                history != null -> onFeaturedPlay(history)
+                                else -> onSeriesClick(shown)
+                            }
                         },
+                        topInset = topInset,
+                        actionModifier = Modifier.focusRequester(initialFocusRequester)
                     )
-                }
-            }
-            // Upstream's featured card owns the top slot while its mode is not Hidden; our focus hero fills it otherwise.
-            if (uiState.featured == null) {
-                item(key = "hero") {
-                    val shown = rememberHeroDetails(
-                        rememberHeroItem(focusedHeroSeries, heroSeries),
-                        onResolveHero
-                    )
-                    if (shown != null) {
-                        VodFocusHero(
-                            model = shown.toVodHeroModel(),
-                            actionLabel = stringResource(R.string.continue_watching_menu_open_details),
-                            onActionClick = {
-                                if (isSeriesLocked(shown)) onProtectedSeriesClick(shown) else onSeriesClick(shown)
-                            },
-                            modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
-                            actionFocusRequester = initialFocusRequester
-                        )
-                    }
                 }
             }
             item(key = "actions") {
@@ -794,7 +798,7 @@ private fun SeriesVodContent(
                         }
                     },
                     modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
-                    firstActionFocusRequester = initialFocusRequester.takeIf { uiState.featured == null && heroSeries == null }
+                    firstActionFocusRequester = initialFocusRequester.takeIf { !hasHero }
                 )
             }
             if (continueWatching.isNotEmpty()) {
@@ -829,7 +833,6 @@ private fun SeriesVodContent(
                         items = favoriteSeries,
                         onSeeAll = { onSelectCategory(uiState.favoriteCategoryKey) },
                         keySelector = { it.id },
-                        onItemFocused = onPosterFocused
                     ) { series ->
                         val isLocked = isSeriesLocked(series)
                         SeriesCard(
@@ -865,7 +868,6 @@ private fun SeriesVodContent(
                     focusPinOnEnter = pinKeeper.shouldFocus(categoryKey.value),
                     onPinFocused = pinKeeper::consume,
                     keySelector = { it.id },
-                    onItemFocused = onPosterFocused
                 ) { series ->
                     val isLocked = isSeriesLocked(series)
                     SeriesCard(
@@ -884,7 +886,6 @@ private fun SeriesVodContent(
                         items = freshSeries,
                         onSeeAll = null,
                         keySelector = { it.id },
-                        onItemFocused = onPosterFocused
                     ) { series ->
                         val isLocked = isSeriesLocked(series)
                         SeriesCard(
@@ -903,7 +904,6 @@ private fun SeriesVodContent(
                         items = topRatedSeries,
                         onSeeAll = null,
                         keySelector = { it.id },
-                        onItemFocused = onPosterFocused
                     ) { series ->
                         val isLocked = isSeriesLocked(series)
                         SeriesCard(
@@ -937,7 +937,6 @@ private fun SeriesVodContent(
                     focusPinOnEnter = pinKeeper.shouldFocus(categoryKey.value),
                     onPinFocused = pinKeeper::consume,
                     keySelector = { it.id },
-                    onItemFocused = onPosterFocused
                 ) { series ->
                     val isLocked = isSeriesLocked(series)
                     SeriesCard(
@@ -1027,6 +1026,7 @@ private fun SeriesVodContent(
         columns = GridCells.Adaptive(minSize = 136.dp),
         modifier = Modifier
             .fillMaxSize()
+            .padding(top = topInset)
             .onPreviewKeyEvent { event ->
                 if (uiState.isReorderMode && event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
                     if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {

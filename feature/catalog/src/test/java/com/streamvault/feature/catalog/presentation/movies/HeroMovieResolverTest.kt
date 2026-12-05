@@ -22,17 +22,26 @@ class HeroMovieResolverTest {
     private val repository = mock<MovieRepository>()
     private val resolver = HeroMovieResolver(repository, dwellMs)
 
-    private fun movie(plot: String? = null, providerId: Long = 7L) =
-        Movie(id = 1L, name = "Title", plot = plot, providerId = providerId)
+    private fun movie(plot: String? = null, providerId: Long = 7L, backdropUrl: String? = null) =
+        Movie(id = 1L, name = "Title", plot = plot, providerId = providerId, backdropUrl = backdropUrl)
 
     @Test
-    fun localRowWithAPlotIsReturnedWithoutAProviderCall() = runTest {
-        val local = movie(plot = "Saved plot")
+    fun localRowWithAPlotAndBackdropIsReturnedWithoutAProviderCall() = runTest {
+        val local = movie(plot = "Saved plot", backdropUrl = "https://img/b.jpg")
         whenever(repository.getMovie(1L)).thenReturn(local)
 
         assertThat(resolver.resolve(movie())).isEqualTo(local)
 
         verify(repository, never()).getMovieDetails(7L, 1L, null)
+    }
+
+    @Test
+    fun missingBackdropIsFetchedEvenWhenThePlotIsSaved() = runTest {
+        val enriched = movie(plot = "Saved plot", backdropUrl = "https://img/b.jpg")
+        whenever(repository.getMovie(1L)).thenReturn(movie(plot = "Saved plot"))
+        whenever(repository.getMovieDetails(7L, 1L, null)).thenReturn(Result.Success(enriched))
+
+        assertThat(resolver.resolve(movie()).backdropUrl).isEqualTo("https://img/b.jpg")
     }
 
     @Test
