@@ -363,4 +363,5 @@
     <string name="tv_input_setup_choose_source_title">Vyberte zdroj</string>
     <string name="tv_input_setup_source_current">Aktuálny</string>
     <string name="tv_input_setup_done">Hotovo</string>
+    <string name="exit_press_back_again">Opätovným stlačením tlačidla Späť aplikáciu ukončíte</string>
 </resources>

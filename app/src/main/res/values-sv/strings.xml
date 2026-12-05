@@ -311,4 +311,5 @@
     <string name="tv_input_setup_choose_source_title">Välj en källa</string>
     <string name="tv_input_setup_source_current">Nuvarande</string>
     <string name="tv_input_setup_done">Klart</string>
+    <string name="exit_press_back_again">Tryck på tillbaka igen för att avsluta</string>
 </resources>

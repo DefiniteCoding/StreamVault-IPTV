@@ -310,4 +310,5 @@
     <string name="tv_input_setup_choose_source_title">Quelle auswählen</string>
     <string name="tv_input_setup_source_current">Aktuell</string>
     <string name="tv_input_setup_done">Fertig</string>
+    <string name="exit_press_back_again">Zum Beenden erneut „Zurück“ drücken</string>
 </resources>

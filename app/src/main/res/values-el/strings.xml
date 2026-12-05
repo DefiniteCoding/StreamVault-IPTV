@@ -310,4 +310,5 @@
     <string name="tv_input_setup_choose_source_title">Επιλέξτε πηγή</string>
     <string name="tv_input_setup_source_current">Τρέχουσα</string>
     <string name="tv_input_setup_done">Τέλος</string>
+    <string name="exit_press_back_again">Πατήστε ξανά πίσω για έξοδο</string>
 </resources>

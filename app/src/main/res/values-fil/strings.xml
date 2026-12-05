@@ -363,4 +363,5 @@
     <string name="tv_input_setup_choose_source_title">Pumili ng source</string>
     <string name="tv_input_setup_source_current">Kasalukuyan</string>
     <string name="tv_input_setup_done">Tapos na</string>
+    <string name="exit_press_back_again">Pindutin muli ang back para lumabas</string>
 </resources>

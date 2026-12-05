@@ -310,4 +310,5 @@
     <string name="tv_input_setup_choose_source_title">Valitse lähde</string>
     <string name="tv_input_setup_source_current">Nykyinen</string>
     <string name="tv_input_setup_done">Valmis</string>
+    <string name="exit_press_back_again">Poistu painamalla takaisin uudelleen</string>
 </resources>
