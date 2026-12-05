@@ -55,7 +55,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
@@ -118,7 +117,6 @@ import com.streamvault.core.ui.design.BrowseFocusSpec as FocusSpec
 import com.streamvault.core.ui.design.LocalAppShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
-import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.interaction.rememberTvInteractionSounds
 import com.streamvault.core.ui.layout.isPortraitLayout
@@ -583,36 +581,6 @@ private fun Modifier.pillFocusRing(color: Color, isFocused: () -> Boolean): Modi
                 style = stroke
             )
         }
-    }
-}
-
-@Composable
-fun AppTopBarCloseAction(
-    onClick: () -> Unit,
-    contentDescription: String,
-    modifier: Modifier = Modifier
-) {
-    TvIconButton(
-        onClick = onClick,
-        modifier = modifier,
-        colors = androidx.tv.material3.IconButtonDefaults.colors(
-            containerColor = Color.Transparent,
-            focusedContainerColor = BrowseColors.Brand.copy(alpha = 0.18f),
-            contentColor = BrowseColors.TextSecondary,
-            focusedContentColor = BrowseColors.TextPrimary
-        ),
-        border = androidx.tv.material3.IconButtonDefaults.border(
-            focusedBorder = Border(
-                border = BorderStroke(FocusSpec.BorderWidth, BrowseColors.Focus),
-                shape = BrowseShapes.Control
-            )
-        )
-    ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-            contentDescription = contentDescription,
-            modifier = Modifier.size(18.dp)
-        )
     }
 }
 
