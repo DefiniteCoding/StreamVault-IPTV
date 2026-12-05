@@ -415,6 +415,9 @@ val MoreContentFadeHeight = 32.dp
  *
  * A list that scrolls under a floating bar passes the bar's height as [topClearance]: a focused row is then kept
  * below the bar and not only below the fade.
+ *
+ * [edgeBleed] widens the list (and its clip) by that much on each side while the rows keep their width and position,
+ * so an item can draw edge to edge across a parent that pads its content.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -425,6 +428,7 @@ fun FocusSafeLazyColumn(
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     fadeHeight: Dp = MoreContentFadeHeight,
     topClearance: Dp = 0.dp,
+    edgeBleed: Dp = 0.dp,
     content: LazyListScope.() -> Unit
 ) {
     val direction = LocalLayoutDirection.current
@@ -437,11 +441,11 @@ fun FocusSafeLazyColumn(
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
         LazyColumn(
             // The ring room beside the rows is bled out of the layout, so the rows keep their width and position.
-            modifier = modifier.bleed(start = FocusOverflowPadding, end = FocusOverflowPadding, vertical = 0.dp).then(
+            modifier = modifier.bleed(start = FocusOverflowPadding + edgeBleed, end = FocusOverflowPadding + edgeBleed, vertical = 0.dp).then(
                 if (fadeHeight > 0.dp) Modifier.fadeWhenMoreContentVertically(state, fadeHeight) else Modifier
             ),
             state = state,
-            contentPadding = contentPadding.withFocusOverflow(direction, horizontal = FocusOverflowPadding),
+            contentPadding = contentPadding.withFocusOverflow(direction, horizontal = FocusOverflowPadding + edgeBleed),
             verticalArrangement = verticalArrangement,
             content = content
         )

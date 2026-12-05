@@ -15,7 +15,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.streamvault.feature.catalog.presentation.components.heroEdgeBleed
+import com.streamvault.core.ui.components.shell.LocalTopBarContentInset
+import com.streamvault.core.ui.components.shell.LocalTopBarDownTarget
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.*
 import androidx.compose.ui.layout.ContentScale
@@ -90,9 +94,9 @@ import com.streamvault.feature.catalog.presentation.components.VodClassicCategor
 import com.streamvault.feature.catalog.presentation.components.VodClassicContentHeader
 import com.streamvault.feature.catalog.presentation.components.VodClassicSplitLayout
 import com.streamvault.feature.catalog.presentation.components.VodFilterRow
-import com.streamvault.feature.catalog.presentation.components.VodFocusHero
+import com.streamvault.feature.catalog.presentation.components.VodHero
+import com.streamvault.feature.catalog.presentation.components.withCategoryName
 import com.streamvault.feature.catalog.presentation.components.rememberHeroDetails
-import com.streamvault.feature.catalog.presentation.components.rememberHeroItem
 import com.streamvault.feature.catalog.presentation.components.toVodHeroModel
 import com.streamvault.feature.catalog.presentation.components.VodSectionHeader
 import com.streamvault.core.ui.design.FocusRestoreHost
@@ -123,6 +127,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun MoviesScreen(
     onMovieClick: (Movie) -> Unit,
+    onPlayMovie: (Movie) -> Unit,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     onContinueWatchingOpenDetails: (PlaybackHistory) -> Unit,
     scaffold: CatalogScaffoldContent,
@@ -190,13 +195,21 @@ fun MoviesScreen(
             com.streamvault.core.navigation.AppDestination.Movies,
             stringResource(R.string.nav_movies),
             null,
-            CatalogNavigationChrome.TopBar,
+            CatalogNavigationChrome.TopBarOverlay,
             true,
             true,
             false
         ) {
+        val topInset = LocalTopBarContentInset.current
+        // The floating bar's Down key needs an explicit target; it falls through when nothing carries the requester.
+        val downTarget = LocalTopBarDownTarget.current
+        DisposableEffect(downTarget) {
+            downTarget.requester = initialContentFocusRequester
+            onDispose { downTarget.requester = null }
+        }
         if (uiState.isReorderMode && uiState.reorderCategory != null) {
             ReorderTopBar(
+                modifier = Modifier.padding(top = topInset),
                 categoryName = uiState.reorderCategory!!.name,
                 onSave = { viewModel.saveReorder() },
                 onCancel = { viewModel.exitCategoryReorderMode() },
@@ -255,6 +268,8 @@ fun MoviesScreen(
                 searchQuery = uiState.searchQuery,
                 onSearchQueryChange = viewModel::setSearchQuery,
                 onMovieClick = onMovieClick,
+                onPlayMovie = onPlayMovie,
+                topInset = topInset,
                 onContinueWatchingPlay = onContinueWatchingPlay,
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onContinueWatchingMenu = ContinueWatchingMenuActions(
@@ -397,6 +412,8 @@ private fun MoviesVodContent(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onMovieClick: (Movie) -> Unit,
+    onPlayMovie: (Movie) -> Unit,
+    topInset: Dp,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     onRequestContinueWatchingRemoval: (PlaybackHistory) -> Unit,
     onContinueWatchingMenu: ContinueWatchingMenuActions,
@@ -485,10 +502,10 @@ private fun MoviesVodContent(
     val heroMovie = remember(freshMovies, topRatedMovies, favoriteMovies, isMovieLocked) {
         firstUnlockedHeroTitle(listOf(freshMovies, topRatedMovies, favoriteMovies), isMovieLocked)
     }
-    val focusedHeroMovie = remember { mutableStateOf<Movie?>(null) }
-    val onPosterFocused = remember(isMovieLocked) {
-        { movie: Movie -> if (!isMovieLocked(movie)) focusedHeroMovie.value = movie }
-    }
+    val featuredHistory = uiState.featured?.history
+    val featuredMovie = uiState.featured?.candidate?.movie?.takeUnless(isMovieLocked)
+    val heroTitle = featuredMovie ?: heroMovie
+    val hasHero = heroTitle != null
     val openProtectedCategory: (Category) -> Unit = onProtectedCategoryClick
     val browseCategoryKeys = remember(uiState.categoryKeys, uiState.providerCategories, uiState.categories, uiState.favoriteCategoryKey) {
         buildList {
@@ -604,6 +621,7 @@ private fun MoviesVodContent(
     }
 
     if (uiState.vodViewMode == VodViewMode.CLASSIC) {
+        Box(Modifier.fillMaxSize().padding(top = topInset)) {
         MoviesVodClassicContent(
             uiState = uiState,
             selectedFilterType = selectedFilterType,
@@ -628,6 +646,7 @@ private fun MoviesVodContent(
             onMoveReorderItemDown = onMoveReorderItemDown,
             initialFocusRequester = initialFocusRequester
         )
+        }
         return
     }
 
@@ -647,49 +666,31 @@ private fun MoviesVodContent(
         FocusSafeLazyColumn(
             state = previewListState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 28.dp - FocusOverflowPadding),
+            // The hero reaches under the floating bar by itself; without one the rows start below it.
+            contentPadding = PaddingValues(
+                top = if (hasHero) 0.dp else topInset - FocusOverflowPadding,
+                bottom = 28.dp - FocusOverflowPadding
+            ),
+            topClearance = topInset,
+            edgeBleed = if (hasHero) heroEdgeBleed() else 0.dp,
             content = pinKeeper.counting {
-            uiState.featured?.let { featured ->
+            heroTitle?.let { title ->
                 item(key = "hero") {
-                    com.streamvault.feature.catalog.presentation.components.VodHeroStrip(
-                        title = featured.candidate.title,
-                        subtitle = featured.episode?.let { stringResource(R.string.continue_watching_season_episode, it.seasonNumber, it.episodeNumber) }
-                            ?: stringResource(when (featured.mode) {
-                                com.streamvault.domain.model.VodFeaturedMode.LATEST_RELEASE -> R.string.featured_latest
-                                com.streamvault.domain.model.VodFeaturedMode.RECENTLY_ADDED -> R.string.featured_added
-                                com.streamvault.domain.model.VodFeaturedMode.RANDOM -> R.string.featured_random
-                                com.streamvault.domain.model.VodFeaturedMode.FOR_YOU -> R.string.featured_for_you
-                                com.streamvault.domain.model.VodFeaturedMode.UP_NEXT -> R.string.featured_up_next
-                                else -> R.string.featured_continue
-                            }),
-                        actionLabel = stringResource(if (featured.episode != null) R.string.featured_up_next
-                            else if (featured.history != null) R.string.player_resume else R.string.featured_details),
-                        focusRequester = initialFocusRequester,
-                        onClick = {
-                            featured.history?.let(onContinueWatchingPlay)
-                                ?: featured.candidate.movie?.let(onMovieClick)
+                    val shown = rememberHeroDetails(title, onResolveHero) ?: title
+                    val resume = featuredHistory?.takeIf { featuredMovie != null }
+                    VodHero(
+                        model = shown.toVodHeroModel().withCategoryName(shown.categoryId?.let { categoryNamer(VodCategoryKey.provider(it)) }),
+                        actionLabel = stringResource(if (resume != null) R.string.player_resume else R.string.movie_detail_play),
+                        onActionClick = {
+                            when {
+                                isMovieLocked(shown) -> onProtectedMovieClick(shown)
+                                resume != null -> onContinueWatchingPlay(resume)
+                                else -> onPlayMovie(shown)
+                            }
                         },
+                        topInset = topInset,
+                        actionModifier = Modifier.focusRequester(initialFocusRequester)
                     )
-                }
-            }
-            // Upstream's featured card owns the top slot while its mode is not Hidden; our focus hero fills it otherwise.
-            if (uiState.featured == null) {
-                item(key = "hero") {
-                    val shown = rememberHeroDetails(
-                        rememberHeroItem(focusedHeroMovie, heroMovie),
-                        onResolveHero
-                    )
-                    if (shown != null) {
-                        VodFocusHero(
-                            model = shown.toVodHeroModel(),
-                            actionLabel = stringResource(R.string.continue_watching_menu_open_details),
-                            onActionClick = {
-                                if (isMovieLocked(shown)) onProtectedMovieClick(shown) else onMovieClick(shown)
-                            },
-                            modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
-                            actionFocusRequester = initialFocusRequester
-                        )
-                    }
                 }
             }
             item(key = "actions") {
@@ -782,7 +783,7 @@ private fun MoviesVodContent(
                         }
                     },
                     modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
-                    firstActionFocusRequester = initialFocusRequester.takeIf { uiState.featured == null && heroMovie == null }
+                    firstActionFocusRequester = initialFocusRequester.takeIf { !hasHero }
                 )
             }
             if (continueWatching.isNotEmpty()) {
@@ -801,7 +802,6 @@ private fun MoviesVodContent(
                     items = favoriteMovies,
                     onSeeAll = { onSelectCategory(uiState.favoriteCategoryKey) },
                     keySelector = { it.id },
-                    onItemFocused = onPosterFocused
                 ) { movie ->
                         val isLocked = isMovieLocked(movie)
                         MovieCard(
@@ -839,7 +839,6 @@ private fun MoviesVodContent(
                     focusPinOnEnter = pinKeeper.shouldFocus(categoryKey.value),
                     onPinFocused = pinKeeper::consume,
                     keySelector = { it.id },
-                    onItemFocused = onPosterFocused
                 ) { movie ->
                     val isLocked = isMovieLocked(movie)
                     MovieCard(
@@ -858,7 +857,6 @@ private fun MoviesVodContent(
                     items = freshMovies,
                     onSeeAll = null,
                     keySelector = { it.id },
-                    onItemFocused = onPosterFocused
                 ) { movie ->
                         val isLocked = isMovieLocked(movie)
                         MovieCard(
@@ -877,7 +875,6 @@ private fun MoviesVodContent(
                     items = topRatedMovies,
                     onSeeAll = null,
                     keySelector = { it.id },
-                    onItemFocused = onPosterFocused
                 ) { movie ->
                         val isLocked = isMovieLocked(movie)
                         MovieCard(
@@ -911,7 +908,6 @@ private fun MoviesVodContent(
                     focusPinOnEnter = pinKeeper.shouldFocus(categoryKey.value),
                     onPinFocused = pinKeeper::consume,
                     keySelector = { it.id },
-                    onItemFocused = onPosterFocused
                 ) { movie ->
                     val isLocked = isMovieLocked(movie)
                     MovieCard(
@@ -1001,6 +997,7 @@ private fun MoviesVodContent(
         columns = GridCells.Adaptive(minSize = 136.dp),
         modifier = Modifier
             .fillMaxSize()
+            .padding(top = topInset)
             .onPreviewKeyEvent { event ->
                 if (uiState.isReorderMode && event.nativeKeyEvent.action == android.view.KeyEvent.ACTION_DOWN) {
                     if (event.nativeKeyEvent.keyCode == android.view.KeyEvent.KEYCODE_BACK) {

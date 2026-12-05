@@ -219,7 +219,8 @@ data class VodHeroModel(
     val kicker: String,
     val metadata: List<String>,
     val plot: String,
-    val posterUrl: String?
+    val posterUrl: String?,
+    val backdropUrl: String?
 )
 
 // Provider genre fields are comma or slash separated lists; the hero shows the first.
@@ -236,6 +237,16 @@ internal fun heroMetadata(rating: Float, year: String?, genre: String?): List<St
     year?.takeIf { it.isNotBlank() },
     firstGenre(genre)
 )
+
+// Sync stores "Category <id>" on a title when the provider list gave no category name, so the label is not a name.
+private val PlaceholderCategoryName = Regex("""Category \d+""")
+
+internal fun heroKicker(categoryName: String?): String =
+    categoryName.orEmpty().trim().takeUnless { PlaceholderCategoryName.matches(it) }.orEmpty()
+
+/** The kicker from the category the screen already names for its shelves, when it has one. */
+fun VodHeroModel.withCategoryName(name: String?): VodHeroModel =
+    if (name.isNullOrBlank()) this else copy(kicker = name)
 
 // Parental levels 1 and 2 lock adult or protected titles until their category is unlocked. Level 3 hides them from
 // the category list instead, so nothing reaches a title-level check.
@@ -254,46 +265,25 @@ internal fun isVodTitleLocked(
 internal fun <T : Any> firstUnlockedHeroTitle(rows: List<List<T>>, isLocked: (T) -> Boolean): T? =
     rows.firstNotNullOfOrNull { row -> row.firstOrNull { !isLocked(it) } }
 
-// The shelf rows load a slim projection with no backdrop and no plot, and the provider list API carries no backdrop
-// for movies, so the poster is the only artwork every title has.
+// The shelf rows load a slim projection with no backdrop and no plot. The hero resolves the full row (and one provider
+// details call) for its single title, so the backdrop is optional and the poster is the fallback artwork.
 fun Movie.toVodHeroModel() = VodHeroModel(
     title = name,
-    kicker = categoryName.orEmpty(),
+    kicker = heroKicker(categoryName),
     metadata = heroMetadata(rating, year ?: releaseYear(releaseDate), genre),
     plot = plot.orEmpty().trim(),
-    posterUrl = posterUrl?.takeIf { it.isNotBlank() }
+    posterUrl = posterUrl?.takeIf { it.isNotBlank() },
+    backdropUrl = backdropUrl?.takeIf { it.isNotBlank() }
 )
 
 fun Series.toVodHeroModel() = VodHeroModel(
     title = name,
-    kicker = categoryName.orEmpty(),
+    kicker = heroKicker(categoryName),
     metadata = heroMetadata(rating, releaseYear(releaseDate), genre),
     plot = plot.orEmpty().trim(),
-    posterUrl = posterUrl?.takeIf { it.isNotBlank() }
+    posterUrl = posterUrl?.takeIf { it.isNotBlank() },
+    backdropUrl = backdropUrl?.takeIf { it.isNotBlank() }
 )
-
-private const val HeroFollowDebounceMs = 250L
-private val HeroHeight = 240.dp
-private val HeroPosterHeight = 208.dp
-private val HeroPosterWidth = 139.dp
-
-/**
- * The item the hero shows: the last focused one, once focus has rested for [HeroFollowDebounceMs], so a fast D-pad
- * run does not reload artwork per card. [fallback] shows until something has been focused. [focused] is read only
- * here, so a focus move recomposes the hero and nothing above it.
- */
-@OptIn(FlowPreview::class)
-@Composable
-fun <T : Any> rememberHeroItem(focused: State<T?>, fallback: T?): T? {
-    val shown = remember { mutableStateOf<T?>(null) }
-    LaunchedEffect(focused) {
-        snapshotFlow { focused.value }
-            .filterNotNull()
-            .debounce(HeroFollowDebounceMs)
-            .collect { shown.value = it }
-    }
-    return shown.value ?: fallback
-}
 
 /**
  * [item] enriched by [resolve] (a local row lookup, possibly a provider call). Shows [item] at once and swaps in the
@@ -306,97 +296,6 @@ fun <T : Any> rememberHeroDetails(item: T?, resolve: suspend (T) -> T): T? =
         value = item
         if (item != null) value = resolve(item)
     }.value
-
-/** Opaque theme surface with the title on the start side and its poster on the end side: no scrim, no overdraw. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun VodFocusHero(
-    model: VodHeroModel,
-    actionLabel: String,
-    onActionClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    actionFocusRequester: FocusRequester? = null
-) {
-    val type = LocalAppTypeTokens.current
-    // The hero is taller than its button, so the default focus scroll reveals only the button and leaves the top of
-    // the panel clipped. Asking for the whole hero (padding included) keeps it fully visible while its button is focused.
-    val heroInView = remember { BringIntoViewRequester() }
-    val scope = rememberCoroutineScope()
-    // The requester comes first so the caller's padding stays inside the area it reveals.
-    Box(modifier = Modifier.bringIntoViewRequester(heroInView).then(modifier)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .height(HeroHeight)
-                .clip(BrowseShapes.Hero)
-                .background(AppColors.SurfaceElevated)
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                if (model.kicker.isNotBlank()) {
-                    Text(
-                        text = type.kicker(model.kicker),
-                        style = type.labelKicker,
-                        color = AppColors.TextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Text(
-                    text = model.title,
-                    style = MaterialTheme.typography.displaySmall,
-                    color = AppColors.TextPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (model.metadata.isNotEmpty()) {
-                    Text(
-                        text = model.metadata.joinToString("  \u00B7  "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppColors.TextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                // Two lines are always reserved so the plot arriving later does not move the title or the button.
-                Text(
-                    text = model.plot,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppColors.TextSecondary,
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                TvButton(
-                    onClick = onActionClick,
-                    modifier = Modifier
-                        .padding(top = 6.dp)
-                        .then(if (actionFocusRequester != null) Modifier.focusRequester(actionFocusRequester) else Modifier)
-                        .onFocusChanged { if (it.hasFocus) scope.launch { heroInView.bringIntoView() } },
-                    colors = browsePrimaryButtonColors()
-                ) {
-                    Text(text = actionLabel, style = MaterialTheme.typography.labelLarge)
-                }
-            }
-            if (model.posterUrl != null) {
-                AsyncImage(
-                    model = rememberCrossfadeImageModel(model.posterUrl),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(width = HeroPosterWidth, height = HeroPosterHeight)
-                        .clip(BrowseShapes.Artwork),
-                    contentScale = ContentScale.Crop
-                )
-            }
-        }
-    }
-}
 
 data class VodActionChip(
     val key: String,

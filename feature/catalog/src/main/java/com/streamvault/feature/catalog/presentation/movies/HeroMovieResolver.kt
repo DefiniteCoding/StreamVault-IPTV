@@ -6,9 +6,10 @@ import kotlinx.coroutines.delay
 
 /**
  * The hero's view of a movie: the full local row, plus one provider details call (saved by the repository) when the
- * plot is missing and focus stays put. The shelf rows load a slim projection without a plot.
+ * plot or backdrop is missing and the hero title stays put. The shelf rows load a slim projection without either.
  *
- * [resolve] is cancelled by its caller when focus moves on, so scrolling past a title costs no provider traffic.
+ * [resolve] is cancelled by its caller when the hero title changes, so a title replaced right away costs no provider
+ * traffic.
  */
 internal class HeroMovieResolver(
     private val movieRepository: MovieRepository,
@@ -19,7 +20,8 @@ internal class HeroMovieResolver(
 
     suspend fun resolve(movie: Movie): Movie {
         val local = movieRepository.getMovie(movie.id) ?: return movie
-        if (!local.plot.isNullOrBlank() || local.providerId <= 0L) return local
+        val complete = !local.plot.isNullOrBlank() && !local.backdropUrl.isNullOrBlank()
+        if (complete || local.providerId <= 0L) return local
         delay(dwellMs)
         if (!attempted.add(movie.id)) return local
         return movieRepository.getMovieDetails(local.providerId, movie.id).getOrNull() ?: local

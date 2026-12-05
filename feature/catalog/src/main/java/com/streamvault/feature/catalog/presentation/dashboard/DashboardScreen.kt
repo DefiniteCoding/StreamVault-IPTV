@@ -61,6 +61,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.streamvault.feature.catalog.presentation.components.heroEdgeBleed
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.Border
 import androidx.tv.material3.Button
@@ -135,6 +136,7 @@ fun DashboardScreen(
     onRecentChannelClick: (Channel, Long?) -> Unit,
     onFavoriteChannelClick: (Channel, Long?) -> Unit,
     onMovieClick: (Movie) -> Unit,
+    onPlayMovie: (Movie) -> Unit,
     onSeriesClick: (Series) -> Unit,
     onPlaybackHistoryClick: (PlaybackHistory) -> Unit,
     onOpenHistoryDetails: (PlaybackHistory) -> Unit,
@@ -162,10 +164,20 @@ fun DashboardScreen(
     }
 
     val orderedSections = rememberDashboardSections(uiState)
+    // The update notice owns the screen's one primary button, so the hero steps aside while it shows.
+    val heroTarget = remember(uiState.continueWatching, uiState.continueWatchingSeries, uiState.recentMovies, uiState.recentSeries, uiState.updateNotice) {
+        if (uiState.updateNotice != null) {
+            null
+        } else {
+            pickHomeHero(uiState.continueWatching, uiState.recentMovies, uiState.recentSeries) { history ->
+                uiState.continueWatchingSeries.presentedFor(history)
+            }
+        }
+    }
     // Rule 17: the update notice's primary button, else the first Continue Watching card, else the first
     // Recent Channels card. One requester serves one node, so a shelf only takes the role without a notice.
     val noticeHoldsInitialFocus = uiState.updateNotice != null
-    val initialFocusShelf = if (noticeHoldsInitialFocus) {
+    val initialFocusShelf = if (noticeHoldsInitialFocus || heroTarget != null) {
         null
     } else {
         orderedSections.firstOrNull { it in ContinueWatchingShelves }
@@ -173,7 +185,7 @@ fun DashboardScreen(
     }
     // Without a notice or one of those shelves no node carries the requester, so there is nothing to wait for.
     // While content loads a shelf may still arrive.
-    val hasInitialTarget = provider != null && (noticeHoldsInitialFocus || initialFocusShelf != null || uiState.isLoading)
+    val hasInitialTarget = provider != null && (noticeHoldsInitialFocus || heroTarget != null || initialFocusShelf != null || uiState.isLoading)
     var initialFocusRequested by remember { mutableStateOf(false) }
 
     // One shot per screen entry: wait until the target card is placed, or the list scrolls to an unfinished rect.
@@ -239,19 +251,7 @@ fun DashboardScreen(
                 }
                 return@scaffold
             }
-            val presentedSeriesFor: (PlaybackHistory) -> Series? = { history ->
-                val rawSeriesId = history.seriesId ?: history.contentId
-                if (
-                    history.contentType == com.streamvault.domain.model.ContentType.SERIES ||
-                    history.contentType == com.streamvault.domain.model.ContentType.SERIES_EPISODE
-                ) {
-                    uiState.continueWatchingSeries.firstOrNull { series ->
-                        series.rawSeriesIdsForNavigation().contains(rawSeriesId)
-                    }
-                } else {
-                    null
-                }
-            }
+            val presentedSeriesFor: (PlaybackHistory) -> Series? = { history -> uiState.continueWatchingSeries.presentedFor(history) }
             val onContinueWatchingItemClick: (PlaybackHistory) -> Unit = { history ->
                 presentedSeriesFor(history)?.let(onSeriesClick) ?: onPlaybackHistoryClick(history)
             }
@@ -267,12 +267,27 @@ fun DashboardScreen(
             // Rows scroll under the floating top bar, so a focused row is kept below it, not only below the fade.
             FocusSafeLazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                // The hero reaches under the floating bar by itself; without one the rows start below it.
                 contentPadding = PaddingValues(
-                    top = LocalTopBarContentInset.current - FocusOverflowPadding,
+                    top = if (heroTarget != null) 0.dp else LocalTopBarContentInset.current - FocusOverflowPadding,
                     bottom = 28.dp - FocusOverflowPadding
                 ),
-                topClearance = LocalTopBarContentInset.current
+                topClearance = LocalTopBarContentInset.current,
+                edgeBleed = if (heroTarget != null) heroEdgeBleed() else 0.dp
             ) {
+                heroTarget?.let { target ->
+                    item(key = "hero") {
+                        HomeHeroItem(
+                            target = target,
+                            resolve = viewModel::resolveHomeHero,
+                            topInset = LocalTopBarContentInset.current,
+                            actionModifier = initialFocusModifier,
+                            onResume = onPlaybackHistoryClick,
+                            onPlayMovie = onPlayMovie,
+                            onOpenSeries = onSeriesClick
+                        )
+                    }
+                }
                 item(key = "stremio_viewing") { stremioContent() }
                 if (uiState.isLoading && orderedSections.isEmpty()) {
                     item(key = "dashboard_loading") {
@@ -517,6 +532,13 @@ fun DashboardScreen(
             }
         )
     }
+}
+
+private fun List<Series>.presentedFor(history: PlaybackHistory): Series? {
+    val rawSeriesId = history.seriesId ?: history.contentId
+    val isSeriesHistory = history.contentType == com.streamvault.domain.model.ContentType.SERIES ||
+        history.contentType == com.streamvault.domain.model.ContentType.SERIES_EPISODE
+    return if (isSeriesHistory) firstOrNull { it.rawSeriesIdsForNavigation().contains(rawSeriesId) } else null
 }
 
 private fun Series.rawSeriesIdsForNavigation(): List<Long> =
