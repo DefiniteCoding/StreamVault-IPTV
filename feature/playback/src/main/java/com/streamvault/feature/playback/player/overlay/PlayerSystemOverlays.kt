@@ -1713,6 +1713,9 @@ fun NextEpisodeCountdownOverlay(
     modifier: Modifier = Modifier
 ) {
     val playNowFocusRequester = remember { FocusRequester() }
+    val cancelFocusRequester = remember { FocusRequester() }
+    val trackColor = BrowseColors.ControlContainer
+    val progressColor = AppColors.Brand
 
     LaunchedEffect(Unit) {
         playNowFocusRequester.requestFocusSafely(
@@ -1731,7 +1734,8 @@ fun NextEpisodeCountdownOverlay(
     Box(
         modifier = modifier
             .widthIn(max = 360.dp)
-            .background(Color.Black.copy(alpha = 0.90f), RoundedCornerShape(16.dp))
+            .background(AppColors.CanvasElevated, RoundedCornerShape(16.dp))
+            .focusGroup()
             .padding(20.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1739,7 +1743,7 @@ fun NextEpisodeCountdownOverlay(
             Text(
                 text = stringResource(R.string.player_up_next),
                 style = MaterialTheme.typography.labelMedium,
-                color = Primary,
+                color = AppColors.TextSecondary,
                 fontWeight = FontWeight.Bold
             )
 
@@ -1752,14 +1756,14 @@ fun NextEpisodeCountdownOverlay(
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(60.dp)) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         drawArc(
-                            color = Color.White.copy(alpha = 0.12f),
+                            color = trackColor,
                             startAngle = -90f,
                             sweepAngle = 360f,
                             useCenter = false,
                             style = Stroke(width = 4.dp.toPx())
                         )
                         drawArc(
-                            color = Primary,
+                            color = progressColor,
                             startAngle = -90f,
                             sweepAngle = animatedSweep,
                             useCenter = false,
@@ -1769,7 +1773,7 @@ fun NextEpisodeCountdownOverlay(
                     Text(
                         text = secondsRemaining.toString(),
                         style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
+                        color = AppColors.TextPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1783,7 +1787,7 @@ fun NextEpisodeCountdownOverlay(
                     Text(
                         text = episodeLabel,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
+                        color = AppColors.TextPrimary,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -1791,7 +1795,7 @@ fun NextEpisodeCountdownOverlay(
                     Text(
                         text = stringResource(R.string.player_auto_play_countdown, secondsRemaining),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                        color = AppColors.TextSecondary
                     )
                 }
 
@@ -1813,18 +1817,18 @@ fun NextEpisodeCountdownOverlay(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TvClickableSurface(
                     onClick = onPlayNow,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = Primary,
-                        focusedContainerColor = PrimaryLight
-                    ),
+                    shape = ClickableSurfaceDefaults.shape(resumePromptButtonShape),
+                    colors = resumePromptPrimaryColors(),
+                    border = selectableFocusBorder(resumePromptButtonShape),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.035f),
                     modifier = Modifier
                         .weight(1f)
                         .focusRequester(playNowFocusRequester)
+                        .focusProperties { right = cancelFocusRequester }
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_play_now),
-                        color = Color.White,
+                        color = BrowseColors.OnPrimary,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .padding(vertical = 10.dp)
@@ -1834,16 +1838,18 @@ fun NextEpisodeCountdownOverlay(
                 }
                 TvClickableSurface(
                     onClick = onCancel,
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
-                    colors = ClickableSurfaceDefaults.colors(
-                        containerColor = SurfaceElevated,
-                        focusedContainerColor = SurfaceHighlight
-                    ),
-                    modifier = Modifier.weight(1f)
+                    shape = ClickableSurfaceDefaults.shape(resumePromptButtonShape),
+                    colors = resumePromptSecondaryColors(),
+                    border = selectableFocusBorder(resumePromptButtonShape),
+                    scale = ClickableSurfaceDefaults.scale(focusedScale = 1.035f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(cancelFocusRequester)
+                        .focusProperties { left = playNowFocusRequester }
                 ) {
                     Text(
                         text = stringResource(R.string.player_auto_play_cancel),
-                        color = Color.White,
+                        color = AppColors.TextPrimary,
                         modifier = Modifier
                             .padding(vertical = 10.dp)
                             .fillMaxWidth(),
