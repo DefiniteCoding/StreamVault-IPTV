@@ -364,4 +364,5 @@
     <string name="tv_input_setup_choose_source_title">Pilih sumber</string>
     <string name="tv_input_setup_source_current">Semasa</string>
     <string name="tv_input_setup_done">Selesai</string>
+    <string name="exit_press_back_again">Tekan kembali sekali lagi untuk keluar</string>
 </resources>

@@ -363,4 +363,5 @@
     <string name="tv_input_setup_choose_source_title">स्रोत चुनें</string>
     <string name="tv_input_setup_source_current">वर्तमान</string>
     <string name="tv_input_setup_done">हो गया</string>
+    <string name="exit_press_back_again">बाहर निकलने के लिए वापस दोबारा दबाएं</string>
 </resources>

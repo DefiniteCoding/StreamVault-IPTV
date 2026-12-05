@@ -366,4 +366,5 @@
     <string name="tv_input_setup_choose_source_title">یک منبع انتخاب کنید</string>
     <string name="tv_input_setup_source_current">فعلی</string>
     <string name="tv_input_setup_done">تمام</string>
+    <string name="exit_press_back_again">برای خروج، دوباره بازگشت را فشار دهید</string>
 </resources>

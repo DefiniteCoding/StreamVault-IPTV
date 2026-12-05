@@ -310,4 +310,5 @@
     <string name="tv_input_setup_choose_source_title">Velg en kilde</string>
     <string name="tv_input_setup_source_current">Gjeldende</string>
     <string name="tv_input_setup_done">Ferdig</string>
+    <string name="exit_press_back_again">Trykk tilbake igjen for å avslutte</string>
 </resources>

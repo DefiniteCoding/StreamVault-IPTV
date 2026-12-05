@@ -311,4 +311,5 @@
     <string name="tv_input_setup_choose_source_title">ソースを選択</string>
     <string name="tv_input_setup_source_current">現在</string>
     <string name="tv_input_setup_done">完了</string>
+    <string name="exit_press_back_again">もう一度戻るを押すと終了します</string>
 </resources>

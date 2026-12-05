@@ -310,4 +310,5 @@
     <string name="tv_input_setup_choose_source_title">소스 선택</string>
     <string name="tv_input_setup_source_current">현재</string>
     <string name="tv_input_setup_done">완료</string>
+    <string name="exit_press_back_again">종료하려면 뒤로를 한 번 더 누르세요</string>
 </resources>

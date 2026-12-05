@@ -364,4 +364,5 @@
     <string name="tv_input_setup_choose_source_title">Choose a source</string>
     <string name="tv_input_setup_source_current">Current</string>
     <string name="tv_input_setup_done">Done</string>
+    <string name="exit_press_back_again">Press back again to exit</string>
 </resources>

@@ -310,4 +310,5 @@
     <string name="tv_input_setup_choose_source_title">Chọn nguồn</string>
     <string name="tv_input_setup_source_current">Hiện tại</string>
     <string name="tv_input_setup_done">Xong</string>
+    <string name="exit_press_back_again">Nhấn quay lại lần nữa để thoát</string>
 </resources>
