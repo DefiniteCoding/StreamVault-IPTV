@@ -50,6 +50,7 @@
   <string name="category_options_unlock">I-unlock ang Grupo</string>
   <string name="category_options_unpin">I-unpin ang Kategorya</string>
   <string name="category_pin">I-pin</string>
+  <string name="category_pinned">Naka-pin</string>
   <string name="category_see_all">Ipakita lahat</string>
   <string name="category_unpin">I-unpin</string>
   <string name="channel_action_hide">Itago ang channel na ito</string>

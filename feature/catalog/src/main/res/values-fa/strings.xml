@@ -50,6 +50,7 @@
   <string name="category_options_unlock">باز کردن قفل گروه</string>
   <string name="category_options_unpin">برداشتن سنجاق دسته‌بندی</string>
   <string name="category_pin">سنجاق</string>
+  <string name="category_pinned">سنجاق‌شده</string>
   <string name="category_see_all">مشاهده همه</string>
   <string name="category_unpin">برداشتن سنجاق</string>
   <string name="channel_action_hide">پنهان کردن این کانال</string>

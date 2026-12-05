@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Desbloquear grupo</string>
   <string name="category_options_unpin">Desafixar categoria</string>
   <string name="category_pin">Fixar</string>
+  <string name="category_pinned">Fixado</string>
   <string name="category_see_all">Ver tudo</string>
   <string name="category_unpin">Desafixar</string>
   <string name="channel_action_hide">Ocultar este canal</string>

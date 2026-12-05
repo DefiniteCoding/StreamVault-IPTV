@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Odblokuj grupę</string>
   <string name="category_options_unpin">Odepnij kategorię</string>
   <string name="category_pin">Przypnij</string>
+  <string name="category_pinned">Przypięte</string>
   <string name="category_see_all">Zobacz wszystko</string>
   <string name="category_unpin">Odepnij</string>
   <string name="channel_action_hide">Ukryj ten kanał</string>

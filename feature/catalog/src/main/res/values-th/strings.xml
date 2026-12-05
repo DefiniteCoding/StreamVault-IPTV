@@ -50,6 +50,7 @@
   <string name="category_options_unlock">ปลดล็อกกลุ่ม</string>
   <string name="category_options_unpin">เลิกปักหมุดหมวดหมู่</string>
   <string name="category_pin">ปักหมุด</string>
+  <string name="category_pinned">ปักหมุดแล้ว</string>
   <string name="category_see_all">ดูทั้งหมด</string>
   <string name="category_unpin">เลิกปักหมุด</string>
   <string name="channel_action_hide">ซ่อนช่องนี้</string>

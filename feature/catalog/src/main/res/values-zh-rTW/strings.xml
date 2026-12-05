@@ -50,6 +50,7 @@
   <string name="category_options_unlock">解鎖群組</string>
   <string name="category_options_unpin">取消釘選類別</string>
   <string name="category_pin">釘選</string>
+  <string name="category_pinned">已釘選</string>
   <string name="category_see_all">查看全部</string>
   <string name="category_unpin">取消釘選</string>
   <string name="channel_action_hide">隱藏此頻道</string>

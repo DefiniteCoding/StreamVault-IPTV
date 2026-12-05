@@ -15,26 +15,61 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Icon
+import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.interaction.TvClickableSurface
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.streamvault.feature.catalog.R
 import com.streamvault.core.ui.components.shell.AppSectionHeader
-import com.streamvault.core.ui.components.shell.AppSectionToggleAction
 import com.streamvault.core.ui.design.LocalAppSpacing
 
 // ׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬ Netflix-style horizontal category row ׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬׳³ג€™׳’ג‚¬ֲ׳’ג€ֲ¬
 
-/** The pin toggle sits beside "See all" in the header, so [onPinToggle] has no effect while [onSeeAll] is null. */
+/**
+ * The row ends with one split card: "See all", then "Pin" or "Unpin" (only with [onPinToggle]). Both are reached with
+ * plain Right, so vertical D-pad travel only crosses posters. The remote's Menu key is a shortcut to "See all" from
+ * any poster. A pinned row shows a non-focusable pin beside its title.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun <T : Any> CategoryRow(
@@ -44,6 +79,9 @@ fun <T : Any> CategoryRow(
     onSeeAll: (() -> Unit)? = null,
     onPinToggle: (() -> Unit)? = null,
     isPinned: Boolean = false,
+    // True once the screen has moved this row to its new section after a pin toggle: the row focuses its Pin half again.
+    focusPinOnEnter: Boolean = false,
+    onPinFocused: () -> Unit = {},
     keySelector: (T) -> Any,
     contentTypeSelector: ((T) -> Any?)? = null,
     // Reported when focus lands on an item's wrapper, which also covers focus inside the card.
@@ -56,53 +94,53 @@ fun <T : Any> CategoryRow(
     itemContent: @Composable (T) -> Unit
 ) {
     val resolvedContentTypeSelector: (T) -> Any? = contentTypeSelector ?: { null }
-    val seeAllFocusRequester = remember { FocusRequester() }
     val firstItemFocusRequester = remember { FocusRequester() }
+    val pinFocusRequester = remember { FocusRequester() }
+    val rowState = rememberLazyListState()
+    var firstItemSize by remember { mutableStateOf<IntSize?>(null) }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .suppressParentVerticalScroll()
+            .seeAllOnMenuKey(onSeeAll)
     ) {
         val headerPadding = Modifier
             .fillMaxWidth()
             .padding(start = contentInset, end = contentInset, top = headerTopPadding, bottom = 6.dp)
-        if (onSeeAll != null) {
+        if (isPinned) {
             Row(
                 modifier = headerPadding,
                 horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppSectionHeader(
-                    title = title,
-                    modifier = Modifier.weight(1f),
-                    actionLabel = stringResource(R.string.category_see_all),
-                    onActionClick = onSeeAll,
-                    actionFocusRequester = seeAllFocusRequester
+                // fill = false keeps the pin right after the title, and a long title shrinks instead of pushing it out.
+                AppSectionHeader(title = title, modifier = Modifier.weight(1f, fill = false))
+                // Shape, not colour, says "pinned" (rule 10). Not focusable: Up and Down never stop on a header.
+                Icon(
+                    imageVector = Icons.Filled.PushPin,
+                    contentDescription = stringResource(R.string.category_pinned),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
                 )
-                if (onPinToggle != null) {
-                    AppSectionToggleAction(
-                        icon = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                        contentDescription = stringResource(if (isPinned) R.string.category_unpin else R.string.category_pin),
-                        selected = isPinned,
-                        onClick = onPinToggle
-                    )
-                }
             }
         } else {
             AppSectionHeader(title = title, modifier = headerPadding)
         }
 
-        // Posters sit far from the header actions, so geometry alone never reaches them on a scrolled row.
-        // Up from any poster lands on "See all"; a second Up leaves for the row above. The property goes on a
-        // wrapper per poster: focusProperties only reaches focusables up to the nearest enclosing focus group.
-        val hasActions = onSeeAll != null
-        val posterUp = remember(hasActions) {
-            if (hasActions) Modifier.focusProperties { up = seeAllFocusRequester } else Modifier
-        }
         // Without a fallback, entering a row that has no remembered item picks the leftmost card, which is the last
         // one in RTL. The first item is the row start in both directions.
+        if (focusPinOnEnter && onPinToggle != null) {
+            LaunchedEffect(Unit) {
+                // The end card is the last lazy item, so it only exists once the row has been scrolled to its end.
+                rowState.scrollToItem(items.size)
+                withFrameNanos { }
+                pinFocusRequester.requestFocus()
+                onPinFocused()
+            }
+        }
         FocusSafeLazyRow(
+            state = rowState,
             modifier = Modifier.focusRestorer(firstItemFocusRequester),
             contentPadding = PaddingValues(horizontal = contentInset, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -117,14 +155,188 @@ fun <T : Any> CategoryRow(
                 val focusReport = if (onItemFocused == null) Modifier else Modifier.onFocusChanged {
                     if (it.hasFocus) onItemFocused(item)
                 }
-                val firstItemTarget = if (item == items.first()) {
-                    Modifier.focusRequester(firstItemFocusRequester)
+                val isFirst = item == items.first()
+                val firstItemTarget = if (isFirst) {
+                    Modifier
+                        .focusRequester(firstItemFocusRequester)
+                        .onSizeChanged { firstItemSize = it }
                 } else {
                     Modifier
                 }
-                Box(modifier = posterUp.then(focusReport).then(firstItemTarget)) { itemContent(item) }
+                Box(modifier = focusReport.then(firstItemTarget)) { itemContent(item) }
+            }
+            if (onSeeAll != null) {
+                item(key = SeeAllItemKey, contentType = SeeAllItemKey) {
+                    RowEndCard(
+                        onSeeAll = onSeeAll,
+                        onPinToggle = onPinToggle,
+                        pinFocusRequester = pinFocusRequester,
+                        isPinned = isPinned,
+                        matchSize = firstItemSize
+                    )
+                }
             }
         }
     }
 }
 
+private const val SeeAllItemKey = "see_all"
+private val SeeAllFallbackSize = 120.dp
+
+/** Handles the remote's Menu key from anywhere inside the row; the shortcut for the trailing [SeeAllCard]. */
+internal fun Modifier.seeAllOnMenuKey(onSeeAll: (() -> Unit)?): Modifier =
+    if (onSeeAll == null) this else onPreviewKeyEvent { event ->
+        if (event.key != Key.Menu) return@onPreviewKeyEvent false
+        // Act on key-up like the other remote shortcuts; consume both so the system never sees a stray Menu press.
+        if (event.type == KeyEventType.KeyUp) onSeeAll()
+        true
+    }
+
+/**
+ * Last card of a row, sized like the row's first card so it reads as one of them. "See all" takes the larger half;
+ * "Pin" or "Unpin" is a separate focus target beside it, shown only when [onPinToggle] is set.
+ */
+@Composable
+internal fun RowEndCard(
+    onSeeAll: () -> Unit,
+    onPinToggle: (() -> Unit)?,
+    pinFocusRequester: FocusRequester = remember { FocusRequester() },
+    isPinned: Boolean = false,
+    matchSize: IntSize?,
+    modifier: Modifier = Modifier
+) {
+    val density = LocalDensity.current
+    val size = remember(matchSize, density) {
+        matchSize?.let { with(density) { DpSize(it.width.toDp(), it.height.toDp()) } }
+            ?: DpSize(SeeAllFallbackSize, SeeAllFallbackSize)
+    }
+    Row(
+        modifier = modifier.size(size),
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xxs)
+    ) {
+        EndCardHalf(
+            label = stringResource(R.string.category_see_all),
+            // The label names the action; the chevron only signals "go further" and mirrors in RTL.
+            icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            onClick = onSeeAll,
+            modifier = Modifier.weight(if (onPinToggle != null) SeeAllWeight else 1f)
+        )
+        if (onPinToggle != null) {
+            EndCardHalf(
+                label = stringResource(if (isPinned) R.string.category_unpin else R.string.category_pin),
+                icon = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                onClick = onPinToggle,
+                modifier = Modifier.weight(PinWeight).focusRequester(pinFocusRequester)
+            )
+        }
+    }
+}
+
+private const val SeeAllWeight = 3f
+private const val PinWeight = 2f
+
+@Composable
+private fun EndCardHalf(label: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    TvClickableSurface(
+        onClick = onClick,
+        modifier = modifier.fillMaxHeight(),
+        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Panel)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(LocalAppSpacing.current.xxs),
+            verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xxs, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/**
+ * Pinning moves a row to the other section, which disposes it. This keeps the user on it: the screen calls [onToggled],
+ * [ScrollToToggledRow] scrolls the list to the row's new position once the data has moved, and the row then focuses
+ * its Pin half again (see `focusPinOnEnter` on [CategoryRow]).
+ */
+@Stable
+class PinnedRowFocusKeeper {
+    private var pendingKey by mutableStateOf<Any?>(null)
+    private var pendingPinned = false
+    private var armed by mutableStateOf(false)
+    private var itemsSoFar = 0
+    private var pinnedSectionStart = 0
+    private var unpinnedSectionStart = 0
+
+    fun onToggled(key: Any, nowPinned: Boolean) {
+        pendingKey = key
+        pendingPinned = nowPinned
+        armed = false
+    }
+
+    fun shouldFocus(key: Any): Boolean = armed && pendingKey == key
+
+    fun consume() {
+        pendingKey = null
+        armed = false
+    }
+
+    /** Call in the list builder right before the pinned rows are added. */
+    fun markPinnedSectionStart() {
+        pinnedSectionStart = itemsSoFar
+    }
+
+    /** Call in the list builder right before the unpinned rows are added. */
+    fun markUnpinnedSectionStart() {
+        unpinnedSectionStart = itemsSoFar
+    }
+
+    /** Wraps a list builder so [markPinnedSectionStart] and [markUnpinnedSectionStart] know the item index. */
+    fun counting(content: LazyListScope.() -> Unit): LazyListScope.() -> Unit = {
+        itemsSoFar = 0
+        content(CountingLazyListScope(this, this@PinnedRowFocusKeeper))
+    }
+
+    @Composable
+    fun ScrollToToggledRow(listState: LazyListState, pinnedKeys: List<Any>, unpinnedKeys: List<Any>) {
+        LaunchedEffect(pendingKey, pinnedKeys, unpinnedKeys) {
+            val key = pendingKey ?: return@LaunchedEffect
+            val position = (if (pendingPinned) pinnedKeys else unpinnedKeys).indexOf(key)
+            // Not in the destination section yet: the toggle has not reached the data.
+            if (position < 0) return@LaunchedEffect
+            // The section starts are recomputed while the list lays out after the data moved.
+            withFrameNanos { }
+            listState.scrollToItem((if (pendingPinned) pinnedSectionStart else unpinnedSectionStart) + position)
+            armed = true
+        }
+    }
+
+    internal fun itemAdded(count: Int) {
+        itemsSoFar += count
+    }
+}
+
+private class CountingLazyListScope(
+    private val delegate: LazyListScope,
+    private val keeper: PinnedRowFocusKeeper
+) : LazyListScope by delegate {
+    override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) {
+        keeper.itemAdded(1)
+        delegate.item(key, contentType, content)
+    }
+
+    override fun items(
+        count: Int,
+        key: ((index: Int) -> Any)?,
+        contentType: (index: Int) -> Any?,
+        itemContent: @Composable LazyItemScope.(index: Int) -> Unit
+    ) {
+        keeper.itemAdded(count)
+        delegate.items(count, key, contentType, itemContent)
+    }
+}

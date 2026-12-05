@@ -29,6 +29,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.streamvault.core.ui.theme.StreamVaultTheme
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,53 +41,90 @@ class CategoryRowFocusTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun upFromAnyPosterReachesSeeAllAndDownReturnsToThatPoster() {
-        setRow(withActions = true)
-        poster(5).requestFocus()
-        poster(5).assertIsFocused()
-
-        pressKey(Key.DirectionUp)
-        seeAll().assertIsFocused()
-
-        pressKey(Key.DirectionDown)
-        poster(5).assertIsFocused()
-    }
+    private var seeAllCount = 0
+    private var pinToggleCount = 0
 
     @Test
-    fun secondUpLeavesForTheRowAbove() {
+    fun upFromAnyPosterGoesStraightToTheRowAbove() {
         setRow(withActions = true)
-        poster(5).requestFocus()
-
+        focusPoster(2)
         pressKey(Key.DirectionUp)
+        composeRule.onNodeWithTag(ABOVE_TAG).assertIsFocused()
+
+        focusPoster(0)
         pressKey(Key.DirectionUp)
         composeRule.onNodeWithTag(ABOVE_TAG).assertIsFocused()
     }
 
     @Test
-    fun rightFromSeeAllReachesThePinAndStopsThere() {
+    fun rightFromTheLastPosterReachesSeeAllThenPin() {
         setRow(withActions = true)
-        poster(5).requestFocus()
-        pressKey(Key.DirectionUp)
+        focusPoster(POSTER_COUNT - 1)
+        poster(POSTER_COUNT - 1).assertIsFocused()
 
         pressKey(Key.DirectionRight)
-        pin().assertIsFocused()
-        pressKey(Key.DirectionRight)
-        pin().assertIsFocused()
-        pressKey(Key.DirectionLeft)
         seeAll().assertIsFocused()
+        pressKey(Key.DirectionRight)
+        pin(R.string.category_pin).assertIsFocused()
+    }
+
+    @Test
+    fun enterOnSeeAllOpensTheFullList() {
+        setRow(withActions = true)
+        focusPoster(POSTER_COUNT - 1)
+        pressKey(Key.DirectionRight)
+
+        pressKey(Key.Enter)
+        assertEquals(1, seeAllCount)
+        assertEquals(0, pinToggleCount)
+    }
+
+    @Test
+    fun enterOnPinTogglesAndFocusStaysOnIt() {
+        setRow(withActions = true)
+        focusPoster(POSTER_COUNT - 1)
+        pressKey(Key.DirectionRight)
+        pressKey(Key.DirectionRight)
+
+        pressKey(Key.Enter)
+        assertEquals(1, pinToggleCount)
+        assertEquals(0, seeAllCount)
+        pin(R.string.category_unpin).assertIsFocused()
+        composeRule.onNode(hasContentDescription(string(R.string.category_pinned))).assertExists()
+    }
+
+    @Test
+    fun rowWithoutPinEndsWithSeeAllOnly() {
+        setRow(withActions = true, pinnable = false)
+        focusPoster(POSTER_COUNT - 1)
+
+        pressKey(Key.DirectionRight)
+        seeAll().assertIsFocused()
+        pressKey(Key.DirectionRight)
+        seeAll().assertIsFocused()
+        composeRule.onNode(hasText(string(R.string.category_pin))).assertDoesNotExist()
+    }
+
+    @Test
+    fun menuKeyOnAnyPosterOpensTheFullList() {
+        setRow(withActions = true)
+        focusPoster(2)
+
+        pressKey(Key.Menu)
+        assertEquals(1, seeAllCount)
+        poster(2).assertIsFocused()
     }
 
     @Test
     fun rowWithoutActionsGoesStraightToTheRowAbove() {
         setRow(withActions = false)
-        poster(5).requestFocus()
+        focusPoster(0)
 
         pressKey(Key.DirectionUp)
         composeRule.onNodeWithTag(ABOVE_TAG).assertIsFocused()
     }
 
-    private fun setRow(withActions: Boolean) {
+    private fun setRow(withActions: Boolean, pinnable: Boolean = true) {
         composeRule.setContent {
             StreamVaultTheme {
                 var pinned by remember { mutableStateOf(false) }
@@ -101,8 +139,8 @@ class CategoryRowFocusTest {
                     CategoryRow(
                         title = "Row",
                         items = (0 until POSTER_COUNT).toList(),
-                        onSeeAll = if (withActions) ({}) else null,
-                        onPinToggle = if (withActions) ({ pinned = !pinned }) else null,
+                        onSeeAll = if (withActions) ({ seeAllCount++ }) else null,
+                        onPinToggle = if (withActions && pinnable) ({ pinned = !pinned; pinToggleCount++ }) else null,
                         isPinned = pinned,
                         keySelector = { it }
                     ) { index ->
@@ -118,13 +156,20 @@ class CategoryRowFocusTest {
         }
     }
 
+    // Focus requested before the lazy row has settled is dropped, so wait for idle on both sides.
+    private fun focusPoster(index: Int) {
+        composeRule.waitForIdle()
+        poster(index).requestFocus()
+        composeRule.waitForIdle()
+    }
+
     private fun poster(index: Int) = composeRule.onNodeWithTag("poster-$index")
 
     private fun seeAll(): SemanticsNodeInteraction =
         composeRule.onNode(hasText(string(R.string.category_see_all)) and hasClickAction())
 
-    private fun pin(): SemanticsNodeInteraction =
-        composeRule.onNode(hasContentDescription(string(R.string.category_pin)) and hasClickAction())
+    private fun pin(label: Int): SemanticsNodeInteraction =
+        composeRule.onNode(hasText(string(label)) and hasClickAction())
 
     private fun string(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
@@ -135,6 +180,7 @@ class CategoryRowFocusTest {
 
     private companion object {
         const val ABOVE_TAG = "above"
-        const val POSTER_COUNT = 30
+        // Few enough that the whole row, including the end card, is composed on screen without scrolling.
+        const val POSTER_COUNT = 4
     }
 }

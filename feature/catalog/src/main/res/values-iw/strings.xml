@@ -50,6 +50,7 @@
   <string name="category_options_unlock">בטל את נעילת הקבוצה</string>
   <string name="category_options_unpin">בטל הצמדה של קטגוריה</string>
   <string name="category_pin">הצמד</string>
+  <string name="category_pinned">מוצמד</string>
   <string name="category_see_all">ראה הכל</string>
   <string name="category_unpin">בטל הצמדה</string>
   <string name="channel_action_hide">הסתר ערוץ זה</string>

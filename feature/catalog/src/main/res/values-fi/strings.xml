@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Avaa ryhmän lukitus</string>
   <string name="category_options_unpin">Poista kategorian kiinnitys</string>
   <string name="category_pin">Kiinnitä</string>
+  <string name="category_pinned">Kiinnitetty</string>
   <string name="category_see_all">Katso kaikki</string>
   <string name="category_unpin">Poista kiinnitys</string>
   <string name="channel_action_hide">Piilota tämä kanava</string>

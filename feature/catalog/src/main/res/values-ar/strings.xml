@@ -50,6 +50,7 @@
   <string name="category_options_unlock">إلغاء قفل المجموعة</string>
   <string name="category_options_unpin">إلغاء تثبيت الفئة</string>
   <string name="category_pin">تثبيت</string>
+  <string name="category_pinned">مثبّت</string>
   <string name="category_see_all">عرض الكل</string>
   <string name="category_unpin">إلغاء التثبيت</string>
   <string name="channel_action_hide">إخفاء هذه القناة</string>

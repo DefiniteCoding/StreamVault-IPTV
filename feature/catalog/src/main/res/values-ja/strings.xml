@@ -50,6 +50,7 @@
   <string name="category_options_unlock">グループのロックを解除</string>
   <string name="category_options_unpin">カテゴリの固定を解除</string>
   <string name="category_pin">ピン留め</string>
+  <string name="category_pinned">ピン留め済み</string>
   <string name="category_see_all">すべて表示</string>
   <string name="category_unpin">ピン留め解除</string>
   <string name="channel_action_hide">このチャンネルを非表示</string>

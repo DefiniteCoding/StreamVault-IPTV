@@ -50,6 +50,7 @@
   <string name="category_options_unlock">解锁组</string>
   <string name="category_options_unpin">取消固定分类</string>
   <string name="category_pin">固定</string>
+  <string name="category_pinned">已固定</string>
   <string name="category_see_all">查看全部</string>
   <string name="category_unpin">取消固定</string>
   <string name="channel_action_hide">隐藏此频道</string>

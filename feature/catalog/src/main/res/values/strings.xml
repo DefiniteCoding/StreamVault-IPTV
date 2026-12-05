@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Unlock Group</string>
   <string name="category_options_unpin">Unpin Category</string>
   <string name="category_pin">Pin</string>
+  <string name="category_pinned">Pinned</string>
   <string name="category_see_all">See all</string>
   <string name="category_unpin">Unpin</string>
   <string name="channel_action_hide">Hide this channel</string>
