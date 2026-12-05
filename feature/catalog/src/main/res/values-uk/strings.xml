@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Розблокувати групу</string>
   <string name="category_options_unpin">Відкріпити категорію</string>
   <string name="category_pin">Закріпити</string>
+  <string name="category_pinned">Закріплено</string>
   <string name="category_see_all">Показати все</string>
   <string name="category_unpin">Відкріпити</string>
   <string name="channel_action_hide">Приховати цей канал</string>

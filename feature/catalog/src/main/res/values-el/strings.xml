@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Ξεκλείδωμα ομάδας</string>
   <string name="category_options_unpin">Ξεκαρφίτσωμα κατηγορίας</string>
   <string name="category_pin">Καρφίτσωμα</string>
+  <string name="category_pinned">Καρφιτσωμένο</string>
   <string name="category_see_all">Προβολή όλων</string>
   <string name="category_unpin">Ξεκαρφίτσωμα</string>
   <string name="channel_action_hide">Απόκρυψη αυτού του καναλιού</string>

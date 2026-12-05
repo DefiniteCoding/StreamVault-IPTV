@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Откључај групу</string>
   <string name="category_options_unpin">Откачи категорију</string>
   <string name="category_pin">Закачи</string>
+  <string name="category_pinned">Закачено</string>
   <string name="category_see_all">Прикажи све</string>
   <string name="category_unpin">Откачи</string>
   <string name="channel_action_hide">Сакриј овај канал</string>

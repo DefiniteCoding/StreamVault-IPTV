@@ -50,6 +50,7 @@
   <string name="category_options_unlock">समूह अनलॉक करें</string>
   <string name="category_options_unpin">श्रेणी अनपिन करें</string>
   <string name="category_pin">पिन करें</string>
+  <string name="category_pinned">पिन किया गया</string>
   <string name="category_see_all">सभी देखें</string>
   <string name="category_unpin">अनपिन करें</string>
   <string name="channel_action_hide">यह चैनल छिपाएँ</string>

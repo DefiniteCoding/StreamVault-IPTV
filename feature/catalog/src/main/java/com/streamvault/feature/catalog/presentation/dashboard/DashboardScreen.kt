@@ -49,7 +49,10 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.focus.focusRequester
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -73,6 +76,8 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import com.streamvault.feature.catalog.presentation.components.RowEndCard
+import com.streamvault.feature.catalog.presentation.components.seeAllOnMenuKey
 import com.streamvault.feature.catalog.presentation.components.ChannelCard
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
@@ -860,14 +865,17 @@ private fun FavoriteChannelsRow(
     onSeeAll: () -> Unit,
     onChannelClick: (Channel) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    var firstCardSize by remember { mutableStateOf<IntSize?>(null) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .seeAllOnMenuKey(onSeeAll)
+    ) {
         AppSectionHeader(
             title = title,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp),
-            actionLabel = stringResource(R.string.category_see_all),
-            onActionClick = onSeeAll
+                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp)
         )
 
         FocusSafeLazyRow(
@@ -876,11 +884,15 @@ private fun FavoriteChannelsRow(
             edgeGutterStart = LocalAppSpacing.current.shellHorizontalInset,
             edgeGutterEnd = LocalAppSpacing.current.shellHorizontalInset
         ) {
-            items(channels, key = { it.id }) { channel ->
+            itemsIndexed(channels, key = { _, channel -> channel.id }) { index, channel ->
                 FavoriteChannelLogoCard(
                     channel = channel,
-                    onClick = { onChannelClick(channel) }
+                    onClick = { onChannelClick(channel) },
+                    modifier = if (index == 0) Modifier.onSizeChanged { firstCardSize = it } else Modifier
                 )
+            }
+            item(key = "see_all") {
+                RowEndCard(onSeeAll = onSeeAll, onPinToggle = null, matchSize = firstCardSize)
             }
         }
     }
@@ -889,11 +901,12 @@ private fun FavoriteChannelsRow(
 @Composable
 private fun FavoriteChannelLogoCard(
     channel: Channel,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     TvClickableSurface(
         onClick = onClick,
-        modifier = Modifier.width(86.dp),
+        modifier = modifier.width(86.dp),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Panel),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = SurfaceElevated,

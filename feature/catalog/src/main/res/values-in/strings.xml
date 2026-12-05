@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Buka Kunci Grup</string>
   <string name="category_options_unpin">Lepas Sematan Kategori</string>
   <string name="category_pin">Sematkan</string>
+  <string name="category_pinned">Disematkan</string>
   <string name="category_see_all">Lihat Semua</string>
   <string name="category_unpin">Lepas Sematan</string>
   <string name="channel_action_hide">Sembunyikan saluran ini</string>

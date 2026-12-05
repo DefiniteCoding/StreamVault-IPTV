@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Zhblloko grupin</string>
   <string name="category_options_unpin">Hiq fiksimin e kategorisë</string>
   <string name="category_pin">Fikso</string>
+  <string name="category_pinned">I fiksuar</string>
   <string name="category_see_all">Shiko të gjitha</string>
   <string name="category_unpin">Hiq fiksimin</string>
   <string name="channel_action_hide">Fshih këtë kanal</string>

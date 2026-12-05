@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Grubun Kilidini Aç</string>
   <string name="category_options_unpin">Kategorinin Sabitlemesini Kaldır</string>
   <string name="category_pin">Sabitle</string>
+  <string name="category_pinned">Sabitlendi</string>
   <string name="category_see_all">Tümünü Gör</string>
   <string name="category_unpin">Sabitlemeyi kaldır</string>
   <string name="channel_action_hide">Bu kanalı gizle</string>

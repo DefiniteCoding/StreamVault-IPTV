@@ -50,6 +50,7 @@
   <string name="category_options_unlock">Odomknúť skupinu</string>
   <string name="category_options_unpin">Odopnúť kategóriu</string>
   <string name="category_pin">Pripnúť</string>
+  <string name="category_pinned">Pripnuté</string>
   <string name="category_see_all">Zobraziť všetko</string>
   <string name="category_unpin">Odopnúť</string>
   <string name="channel_action_hide">Skryť tento kanál</string>

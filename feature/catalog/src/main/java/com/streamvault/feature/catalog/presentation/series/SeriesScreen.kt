@@ -41,6 +41,7 @@ import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import com.streamvault.feature.catalog.presentation.components.PinnedRowFocusKeeper
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
 import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
 import com.streamvault.feature.catalog.presentation.components.firstUnlockedHeroTitle
@@ -635,6 +636,10 @@ private fun SeriesVodContent(
 
     if (shouldShowVodPreview(uiState.selectedCategory, uiState.isReorderMode)) {
         val previewListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        val pinKeeper = remember { PinnedRowFocusKeeper() }
+        val pinnedRowKeys = remember(pinnedCatEntries) { pinnedCatEntries.map { it.key.value } }
+        val unpinnedRowKeys = remember(unpinnedCatEntries) { unpinnedCatEntries.map { it.key.value } }
+        pinKeeper.ScrollToToggledRow(previewListState, pinnedRowKeys, unpinnedRowKeys)
         InfiniteScrollEffect(
             listState = previewListState,
             enabled = uiState.vodInfiniteScroll,
@@ -645,8 +650,8 @@ private fun SeriesVodContent(
         FocusSafeLazyColumn(
             state = previewListState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 28.dp - FocusOverflowPadding)
-        ) {
+            contentPadding = PaddingValues(bottom = 28.dp - FocusOverflowPadding),
+            content = pinKeeper.counting {
             uiState.featured?.let { featured ->
                 item(key = "hero") {
                     com.streamvault.feature.catalog.presentation.components.VodHeroStrip(
@@ -837,6 +842,7 @@ private fun SeriesVodContent(
                 }
             }
             }
+            pinKeeper.markPinnedSectionStart()
             if (pinnedCatEntries.isNotEmpty()) {
             items(pinnedCatEntries, key = { it.key.value }) { entry ->
                 val categoryKey = entry.key
@@ -849,8 +855,15 @@ private fun SeriesVodContent(
                     onSeeAll = {
                         if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(categoryKey)
                     },
-                    onPinToggle = matchedCategory?.let { { onToggleCategoryPinned(it) } },
+                    onPinToggle = matchedCategory?.let { category ->
+                        {
+                            pinKeeper.onToggled(categoryKey.value, nowPinned = category.id !in uiState.pinnedCategoryIds)
+                            onToggleCategoryPinned(category)
+                        }
+                    },
                     isPinned = matchedCategory?.id in uiState.pinnedCategoryIds,
+                    focusPinOnEnter = pinKeeper.shouldFocus(categoryKey.value),
+                    onPinFocused = pinKeeper::consume,
                     keySelector = { it.id },
                     onItemFocused = onPosterFocused
                 ) { series ->
@@ -902,6 +915,7 @@ private fun SeriesVodContent(
                 }
             }
             }
+            pinKeeper.markUnpinnedSectionStart()
             items(unpinnedCatEntries, key = { it.key.value }) { entry ->
                 val categoryKey = entry.key
                 val seriesList = entry.value
@@ -913,8 +927,15 @@ private fun SeriesVodContent(
                     onSeeAll = {
                         if (lockedCategory != null) openProtectedCategory(lockedCategory) else onSelectCategory(categoryKey)
                     },
-                    onPinToggle = matchedCategory?.let { { onToggleCategoryPinned(it) } },
+                    onPinToggle = matchedCategory?.let { category ->
+                        {
+                            pinKeeper.onToggled(categoryKey.value, nowPinned = category.id !in uiState.pinnedCategoryIds)
+                            onToggleCategoryPinned(category)
+                        }
+                    },
                     isPinned = matchedCategory?.id in uiState.pinnedCategoryIds,
+                    focusPinOnEnter = pinKeeper.shouldFocus(categoryKey.value),
+                    onPinFocused = pinKeeper::consume,
                     keySelector = { it.id },
                     onItemFocused = onPosterFocused
                 ) { series ->
@@ -952,7 +973,7 @@ private fun SeriesVodContent(
                     )
                 }
             }
-        }
+        })
         return
     }
 
