@@ -437,8 +437,13 @@ fun FocusSafeLazyRow(
     // A focused card stays where the row rests: scrolled to the viewport edge, the first card would lose its focus
     // ring to the clip of the row, because the overflow room only exists beside the resting position.
     val density = LocalDensity.current
+    // The zone a focused card is scrolled clear of must also cover the fade, or a row with little padding (a search
+    // rail that lines up with the tabs above) leaves the focused card half faded at the edge it scrolls toward.
+    val fadeClearPx = with(density) { if (fadeWidth > 0.dp) (FocusOverflowPadding + fadeWidth).toPx() else 0f }
     val leftRoomPx = with(density) { (if (direction == LayoutDirection.Ltr) startPadding else endPadding).toPx() }
+        .coerceAtLeast(fadeClearPx)
     val rightRoomPx = with(density) { (if (direction == LayoutDirection.Ltr) endPadding else startPadding).toPx() }
+        .coerceAtLeast(fadeClearPx)
     val bringIntoViewSpec = remember(leftRoomPx, rightRoomPx) { ClearOfFadeBringIntoViewSpec(leftRoomPx, rightRoomPx) }
     CompositionLocalProvider(LocalBringIntoViewSpec provides bringIntoViewSpec) {
         LazyRow(
