@@ -91,10 +91,10 @@ fun AppFilterChip(
 }
 
 /**
- * A labelled run of chips on one line. Groups placed side by side in one row stay contiguous for the D-pad:
- * Left and Right cross from one group's last chip to the next group's first, with no wrap at either end.
- * With [activeChipFocusRequester] set (attached to the selected chip), entering the group from any side lands on that
- * chip, the app-wide focus landing rule.
+ * A labelled run of chips on one line. Groups placed side by side in one row cross for the D-pad with no wrap at
+ * either end. With [activeChipFocusRequester] set (attached to the selected chip), entering the group from any side
+ * lands on that chip, the app-wide focus landing rule, so Right from the previous group skips this group's unselected
+ * chips. That is deliberate: it is the same landing as arriving from above or below.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
