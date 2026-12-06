@@ -45,6 +45,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.size.Size
+import com.streamvault.core.ui.components.shell.topBarContentGap
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusOverflowPadding
@@ -99,7 +100,8 @@ private fun Modifier.bleedToScreenEdges(horizontal: Dp, top: Dp): Modifier = lay
  * copy to the screen edge. Behind the copy is a zoomed, blurred, darkened copy of the same art that fades into the
  * sharp art just past the copy edge. Without a backdrop it is an opaque theme surface with the poster on the end side.
  *
- * [topInset] extends the hero under a floating top bar; the copy stays clear of it.
+ * [topInset] extends the hero under a floating top bar; the copy stays clear of it. The art starts at the bar's bottom
+ * edge, without the content gap, so the backdrop fades in straight from the bar.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -115,6 +117,7 @@ fun VodHero(
     val spacing = LocalAppSpacing.current
     val hasBackdrop = model.backdropUrl != null
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val artTop = (topInset - spacing.topBarContentGap).coerceAtLeast(0.dp)
     // Over artwork the ink is fixed white on the darkened layer (rule 2); on the opaque surface it follows the theme.
     val primaryInk = if (hasBackdrop) Color.White else AppColors.TextPrimary
     val secondaryInk = if (hasBackdrop) Color.White else AppColors.TextSecondary
@@ -134,7 +137,7 @@ fun VodHero(
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(top = topInset)
+                    .padding(top = artTop)
                     .fillMaxHeight()
                     .fillMaxWidth(1f - HeroCopyWidthFraction)
             ) {
@@ -152,14 +155,14 @@ fun VodHero(
                 isRtl = isRtl,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .padding(top = topInset)
+                    .padding(top = artTop)
                     .fillMaxHeight()
                     .fillMaxWidth(HeroCopyWidthFraction + HeroFadeWidthFraction)
             )
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = topInset)
+                    .padding(top = artTop)
                     .fillMaxWidth()
                     .height(HeroFadeHeight)
                     .background(edgeFadeBrush(AppColors.Canvas, fadesIn = false))
