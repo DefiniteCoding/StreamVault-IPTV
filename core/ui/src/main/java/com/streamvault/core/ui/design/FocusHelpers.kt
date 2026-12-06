@@ -95,12 +95,17 @@ fun Modifier.focusDownTo(target: FocusRequester?): Modifier =
 
 /**
  * Entering this row (from any direction) lands on the active item, the app-wide focus landing rule. With no active
- * item ([activeRequester] null) it restores the last focused one, and only then the first. Not [focusRestorer] alone:
- * with an active item it would override this route with the last focused child.
+ * item ([active] null) it restores the last focused one, and only then the first. Not [focusRestorer] alone: with an
+ * active item it would override this route with the last focused child. If the active item is not composed the
+ * route steps aside for the default search, because a route to an unattached requester cancels the move.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-fun Modifier.enterOnActiveItem(activeRequester: FocusRequester?): Modifier =
-    if (activeRequester == null) focusRestorer() else focusProperties { enter = { activeRequester } }
+fun Modifier.enterOnActiveItem(active: ActiveRowTarget?): Modifier =
+    if (active == null) {
+        focusRestorer()
+    } else {
+        focusProperties { enter = { if (active.isComposed()) active.requester else FocusRequester.Default } }
+    }
 
 /** The active item of a lazy row, as a focus target for a neighbouring group that routes to it. */
 class ActiveRowTarget(

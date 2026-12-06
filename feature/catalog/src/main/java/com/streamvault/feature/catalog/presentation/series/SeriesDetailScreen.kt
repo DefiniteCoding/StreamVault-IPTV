@@ -634,7 +634,8 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                 FocusSafeLazyRow(
                     state = seasonChipsState,
                     modifier = Modifier.enterOnActiveItem(
-                        selectedChipFocus.takeIf { series.seasons.contains(selectedSeason) }
+                        ActiveRowTarget(selectedChipFocus, series.seasons.indexOf(selectedSeason), seasonChipsState)
+                            .takeIf { series.seasons.contains(selectedSeason) }
                     ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(vertical = 4.dp),
@@ -809,7 +810,8 @@ private fun SeriesVersionSelector(
         FocusSafeLazyRow(
             state = listState,
             modifier = Modifier.enterOnActiveItem(
-                activeVariantFocus.takeIf { variants.any { it.rawSeriesId == selectedVariantId } }
+                ActiveRowTarget(activeVariantFocus, variants.indexOfFirst { it.rawSeriesId == selectedVariantId }, listState)
+                    .takeIf { variants.any { it.rawSeriesId == selectedVariantId } }
             ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             edgeGutterStart = edgeGutterStart,
