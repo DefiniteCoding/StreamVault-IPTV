@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Відтворити · Сезон %1$d Еп %2$d</string>
   <string name="series_detail_resume">Продовжити · Сезон %1$d Еп %2$d · %3$s</string>
   <string name="series_detail_versions">Версії</string>
-  <string name="series_episodes">Епізоди (%1$d)</string>
+  <string name="series_episodes">Епізоди</string>
   <string name="series_episodes_empty">Для цього серіалу ще немає доступних епізодів.</string>
   <string name="series_episodes_load_failed">Не вдалося завантажити епізоди цього серіалу. Перевірте з’єднання та спробуйте ще раз.</string>
   <string name="series_incorrect_pin">Невірний PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Опис недоступний</string>
   <string name="series_reorder_subtitle">Використовуйте пульт, щоб переміщати постери, а потім збережіть порядок добірки для цієї групи.</string>
   <string name="series_search_placeholder">Пошук серіалів...</string>
-  <string name="series_seasons">Сезони</string>
   <string name="series_unwatched_badge">Залишилося %1$d до завершення</string>
   <string name="settings_add_provider">Додати провайдера</string>
   <string name="settings_cancel">Скасувати</string>

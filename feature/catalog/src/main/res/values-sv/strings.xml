@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Spela · Säsong %1$d Avs %2$d</string>
   <string name="series_detail_resume">Fortsätt · Säsong %1$d Avs %2$d · %3$s</string>
   <string name="series_detail_versions">Versioner</string>
-  <string name="series_episodes">Avsnitt (%1$d)</string>
+  <string name="series_episodes">Avsnitt</string>
   <string name="series_episodes_empty">Det finns inga avsnitt tillgängliga för den här serien ännu.</string>
   <string name="series_episodes_load_failed">Det gick inte att ladda avsnitten för den här serien. Kontrollera din anslutning och försök igen.</string>
   <string name="series_incorrect_pin">Felaktig PIN-kod</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Ingen tomt tillgänglig</string>
   <string name="series_reorder_subtitle">Använd fjärrkontrollen för att flytta affischer och spara sedan hyllordningen för den här gruppen.</string>
   <string name="series_search_placeholder">Sök serier...</string>
-  <string name="series_seasons">Årstider</string>
   <string name="series_unwatched_badge">%1$d kvar att avsluta</string>
   <string name="settings_add_provider">Lägg till leverantör</string>
   <string name="settings_cancel">Avbryt</string>

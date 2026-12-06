@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Odtwórz · Sezon %1$d Odc %2$d</string>
   <string name="series_detail_resume">Wznów · Sezon %1$d Odc %2$d · %3$s</string>
   <string name="series_detail_versions">Wersje</string>
-  <string name="series_episodes">Odcinki (%1$d)</string>
+  <string name="series_episodes">Odcinki</string>
   <string name="series_episodes_empty">Ten serial nie ma jeszcze dostępnych odcinków.</string>
   <string name="series_episodes_load_failed">Nie udało się wczytać odcinków tego serialu. Sprawdź połączenie i spróbuj ponownie.</string>
   <string name="series_incorrect_pin">Nieprawidłowy PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Brak działki</string>
   <string name="series_reorder_subtitle">Użyj pilota, aby przesuwać plakaty, a następnie zapisz kolejność półek dla tej grupy.</string>
   <string name="series_search_placeholder">Szukaj serii...</string>
-  <string name="series_seasons">Pory roku</string>
   <string name="series_unwatched_badge">%1$d pozostało do zakończenia</string>
   <string name="settings_add_provider">Dodaj dostawcę</string>
   <string name="settings_cancel">Anuluj</string>

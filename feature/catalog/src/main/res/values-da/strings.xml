@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Afspil · Sæson %1$d Afsnit %2$d</string>
   <string name="series_detail_resume">Fortsæt · Sæson %1$d Afsnit %2$d · %3$s</string>
   <string name="series_detail_versions">Versioner</string>
-  <string name="series_episodes">Afsnit (%1$d)</string>
+  <string name="series_episodes">Afsnit</string>
   <string name="series_episodes_empty">Der er endnu ingen afsnit tilgængelige for denne serie.</string>
   <string name="series_episodes_load_failed">Kunne ikke indlæse afsnittene for denne serie. Tjek din forbindelse, og prøv igen.</string>
   <string name="series_incorrect_pin">Forkert pinkode</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Ingen grund til rådighed</string>
   <string name="series_reorder_subtitle">Brug fjernbetjeningen til at flytte plakaterne, og gem derefter rækkefølgen for denne gruppe.</string>
   <string name="series_search_placeholder">Søg serier...</string>
-  <string name="series_seasons">Årstider</string>
   <string name="series_unwatched_badge">%1$d tilbage til slut</string>
   <string name="settings_add_provider">Tilføj udbyder</string>
   <string name="settings_cancel">Annuller</string>

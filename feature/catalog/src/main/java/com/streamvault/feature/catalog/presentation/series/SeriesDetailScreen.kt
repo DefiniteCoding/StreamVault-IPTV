@@ -581,7 +581,7 @@ private fun SeriesDetailContent(
     }
 }
 
-/** Season chips, then the episode card row of the selected season. Internal so the D-pad map can be tested alone. */
+/** One Episodes section: heading, season chips, then the episode card row of the selected season. Internal so the D-pad map can be tested alone. */
 internal fun LazyListScope.seasonAndEpisodeItems(
     series: Series,
     selectedSeason: Season?,
@@ -595,7 +595,7 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     if (series.seasons.isNotEmpty()) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DetailSectionHeading(stringResource(R.string.series_seasons))
+                DetailSectionHeading(stringResource(R.string.series_episodes))
                 val selectedChipFocus = remember { FocusRequester() }
                 val seasonListState = rememberLazyListState(
                     initialFirstVisibleItemIndex = series.seasons.indexOf(selectedSeason).coerceAtLeast(0)
@@ -631,12 +631,6 @@ internal fun LazyListScope.seasonAndEpisodeItems(
         }
     } else {
         selectedSeason?.let { season ->
-            item {
-                DetailSectionHeading(
-                    stringResource(R.string.series_episodes, season.episodes.size),
-                    seasonDisplayName(season.name, season.seasonNumber)
-                )
-            }
             item {
                 val fallbackCover = series.backdropUrl ?: series.posterUrl
                 FocusSafeLazyRow(

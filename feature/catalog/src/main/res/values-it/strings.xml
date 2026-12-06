@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Riproduci · Stagione %1$d Ep %2$d</string>
   <string name="series_detail_resume">Riprendi · Stagione %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versioni</string>
-  <string name="series_episodes">Episodi (%1$d)</string>
+  <string name="series_episodes">Episodi</string>
   <string name="series_episodes_empty">Non ci sono ancora episodi disponibili per questa serie.</string>
   <string name="series_episodes_load_failed">Impossibile caricare gli episodi di questa serie. Controlla la connessione e riprova.</string>
   <string name="series_incorrect_pin">PIN errato</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Nessuna trama disponibile</string>
   <string name="series_reorder_subtitle">Utilizza il telecomando per spostare i poster, quindi salva l\'ordine sugli scaffali per questo gruppo.</string>
   <string name="series_search_placeholder">Cerca serie...</string>
-  <string name="series_seasons">Stagioni</string>
   <string name="series_unwatched_badge">%1$d rimasti per finire</string>
   <string name="settings_add_provider">Aggiungi fornitore</string>
   <string name="settings_cancel">Annulla</string>

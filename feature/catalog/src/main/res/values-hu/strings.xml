@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Lejátszás · %1$d. évad %2$d. ep</string>
   <string name="series_detail_resume">Folytatás · %1$d. évad %2$d. ep · %3$s</string>
   <string name="series_detail_versions">Verziók</string>
-  <string name="series_episodes">Epizódok (%1$d)</string>
+  <string name="series_episodes">Epizódok</string>
   <string name="series_episodes_empty">Ehhez a sorozathoz még nem érhetők el epizódok.</string>
   <string name="series_episodes_load_failed">Nem sikerült betölteni a sorozat epizódjait. Ellenőrizze a kapcsolatot, majd próbálja újra.</string>
   <string name="series_incorrect_pin">Hibás PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Nincs elérhető telek</string>
   <string name="series_reorder_subtitle">A távirányítóval mozgassa a posztereket, majd mentse a csoport polcrendjét.</string>
   <string name="series_search_placeholder">Sorozat keresése...</string>
-  <string name="series_seasons">Évszakok</string>
   <string name="series_unwatched_badge">%1$d van hátra a befejezésig</string>
   <string name="settings_add_provider">Szolgáltató hozzáadása</string>
   <string name="settings_cancel">Mégse</string>

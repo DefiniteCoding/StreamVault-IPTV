@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Redă · Sezon %1$d Ep %2$d</string>
   <string name="series_detail_resume">Continuă · Sezon %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versiuni</string>
-  <string name="series_episodes">Episoade (%1$d)</string>
+  <string name="series_episodes">Episoade</string>
   <string name="series_episodes_empty">Nu există încă episoade disponibile pentru acest serial.</string>
   <string name="series_episodes_load_failed">Nu s-au încărcat episoadele acestui serial. Vă rugăm să vă verificați conexiunea și să încercați din nou.</string>
   <string name="series_incorrect_pin">PIN incorect</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Nicio parcelă disponibilă</string>
   <string name="series_reorder_subtitle">Folosiți telecomanda pentru a muta postere, apoi salvați ordinea de raft pentru acest grup.</string>
   <string name="series_search_placeholder">Căutați seriale...</string>
-  <string name="series_seasons">anotimpuri</string>
   <string name="series_unwatched_badge">%1$d au mai rămas pentru a termina</string>
   <string name="settings_add_provider">Adăugați furnizorul</string>
   <string name="settings_cancel">Anulează</string>

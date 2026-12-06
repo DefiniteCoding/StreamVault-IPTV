@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">เล่น · ซีซัน %1$d ตอน %2$d</string>
   <string name="series_detail_resume">เล่นต่อ · ซีซัน %1$d ตอน %2$d · %3$s</string>
   <string name="series_detail_versions">เวอร์ชัน</string>
-  <string name="series_episodes">ตอน (%1$d)</string>
+  <string name="series_episodes">ตอน</string>
   <string name="series_episodes_empty">ยังไม่มีตอนที่พร้อมรับชมสำหรับซีรีส์นี้</string>
   <string name="series_episodes_load_failed">โหลดตอนของซีรีส์นี้ไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
   <string name="series_incorrect_pin">PIN ไม่ถูกต้อง</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">ไม่มีเรื่องย่อ</string>
   <string name="series_reorder_subtitle">ใช้รีโมตเลื่อนโปสเตอร์ แล้วบันทึกลำดับแถวสำหรับกลุ่มนี้</string>
   <string name="series_search_placeholder">ค้นหาซีรีส์...</string>
-  <string name="series_seasons">ซีซัน</string>
   <string name="series_unwatched_badge">เหลืออีก %1$d ตอน</string>
   <string name="settings_add_provider">เพิ่มผู้ให้บริการ</string>
   <string name="settings_cancel">ยกเลิก</string>

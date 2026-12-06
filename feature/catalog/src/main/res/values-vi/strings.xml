@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Phát · Mùa %1$d Tập %2$d</string>
   <string name="series_detail_resume">Tiếp tục · Mùa %1$d Tập %2$d · %3$s</string>
   <string name="series_detail_versions">Phiên bản</string>
-  <string name="series_episodes">Các tập (%1$d)</string>
+  <string name="series_episodes">Các tập</string>
   <string name="series_episodes_empty">Chưa có tập nào khả dụng cho phim bộ này.</string>
   <string name="series_episodes_load_failed">Không tải được các tập của phim bộ này. Vui lòng kiểm tra kết nối và thử lại.</string>
   <string name="series_incorrect_pin">PIN không đúng</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Không có nội dung tóm tắt</string>
   <string name="series_reorder_subtitle">Dùng điều khiển để di chuyển poster, rồi lưu thứ tự kệ cho nhóm này.</string>
   <string name="series_search_placeholder">Tìm series...</string>
-  <string name="series_seasons">Mùa</string>
   <string name="series_unwatched_badge">Còn %1$d để xem hết</string>
   <string name="settings_add_provider">Thêm nhà cung cấp</string>
   <string name="settings_cancel">Hủy</string>

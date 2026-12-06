@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Пусни · Сезон %1$d Еп %2$d</string>
   <string name="series_detail_resume">Продължи · Сезон %1$d Еп %2$d · %3$s</string>
   <string name="series_detail_versions">Версии</string>
-  <string name="series_episodes">Епизоди (%1$d)</string>
+  <string name="series_episodes">Епизоди</string>
   <string name="series_episodes_empty">Все още няма налични епизоди за този сериал.</string>
   <string name="series_episodes_load_failed">Епизодите на този сериал не можаха да се заредят. Проверете връзката си и опитайте отново.</string>
   <string name="series_incorrect_pin">Неправилен PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Няма налично описание</string>
   <string name="series_reorder_subtitle">Използвайте дистанционното, за да местите постерите, след което запазете реда на рафта за тази група.</string>
   <string name="series_search_placeholder">Търсене на сериали...</string>
-  <string name="series_seasons">Сезони</string>
   <string name="series_unwatched_badge">Остават %1$d за довършване</string>
   <string name="settings_add_provider">Добави доставчик</string>
   <string name="settings_cancel">Отказ</string>
