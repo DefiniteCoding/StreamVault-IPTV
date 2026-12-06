@@ -1,10 +1,13 @@
 package com.streamvault.feature.catalog.presentation.series
 
+import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.ComfortZoneScrollOnFocus
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.MoreContentFadeHeight
 import com.streamvault.core.ui.design.contentOnColor
+import com.streamvault.core.ui.design.enterOnActiveItem
+import com.streamvault.core.ui.design.exitToActiveRows
 import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
@@ -16,7 +19,6 @@ import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -49,8 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.semantics.selected
@@ -614,33 +614,7 @@ private fun SeriesDetailContent(
 
 private const val SeasonChipsOnScreen = 6
 
-/** The active item of a lazy row, as a focus target for the row beyond an action row. */
-internal class ActiveRowTarget(
-    val requester: FocusRequester,
-    private val activeIndex: Int,
-    private val state: LazyListState
-) {
-    // A requester whose item is not composed cancels the move, so the route is off unless the item is on screen.
-    fun isComposed(): Boolean =
-        activeIndex >= 0 && state.layoutInfo.visibleItemsInfo.any { it.index == activeIndex }
-}
-
-/** Leaving this group Down or Up lands on the active item of the row beyond it, not on the nearest item. */
-@OptIn(ExperimentalComposeUiApi::class)
-internal fun Modifier.exitToActiveRows(down: ActiveRowTarget?, up: ActiveRowTarget?): Modifier = this
-    .focusProperties {
-        exit = { direction ->
-            when {
-                direction == FocusDirection.Down && down?.isComposed() == true -> down.requester
-                direction == FocusDirection.Up && up?.isComposed() == true -> up.requester
-                else -> FocusRequester.Default
-            }
-        }
-    }
-    .focusGroup()
-
 /** One Episodes section: heading, season chips, then the episode card row of the selected season. Internal so the D-pad map can be tested alone. */
-@OptIn(ExperimentalComposeUiApi::class)
 internal fun LazyListScope.seasonAndEpisodeItems(
     series: Series,
     selectedSeason: Season?,
@@ -659,13 +633,9 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                 DetailSectionHeading(stringResource(R.string.series_episodes))
                 FocusSafeLazyRow(
                     state = seasonChipsState,
-                    // Entering the row lands on the active chip; with no active chip, on the last focused one.
-                    // Not focusRestorer when a chip is active: it would override this with the last focused chip.
-                    modifier = if (series.seasons.contains(selectedSeason)) {
-                        Modifier.focusProperties { enter = { selectedChipFocus } }
-                    } else {
-                        Modifier.focusRestorer()
-                    },
+                    modifier = Modifier.enterOnActiveItem(
+                        selectedChipFocus.takeIf { series.seasons.contains(selectedSeason) }
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(vertical = 4.dp),
                     edgeGutterStart = edgeGutter,
@@ -818,7 +788,6 @@ private fun EpisodeVersionSelector(
     }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SeriesVersionSelector(
     variants: List<VodSeriesVariant>,
@@ -839,12 +808,9 @@ private fun SeriesVersionSelector(
         )
         FocusSafeLazyRow(
             state = listState,
-            // Entering the row lands on the active version, with no active version on the last focused one.
-            modifier = if (variants.any { it.rawSeriesId == selectedVariantId }) {
-                Modifier.focusProperties { enter = { activeVariantFocus } }
-            } else {
-                Modifier.focusRestorer()
-            },
+            modifier = Modifier.enterOnActiveItem(
+                activeVariantFocus.takeIf { variants.any { it.rawSeriesId == selectedVariantId } }
+            ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             edgeGutterStart = edgeGutterStart,
             edgeGutterEnd = edgeGutterEnd

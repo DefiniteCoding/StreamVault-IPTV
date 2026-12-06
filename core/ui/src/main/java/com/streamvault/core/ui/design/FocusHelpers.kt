@@ -58,7 +58,12 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.lifecycle.Lifecycle
@@ -87,6 +92,47 @@ fun Modifier.focusDownTo(target: FocusRequester?): Modifier =
         val isDown = event.key == Key.DirectionDown && event.type == KeyEventType.KeyDown
         isDown && target.requestFocusSafely(target = "Down target")
     }
+
+/**
+ * Entering this row (from any direction) lands on the active item, the app-wide focus landing rule. With no active
+ * item ([activeRequester] null) it restores the last focused one, and only then the first. Not [focusRestorer] alone:
+ * with an active item it would override this route with the last focused child.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.enterOnActiveItem(activeRequester: FocusRequester?): Modifier =
+    if (activeRequester == null) focusRestorer() else focusProperties { enter = { activeRequester } }
+
+/** The active item of a lazy row, as a focus target for a neighbouring group that routes to it. */
+class ActiveRowTarget(
+    val requester: FocusRequester,
+    private val activeIndex: Int,
+    private val state: LazyListState
+) {
+    // A requester whose item is not composed cancels the move, so the route is off unless the item is on screen.
+    fun isComposed(): Boolean =
+        isActiveItemComposed(activeIndex, state.layoutInfo.visibleItemsInfo.map { it.index })
+}
+
+internal fun isActiveItemComposed(activeIndex: Int, visibleIndices: Iterable<Int>): Boolean =
+    activeIndex >= 0 && visibleIndices.any { it == activeIndex }
+
+/**
+ * Leaving this group Down or Up lands on the active item of the row beyond it, not on the nearest item. Spatial search
+ * alone skips a row that is not horizontally above the source, and a plain `down =` on a parent is ignored, so the
+ * route is an `exit` on a focus group. A null target keeps the default search for that direction.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.exitToActiveRows(down: ActiveRowTarget?, up: ActiveRowTarget?): Modifier = this
+    .focusProperties {
+        exit = { direction ->
+            when {
+                direction == FocusDirection.Down && down?.isComposed() == true -> down.requester
+                direction == FocusDirection.Up && up?.isComposed() == true -> up.requester
+                else -> FocusRequester.Default
+            }
+        }
+    }
+    .focusGroup()
 
 /**
  * Marks this node as the initial-focus target inside a lazy list. Focus is requested only after the node's first
