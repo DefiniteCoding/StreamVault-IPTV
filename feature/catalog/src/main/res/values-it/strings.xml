@@ -346,6 +346,7 @@
   <string name="search_no_results_title">Nessuna corrispondenza</string>
   <string name="search_recent_title">Ricerche recenti</string>
   <string name="search_results_count">%1$s %2$d</string>
+  <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Trova canali, film e serie senza abbandonare il flusso televisivo.</string>
   <string name="search_series">Serie</string>
   <string name="search_title">Cerca</string>

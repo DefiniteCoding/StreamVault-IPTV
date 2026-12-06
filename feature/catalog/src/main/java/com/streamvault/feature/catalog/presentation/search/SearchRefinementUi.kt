@@ -366,8 +366,14 @@ internal fun SearchFiltersSheet(
         unrefined.refined(SearchRefinements(filters = draft)).total
     }
     // Opens on the first row, not Show results: the chips are what the user came to pick (overrides rule 17 here).
-    val firstRowFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { firstRowFocus.requestFocusSafely(tag = "SearchFiltersSheet", target = "First filter row") }
+    // Requested on the first group's Any chip, not on the scroll area: default focus search inside the area lands on
+    // the top-left chip, which in RTL is the last chip of the first row.
+    val firstAnyFocus = remember { FocusRequester() }
+    fun anyModifierFor(isFirstGroup: Boolean) = if (isFirstGroup) Modifier.focusRequester(firstAnyFocus) else Modifier
+    val firstGroupIsYear = options.decades.isNotEmpty()
+    val firstGroupIsGenre = !firstGroupIsYear && options.genres.isNotEmpty()
+    val firstGroupIsRating = !firstGroupIsYear && !firstGroupIsGenre && options.hasRatings
+    LaunchedEffect(Unit) { firstAnyFocus.requestFocusSafely(tag = "SearchFiltersSheet", target = "First filter row") }
 
     // Back applies the draft too, so leaving the sheet never silently throws away a chip the user picked.
     val applyAndClose = { onApply(draft, matchCount) }
@@ -387,16 +393,15 @@ internal fun SearchFiltersSheet(
                 modifier = Modifier.padding(horizontal = spacing.lg)
             )
             SheetScrollArea(
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(firstRowFocus),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(spacing.md)
             ) {
                 if (options.decades.isNotEmpty()) {
                     FilterGroup(
                         title = stringResource(R.string.search_filter_year),
                         anySelected = draft.decades.isEmpty(),
-                        onAny = { draft = draft.copy(decades = emptySet()) }
+                        onAny = { draft = draft.copy(decades = emptySet()) },
+                        anyModifier = anyModifierFor(firstGroupIsYear)
                     ) {
                         options.decades.forEach { decade ->
                             RefinementChip(
@@ -411,7 +416,8 @@ internal fun SearchFiltersSheet(
                     FilterGroup(
                         title = stringResource(R.string.search_filter_genre),
                         anySelected = draft.genres.isEmpty(),
-                        onAny = { draft = draft.copy(genres = emptySet()) }
+                        onAny = { draft = draft.copy(genres = emptySet()) },
+                        anyModifier = anyModifierFor(firstGroupIsGenre)
                     ) {
                         options.genres.forEach { genre ->
                             RefinementChip(
@@ -426,7 +432,8 @@ internal fun SearchFiltersSheet(
                     FilterGroup(
                         title = stringResource(R.string.search_filter_rating),
                         anySelected = draft.minRating == 0,
-                        onAny = { draft = draft.copy(minRating = 0) }
+                        onAny = { draft = draft.copy(minRating = 0) },
+                        anyModifier = anyModifierFor(firstGroupIsRating)
                     ) {
                         SearchRatingThresholds.forEach { threshold ->
                             RefinementChip(
@@ -441,7 +448,8 @@ internal fun SearchFiltersSheet(
                     FilterGroup(
                         title = stringResource(R.string.vod_filter_category_label),
                         anySelected = draft.categories.isEmpty(),
-                        onAny = { draft = draft.copy(categories = emptySet()) }
+                        onAny = { draft = draft.copy(categories = emptySet()) },
+                        anyModifier = anyModifierFor(!firstGroupIsYear && !firstGroupIsGenre && !firstGroupIsRating)
                     ) {
                         options.categories.forEach { category ->
                             RefinementChip(
@@ -521,6 +529,7 @@ private fun FilterGroup(
     title: String,
     anySelected: Boolean,
     onAny: () -> Unit,
+    anyModifier: Modifier = Modifier,
     chips: @Composable () -> Unit
 ) {
     val spacing = LocalAppSpacing.current
@@ -553,7 +562,8 @@ private fun FilterGroup(
             RefinementChip(
                 text = stringResource(R.string.search_filter_any),
                 selected = anySelected,
-                onClick = onAny
+                onClick = onAny,
+                modifier = anyModifier
             )
             chips()
         }
@@ -565,12 +575,13 @@ private fun FilterGroup(
 private fun RefinementChip(
     text: String,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val spacing = LocalAppSpacing.current
     val selectedLabel = stringResource(R.string.a11y_selected)
     TvClickableSurface(
-        modifier = Modifier.semantics {
+        modifier = modifier.semantics {
             this.selected = selected
             if (selected) stateDescription = selectedLabel
         },

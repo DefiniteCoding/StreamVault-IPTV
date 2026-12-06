@@ -85,6 +85,7 @@ import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.core.ui.components.SearchInput
 import com.streamvault.feature.catalog.presentation.components.ChannelCard
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
+import com.streamvault.feature.catalog.presentation.components.LiveChannelRowSurface
 import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.components.TvEmptyState
@@ -139,7 +140,6 @@ class SearchViewModel @Inject constructor(
     private val traktFavorites: TraktFavorites,
 ) : ViewModel() {
     private companion object {
-        const val MAX_RESULTS_PER_SECTION = 120
         const val MAX_RECENT_QUERIES = 6
     }
 
@@ -207,14 +207,10 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    val recentQueries: StateFlow<List<String>> = combine(
-        _selectedTab,
-        _activeProviderId
-    ) { tab, providerId ->
-        tab.toSearchHistoryScope() to providerId
-    }.flatMapLatest { (scope, providerId) ->
+    // One history for the whole screen: the tabs filter one search, so they do not keep searches of their own.
+    val recentQueries: StateFlow<List<String>> = _activeProviderId.flatMapLatest { providerId ->
         preferencesRepository.getRecentSearchQueries(
-            scope = scope,
+            scope = SearchHistoryScope.ALL,
             providerId = providerId,
             limit = MAX_RECENT_QUERIES
         )
@@ -224,14 +220,12 @@ class SearchViewModel @Inject constructor(
     private val searchFilterParams = combine(
         searchProviderWithHiddenCategoryIds,
         _query.debounce(300),
-        _selectedTab,
         _parentalControlLevel,
         unlockedCategoryIds
-    ) { providerVisibility, query, tab, level, unlockedIds ->
+    ) { providerVisibility, query, level, unlockedIds ->
         SearchFilterParams(
             provider = providerVisibility.provider,
             query = query,
-            tab = tab,
             level = level,
             unlockedCategoryIds = unlockedIds,
             hiddenMovieCategoryIds = providerVisibility.hiddenMovieCategoryIds,
@@ -241,12 +235,12 @@ class SearchViewModel @Inject constructor(
         )
     }
 
-    /** Search results as returned by the use case, before the user's sort and filters. */
-    val unrefinedState: StateFlow<SearchUiState> = searchFilterParams
+    // Always searches every section: the tabs and their counts are views of one result, so switching tab neither
+    // searches again nor flashes the loading state.
+    private val searchResults: StateFlow<SearchUiState> = searchFilterParams
         .distinctUntilChanged().flatMapLatest { params ->
         val provider = params.provider
         val query = params.query
-        val tab = params.tab
         val level = params.level
         val unlockedIds = params.unlockedCategoryIds
 
@@ -264,9 +258,9 @@ class SearchViewModel @Inject constructor(
             searchContent(
                 providerId = provider.id,
                 query = query,
-                scope = tab.toSearchScope(),
-                maxResultsPerSection = MAX_RESULTS_PER_SECTION
-            ).map { results ->
+                scope = SearchContentScope.ALL,
+                maxResultsPerSection = MAX_SEARCH_RESULTS_PER_SECTION
+            ).combine(liveCategoryNames(provider.id)) { results, categoryNames ->
                 val filterAdult = !AdultContentVisibilityPolicy.showInAggregatedSurfaces(level)
                 SearchUiState(
                     // Hidden channels and channels in hidden live categories stay hidden in search,
@@ -275,6 +269,11 @@ class SearchViewModel @Inject constructor(
                         channel.id !in params.hiddenChannelIds &&
                             channel.categoryId?.let(params.hiddenLiveCategoryIds::contains) != true &&
                             (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
+                    }.map { channel ->
+                        // Sync can store a "Category <id>" placeholder on the channel row when the provider's live
+                        // stream list carries no category name; the category list holds the real one.
+                        val name = channel.categoryId?.let(categoryNames::get) ?: return@map channel
+                        channel.copy(categoryName = name)
                     },
                     movies = results.movies.filter { movie ->
                         movie.categoryId?.let(params.hiddenMovieCategoryIds::contains) != true &&
@@ -308,8 +307,29 @@ class SearchViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState())
 
-    val uiState: StateFlow<SearchUiState> = combine(unrefinedState, refinements) { state, refinements ->
-        state.withRefinements(refinements)
+    private fun liveCategoryNames(providerId: Long): Flow<Map<Long, String>> =
+        categoryRepository.getCategories(providerId)
+            .map { categories -> categories.filter { it.type == ContentType.LIVE }.associate { it.id to it.name } }
+            .distinctUntilChanged()
+            .onStart { emit(emptyMap()) }
+
+    /**
+     * The selected tab's results before the user's sort and filters. Eager so it already holds the results when the
+     * Filters sheet opens: with a lazy start the sheet's first frame had no options and focus fell to its footer.
+     */
+    val unrefinedState: StateFlow<SearchUiState> = combine(searchResults, _selectedTab) { state, tab ->
+        state.scopedTo(tab)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, SearchUiState())
+
+    val uiState: StateFlow<SearchUiState> = combine(searchResults, _selectedTab, _refinementsByTab) { state, tab, byTab ->
+        fun refinementsFor(forTab: SearchTab) = byTab[forTab] ?: SearchRefinements()
+        // No counts before a search finishes: zeros would read as "nothing found".
+        val counts = if (state.hasSearched && !state.isLoading && state.queryLength >= 2) {
+            SearchResultSet(state.channels, state.movies, state.series).tabCounts(::refinementsFor)
+        } else {
+            emptyMap()
+        }
+        state.scopedTo(tab).withRefinements(refinementsFor(tab)).copy(tabCounts = counts)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState())
 
     fun setSort(sort: SearchSort) = updateRefinements { it.copy(sort = sort) }
@@ -333,7 +353,7 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.recordRecentSearchQuery(
                 query = normalizedQuery,
-                scope = _selectedTab.value.toSearchHistoryScope(),
+                scope = SearchHistoryScope.ALL,
                 providerId = _activeProviderId.value
             )
         }
@@ -362,7 +382,7 @@ class SearchViewModel @Inject constructor(
     fun clearRecentQueries() {
         viewModelScope.launch {
             preferencesRepository.clearRecentSearchQueries(
-                scope = _selectedTab.value.toSearchHistoryScope(),
+                scope = SearchHistoryScope.ALL,
                 providerId = _activeProviderId.value
             )
         }
@@ -454,7 +474,6 @@ class SearchViewModel @Inject constructor(
 private data class SearchFilterParams(
     val provider: com.streamvault.domain.model.LegacyProvider?,
     val query: String,
-    val tab: SearchTab,
     val level: Int,
     val unlockedCategoryIds: Set<Long>,
     val hiddenMovieCategoryIds: Set<Long> = emptySet(),
@@ -470,6 +489,11 @@ private data class SearchProviderVisibility(
     val hiddenLiveCategoryIds: Set<Long> = emptySet(),
     val hiddenChannelIds: Set<Long> = emptySet()
 )
+
+private fun SearchUiState.scopedTo(tab: SearchTab): SearchUiState {
+    val scoped = SearchResultSet(channels, movies, series).scopedTo(tab)
+    return copy(channels = scoped.channels, movies = scoped.movies, series = scoped.series)
+}
 
 private fun SearchUiState.withRefinements(refinements: SearchRefinements): SearchUiState {
     val refined = SearchResultSet(channels, movies, series).refined(refinements)
@@ -488,20 +512,6 @@ enum class SearchTab(@get:StringRes val titleRes: Int) {
     SERIES(R.string.search_series)
 }
 
-private fun SearchTab.toSearchScope(): SearchContentScope = when (this) {
-    SearchTab.ALL -> SearchContentScope.ALL
-    SearchTab.LIVE -> SearchContentScope.LIVE
-    SearchTab.MOVIES -> SearchContentScope.MOVIES
-    SearchTab.SERIES -> SearchContentScope.SERIES
-}
-
-private fun SearchTab.toSearchHistoryScope(): SearchHistoryScope = when (this) {
-    SearchTab.ALL -> SearchHistoryScope.ALL
-    SearchTab.LIVE -> SearchHistoryScope.LIVE
-    SearchTab.MOVIES -> SearchHistoryScope.MOVIE
-    SearchTab.SERIES -> SearchHistoryScope.SERIES
-}
-
 data class SearchUiState(
     val channels: List<Channel> = emptyList(),
     val movies: List<Movie> = emptyList(),
@@ -515,7 +525,9 @@ data class SearchUiState(
     val unlockedCategoryIds: Set<Long> = emptySet(),
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
     // Result count before the user's filters. Above zero while isEmpty means the filters hid everything.
-    val unfilteredTotal: Int = 0
+    val unfilteredTotal: Int = 0,
+    // Results each tab would list, by tab. Empty until a search has finished.
+    val tabCounts: Map<SearchTab, Int> = emptyMap()
 ) {
     val isEmpty: Boolean get() = hasSearched && channels.isEmpty() && movies.isEmpty() && series.isEmpty()
     val totalResults: Int get() = channels.size + movies.size + series.size
@@ -590,8 +602,8 @@ fun SearchScreen(
     val portrait = isPortraitLayout()
     val inputPaneWidth = if (portrait) 0 else (SearchInputPaneWidth + SearchPaneGap).value.toInt()
     val availableWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 64 - inputPaneWidth
-    val channelColumns = (availableWidth / 240).coerceIn(1, 4)
-    val posterColumns = (availableWidth / 148).coerceIn(1, 6)
+    val channelColumns = if (availableWidth >= SearchTwoColumnMinWidthDp) 2 else 1
+    val posterColumns = (availableWidth / SearchPosterMinWidthDp).coerceIn(1, 5)
     val channelRows = remember(uiState.channels, channelColumns) { uiState.channels.chunked(channelColumns) }
     val movieRows = remember(uiState.movies, posterColumns) { uiState.movies.chunked(posterColumns) }
     val seriesRows = remember(uiState.series, posterColumns) { uiState.series.chunked(posterColumns) }
@@ -678,6 +690,9 @@ fun SearchScreen(
     }
 
     val resultsFocusRequester = remember { FocusRequester() }
+    val resultsListState = rememberLazyListState()
+    // A tab is a different page of the same search, so it opens at its top, title included, whatever the last tab was scrolled to.
+    LaunchedEffect(selectedTab) { resultsListState.scrollToItem(0) }
     val hasResults = uiState.hasActiveProvider && uiState.queryLength >= 2 && !uiState.isLoading && !uiState.isEmpty
     var searchFieldFocused by remember { mutableStateOf(true) }
     var resultsFocused by remember { mutableStateOf(false) }
@@ -686,6 +701,23 @@ fun SearchScreen(
     // Left leaves for the input pane only from the first card of a row; the legend says so.
     var resultAtRowStart by remember { mutableStateOf(true) }
     fun onResultColumnFocused(atStart: Boolean) { resultAtRowStart = atStart }
+    // See all behaves as pressing that section's tab, then focus follows into its first result.
+    var pendingResultsFocusTab by remember { mutableStateOf<SearchTab?>(null) }
+    fun seeAllFor(count: Int, tab: SearchTab): (() -> Unit)? =
+        if (count <= SearchRailLimit) null else {
+            {
+                pendingResultsFocusTab = tab
+                viewModel.onTabSelected(tab)
+            }
+        }
+    LaunchedEffect(pendingResultsFocusTab, selectedTab) {
+        val target = pendingResultsFocusTab ?: return@LaunchedEffect
+        if (target != selectedTab) return@LaunchedEffect
+        // The new tab's rows compose a frame after the tab changes; the card that held focus is gone by then.
+        withFrameNanos { }
+        resultsFocusRequester.requestFocusSafely(tag = "SearchScreen", target = "First result")
+        pendingResultsFocusTab = null
+    }
     var leftPaneFocused by remember { mutableStateOf(true) }
     var tabsFocused by remember { mutableStateOf(false) }
     var refineFocused by remember { mutableStateOf(false) }
@@ -853,7 +885,7 @@ fun SearchScreen(
                                 .weight(1f)
                                 .onFocusChanged { tabsFocused = it.hasFocus },
                             selectedTab = selectedTab,
-                            resultCount = if (hasResults) uiState.totalResults else null,
+                            tabCounts = uiState.tabCounts.takeIf { it.isNotEmpty() },
                             onTabSelected = viewModel::onTabSelected,
                             selectedStateLabel = selectedStateLabel
                         )
@@ -871,6 +903,7 @@ fun SearchScreen(
                     // Fades the rows at the edges they scroll under. The list is widened by the focus overflow and padded
                     // back, so the offscreen layer of the fade does not clip the focus ring of a card at the left edge.
                     FocusSafeLazyColumn(
+                        state = resultsListState,
                         modifier = Modifier
                             .fillMaxSize()
                             .bleedHorizontally(FocusOverflowPadding)
@@ -967,9 +1000,10 @@ fun SearchScreen(
                                         item {
                                             SearchResultRail(
                                                 title = stringResource(R.string.search_live_tv),
-                                                items = uiState.channels.subList(0, minOf(uiState.channels.size, 18)),
+                                                items = uiState.channels.subList(0, minOf(uiState.channels.size, SearchRailLimit)),
                                                 keySelector = { it.id },
                                                 onColumnFocused = ::onResultColumnFocused,
+                                                onSeeAll = seeAllFor(uiState.channels.size, SearchTab.LIVE),
                                                 modifier = Modifier.trackResultRow(0, ::onResultRowFocused)
                                             ) { channel ->
                                                 val channelLocked = isLocked(
@@ -1001,9 +1035,10 @@ fun SearchScreen(
                                         item {
                                             SearchResultRail(
                                                 title = stringResource(R.string.search_movies),
-                                                items = uiState.movies.subList(0, minOf(uiState.movies.size, 18)),
+                                                items = uiState.movies.subList(0, minOf(uiState.movies.size, SearchRailLimit)),
                                                 keySelector = { it.id },
                                                 onColumnFocused = ::onResultColumnFocused,
+                                                onSeeAll = seeAllFor(uiState.movies.size, SearchTab.MOVIES),
                                                 modifier = Modifier.trackResultRow(
                                                     if (uiState.channels.isNotEmpty()) 1 else 0,
                                                     ::onResultRowFocused
@@ -1035,9 +1070,10 @@ fun SearchScreen(
                                         item {
                                             SearchResultRail(
                                                 title = stringResource(R.string.search_series),
-                                                items = uiState.series.subList(0, minOf(uiState.series.size, 18)),
+                                                items = uiState.series.subList(0, minOf(uiState.series.size, SearchRailLimit)),
                                                 keySelector = { it.id },
                                                 onColumnFocused = ::onResultColumnFocused,
+                                                onSeeAll = seeAllFor(uiState.series.size, SearchTab.SERIES),
                                                 modifier = Modifier.trackResultRow(
                                                     (if (uiState.channels.isNotEmpty()) 1 else 0) +
                                                         (if (uiState.movies.isNotEmpty()) 1 else 0),
@@ -1088,9 +1124,8 @@ fun SearchScreen(
                                                 modifier = Modifier.trackResultRow(rowIndex, ::onResultRowFocused),
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 channels = row,
+                                                columns = channelColumns,
                                                 nowMs = nowMs,
-                                                recordingChannelIds = recordingChannelIds,
-                                                scheduledChannelIds = scheduledChannelIds,
                                                 isLocked = { channel ->
                                                     isLocked(
                                                         categoryId = channel.categoryId,
@@ -1119,6 +1154,7 @@ fun SearchScreen(
                                                 modifier = Modifier.trackResultRow(rowIndex, ::onResultRowFocused),
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 movies = row,
+                                                columns = posterColumns,
                                                 isLocked = { movie ->
                                                     isLocked(
                                                         categoryId = movie.categoryId,
@@ -1147,6 +1183,7 @@ fun SearchScreen(
                                                 modifier = Modifier.trackResultRow(rowIndex, ::onResultRowFocused),
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 seriesItems = row,
+                                                columns = posterColumns,
                                                 isLocked = { seriesItem ->
                                                     isLocked(
                                                         categoryId = seriesItem.categoryId,
@@ -1356,6 +1393,18 @@ private val SearchInputPaneWidth = 240.dp
 private val SearchPaneGap = 24.dp
 private const val REMOVE_FILTERS_FOCUS_TIMEOUT_MS = 1_000L
 
+// Most items an All-tab rail shows; a section with more ends its rail with a See all card.
+private const val SearchRailLimit = 18
+
+// Poster pages fit as many columns as keep a poster at least this wide, up to five. The poster fills its column.
+private const val SearchPosterMinWidthDp = 118
+
+// Channel pages use two columns of rows once the pane is wide enough for two readable rows.
+private const val SearchTwoColumnMinWidthDp = 560
+
+// The cards' own shape; a column's height follows its width.
+private const val PosterAspectRatio = 2f / 3f
+
 private enum class SearchRefinementSheet { SORT, FILTERS }
 
 @Composable
@@ -1489,7 +1538,7 @@ private fun SearchRecentRow(
 @Composable
 private fun SearchScopeTabs(
     selectedTab: SearchTab,
-    resultCount: Int?,
+    tabCounts: Map<SearchTab, Int>?,
     onTabSelected: (SearchTab) -> Unit,
     selectedStateLabel: String,
     modifier: Modifier = Modifier
@@ -1502,20 +1551,23 @@ private fun SearchScopeTabs(
         modifier = modifier
             .semantics { liveRegion = LiveRegionMode.Polite }
             .enterOnActiveItem(ActiveRowTarget(selectedTabFocus, selectedTab.ordinal, listState)),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xxs)
     ) {
         items(SearchTab.values().toList(), key = { it.name }) { tab ->
             val name = stringResource(tab.titleRes)
-            // Only the selected scope was searched, so only its count is known.
-            val label = if (tab == selectedTab && resultCount != null) {
-                stringResource(R.string.search_results_count, name, resultCount)
-            } else {
-                name
+            val count = tabCounts?.get(tab)
+            val label = when {
+                count == null -> name
+                count >= MAX_SEARCH_RESULTS_PER_SECTION ->
+                    stringResource(R.string.search_results_count_capped, name, MAX_SEARCH_RESULTS_PER_SECTION)
+                else -> stringResource(R.string.search_results_count, name, count)
             }
             SearchPill(
                 text = label,
                 selected = tab == selectedTab,
                 onClick = { onTabSelected(tab) },
+                // Four chips with counts must fit beside Sort and Filters.
+                horizontalPadding = LocalAppSpacing.current.sm,
                 modifier = Modifier
                     .then(if (tab == selectedTab) Modifier.focusRequester(selectedTabFocus) else Modifier)
                     .semantics {
@@ -1536,7 +1588,8 @@ private fun SearchPill(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    compact: Boolean = false
+    compact: Boolean = false,
+    horizontalPadding: Dp = 16.dp
 ) {
     TvClickableSurface(
         modifier = modifier,
@@ -1549,7 +1602,7 @@ private fun SearchPill(
         Text(
             text = text,
             modifier = Modifier.padding(
-                horizontal = if (compact) 12.dp else 16.dp,
+                horizontal = if (compact) 12.dp else horizontalPadding,
                 vertical = if (compact) 8.dp else 10.dp
             ),
             style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
@@ -1565,6 +1618,7 @@ private fun <T : Any> SearchResultRail(
     items: List<T>,
     keySelector: (T) -> Any,
     onColumnFocused: (atStart: Boolean) -> Unit,
+    onSeeAll: (() -> Unit)?,
     modifier: Modifier = Modifier,
     itemContent: @Composable (T) -> Unit
 ) {
@@ -1574,6 +1628,7 @@ private fun <T : Any> SearchResultRail(
             title = title,
             items = items,
             keySelector = keySelector,
+            onSeeAll = onSeeAll,
             contentInset = 0.dp,
             headerTopPadding = LocalAppSpacing.current.xs,
             onItemFocused = { item -> onColumnFocused(item == items.firstOrNull()) }
@@ -1586,9 +1641,8 @@ private fun <T : Any> SearchResultRail(
 @Composable
 private fun SearchChannelGridRow(
     channels: List<Channel>,
+    columns: Int,
     nowMs: Long,
-    recordingChannelIds: Set<Long> = emptySet(),
-    scheduledChannelIds: Set<Long> = emptySet(),
     isLocked: (Channel) -> Boolean,
     onChannelClick: (Channel, Boolean) -> Unit,
     onChannelLongClick: (Channel) -> Unit,
@@ -1597,28 +1651,29 @@ private fun SearchChannelGridRow(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
     ) {
         channels.forEachIndexed { column, channel ->
             val locked = isLocked(channel)
-            Box(modifier = Modifier.trackResultColumn(column, onColumnFocused)) {
-                ChannelCard(
+            Box(modifier = Modifier.weight(1f).trackResultColumn(column, onColumnFocused)) {
+                LiveChannelRowSurface(
                     channel = channel,
                     nowMs = nowMs,
                     isLocked = locked,
-                    isRecording = channel.id in recordingChannelIds,
-                    isScheduledRecording = channel.id in scheduledChannelIds,
                     onClick = { onChannelClick(channel, locked) },
                     onLongClick = { onChannelLongClick(channel) }
                 )
             }
         }
+        // A short last row keeps its rows the width of the others.
+        repeat(columns - channels.size) { Spacer(modifier = Modifier.weight(1f)) }
     }
 }
 
 @Composable
 private fun SearchMovieGridRow(
     movies: List<Movie>,
+    columns: Int,
     isLocked: (Movie) -> Boolean,
     onMovieClick: (Movie, Boolean) -> Unit,
     onMovieLongClick: (Movie) -> Unit,
@@ -1627,11 +1682,11 @@ private fun SearchMovieGridRow(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.sm)
     ) {
         movies.forEachIndexed { column, movie ->
             val locked = isLocked(movie)
-            Box(modifier = Modifier.trackResultColumn(column, onColumnFocused)) {
+            Box(modifier = Modifier.weight(1f).aspectRatio(PosterAspectRatio).trackResultColumn(column, onColumnFocused)) {
                 MovieCard(
                     movie = movie,
                     isLocked = locked,
@@ -1640,12 +1695,14 @@ private fun SearchMovieGridRow(
                 )
             }
         }
+        repeat(columns - movies.size) { Spacer(modifier = Modifier.weight(1f)) }
     }
 }
 
 @Composable
 private fun SearchSeriesGridRow(
     seriesItems: List<Series>,
+    columns: Int,
     isLocked: (Series) -> Boolean,
     onSeriesClick: (Series, Boolean) -> Unit,
     onSeriesLongClick: (Series) -> Unit,
@@ -1654,11 +1711,11 @@ private fun SearchSeriesGridRow(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.sm)
     ) {
         seriesItems.forEachIndexed { column, seriesItem ->
             val locked = isLocked(seriesItem)
-            Box(modifier = Modifier.trackResultColumn(column, onColumnFocused)) {
+            Box(modifier = Modifier.weight(1f).aspectRatio(PosterAspectRatio).trackResultColumn(column, onColumnFocused)) {
                 SeriesCard(
                     series = seriesItem,
                     isLocked = locked,
@@ -1667,6 +1724,7 @@ private fun SearchSeriesGridRow(
                 )
             }
         }
+        repeat(columns - seriesItems.size) { Spacer(modifier = Modifier.weight(1f)) }
     }
 }
 
