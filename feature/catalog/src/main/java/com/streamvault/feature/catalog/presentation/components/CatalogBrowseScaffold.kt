@@ -11,6 +11,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -137,6 +138,8 @@ fun CategoryRailPanel(
             modifier = Modifier
                 .fillMaxSize()
                 .enterOnActiveItem(activeItem)
+                // The route is a group property: without a group the search field above the list wins the entry.
+                .focusGroup()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
