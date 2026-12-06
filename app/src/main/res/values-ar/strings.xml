@@ -181,7 +181,7 @@
     <string name="label_no_schedule">لا توجد معلومات عن الجدول</string>
     <string name="label_slots_count">%1$d/4 خانات</string>
     <string name="label_rating">★ %1$s/10</string>
-    <string name="label_episode">E%1$d</string>
+    <string name="label_episode">الحلقة %1$d</string>
     <string name="label_episode_full">الحلقة %1$d</string>
     <string name="badge_saved">محفوظ</string>
     <string name="badge_catch_up">استدراك</string>

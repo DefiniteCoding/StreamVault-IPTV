@@ -221,7 +221,7 @@
   <string name="home_error_load_failed">فشل تحميل القنوات. يُرجى التحقق من الاتصال والمحاولة مرة أخرى.</string>
   <string name="home_last_group">آخر مجموعة</string>
   <string name="home_locked_short">مقفل</string>
-  <string name="label_episode">E%1$d</string>
+  <string name="label_episode">الحلقة %1$d</string>
   <string name="label_episode_full">الحلقة %1$d</string>
   <string name="label_no_schedule">لا توجد معلومات عن الجدول</string>
   <string name="label_reordering">إعادة ترتيب %1$s</string>

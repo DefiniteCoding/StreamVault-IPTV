@@ -1,6 +1,7 @@
 package com.streamvault.feature.catalog.presentation.series
 
 import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.components.AppFilterChip
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.ComfortZoneScrollOnFocus
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -11,7 +12,6 @@ import com.streamvault.core.ui.design.exitToActiveRows
 import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
-import com.streamvault.core.ui.design.selectableFocusBorder
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -53,16 +53,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -70,7 +66,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.Button
-import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
@@ -89,7 +84,6 @@ import com.streamvault.feature.catalog.presentation.components.DetailVariantButt
 import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
-import com.streamvault.feature.catalog.presentation.components.SelectedChipCheck
 import com.streamvault.feature.catalog.presentation.components.formatVodRatingLabel
 import com.streamvault.feature.catalog.presentation.components.TraktWatchlistActionButton
 import com.streamvault.feature.catalog.presentation.components.TraktRatingActionButton
@@ -114,7 +108,6 @@ import com.streamvault.domain.model.VodVariantMetadata
 import com.streamvault.domain.trakt.TraktCustomListItem
 import com.streamvault.domain.trakt.TraktCustomListItemIdentity
 import com.streamvault.domain.trakt.TraktCustomListItemType
-import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.localization.seasonDisplayName
 import com.streamvault.domain.model.Result
 import kotlinx.coroutines.launch
@@ -627,28 +620,47 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     selectedChipFocus: FocusRequester = FocusRequester(),
     seasonChipsState: LazyListState
 ) {
+    val hasEpisodes = series.seasons.any { season -> season.episodes.isNotEmpty() }
     if (series.seasons.isNotEmpty()) {
+        // Chips and cards share one item so the gap between them is set here, not by the list's 24dp item spacing.
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DetailSectionHeading(stringResource(R.string.series_episodes))
-                FocusSafeLazyRow(
-                    state = seasonChipsState,
-                    modifier = Modifier.enterOnActiveItem(
-                        ActiveRowTarget(selectedChipFocus, series.seasons.indexOf(selectedSeason), seasonChipsState)
-                            .takeIf { series.seasons.contains(selectedSeason) }
-                    ),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                    edgeGutterStart = edgeGutter,
-                    edgeGutterEnd = edgeGutter
-                ) {
-                    items(series.seasons, key = { it.seasonNumber }) { season ->
-                        val isSelected = season == selectedSeason
-                        SeasonChip(
+            Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    DetailSectionHeading(stringResource(R.string.series_episodes))
+                    FocusSafeLazyRow(
+                        state = seasonChipsState,
+                        modifier = Modifier.enterOnActiveItem(
+                            ActiveRowTarget(selectedChipFocus, series.seasons.indexOf(selectedSeason), seasonChipsState)
+                                .takeIf { series.seasons.contains(selectedSeason) }
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(vertical = 4.dp),
+                        edgeGutterStart = edgeGutter,
+                        edgeGutterEnd = edgeGutter
+                    ) {
+                        items(series.seasons, key = { it.seasonNumber }) { season ->
+                            val isSelected = season == selectedSeason
+                            AppFilterChip(
+                                label = seasonDisplayName(season.name, season.seasonNumber),
+                                selected = isSelected,
+                                onClick = { onSeasonSelected(season) },
+                                modifier = if (isSelected) Modifier.focusRequester(selectedChipFocus) else Modifier
+                            )
+                        }
+                    }
+                }
+                if (hasEpisodes) {
+                    selectedSeason?.let { season ->
+                        SeasonEpisodeRow(
+                            series = series,
                             season = season,
-                            isSelected = isSelected,
-                            onClick = { onSeasonSelected(season) },
-                            modifier = if (isSelected) Modifier.focusRequester(selectedChipFocus) else Modifier
+                            selectedChipFocus = selectedChipFocus,
+                            seasonChipsState = seasonChipsState,
+                            episodeVersions = episodeVersions,
+                            onEpisodeClick = onEpisodeClick,
+                            onDownloadEpisode = onDownloadEpisode,
+                            onSelectEpisodeVersion = onSelectEpisodeVersion,
+                            edgeGutter = edgeGutter
                         )
                     }
                 }
@@ -656,59 +668,69 @@ internal fun LazyListScope.seasonAndEpisodeItems(
         }
     }
 
-    if (series.seasons.none { season -> season.episodes.isNotEmpty() }) {
+    if (!hasEpisodes) {
         item {
             Text(
                 text = stringResource(R.string.series_episodes_empty),
                 color = AppColors.TextSecondary
             )
         }
-    } else {
-        selectedSeason?.let { season ->
-            item {
-                val fallbackCover = series.backdropUrl ?: series.posterUrl
-                FocusSafeLazyRow(
-                    // Up leaves for the active season chip; spatial search alone skips chips that are not above the card.
-                    modifier = Modifier
-                        .exitToActiveRows(
-                            down = null,
-                            up = ActiveRowTarget(selectedChipFocus, series.seasons.indexOf(selectedSeason), seasonChipsState)
-                        )
-                        .focusRestorer(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(vertical = 12.dp),
-                    edgeGutterStart = edgeGutter,
-                    edgeGutterEnd = edgeGutter
-                ) {
-                    // Grouped duplicates share an id across versions, so the slot is the stable key.
-                    items(
-                        season.episodes,
-                        key = { it.slot()?.let { s -> "episode/${s.seasonNumber}/${s.episodeNumber}" } ?: "row/${it.id}" }
-                    ) { episode ->
-                        // The column bounds the version selector: its LazyRow would crash with infinite width
-                        // inside this horizontal row.
-                        Column(
-                            modifier = Modifier.width(EpisodeCardWidth),
-                            verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
-                        ) {
-                            val versions = episode.slot()?.let(episodeVersions::get)
-                            EpisodeCard(
-                                episode = episode,
-                                fallbackImageUrl = fallbackCover,
-                                hasVersionRowBelow = versions != null,
-                                onClick = { onEpisodeClick(episode) },
-                                onDownload = { onDownloadEpisode(episode) }
-                            )
-                            versions?.let { episodeVersionList ->
-                                EpisodeVersionSelector(
-                                    selected = episode,
-                                    versions = episodeVersionList,
-                                    seriesVersions = series.variants,
-                                    onSelect = onSelectEpisodeVersion
-                                )
-                            }
-                        }
-                    }
+    }
+}
+
+@Composable
+private fun SeasonEpisodeRow(
+    series: Series,
+    season: Season,
+    selectedChipFocus: FocusRequester,
+    seasonChipsState: LazyListState,
+    episodeVersions: Map<EpisodeSlot, List<Episode>>,
+    onEpisodeClick: (Episode) -> Unit,
+    onDownloadEpisode: (Episode) -> Unit,
+    onSelectEpisodeVersion: (Episode) -> Unit,
+    edgeGutter: Dp
+) {
+    val fallbackCover = series.backdropUrl ?: series.posterUrl
+    FocusSafeLazyRow(
+        // Up leaves for the active season chip; spatial search alone skips chips that are not above the card.
+        modifier = Modifier
+            .exitToActiveRows(
+                down = null,
+                up = ActiveRowTarget(selectedChipFocus, series.seasons.indexOf(season), seasonChipsState)
+            )
+            .focusRestorer(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        // Headroom for the focused card's scale and ring; the chips' own padding supplies the rest of the gap.
+        contentPadding = PaddingValues(vertical = LocalAppSpacing.current.xs),
+        edgeGutterStart = edgeGutter,
+        edgeGutterEnd = edgeGutter
+    ) {
+        // Grouped duplicates share an id across versions, so the slot is the stable key.
+        items(
+            season.episodes,
+            key = { it.slot()?.let { s -> "episode/${s.seasonNumber}/${s.episodeNumber}" } ?: "row/${it.id}" }
+        ) { episode ->
+            // The column bounds the version selector: its LazyRow would crash with infinite width
+            // inside this horizontal row.
+            Column(
+                modifier = Modifier.width(EpisodeCardWidth),
+                verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
+            ) {
+                val versions = episode.slot()?.let(episodeVersions::get)
+                EpisodeCard(
+                    episode = episode,
+                    fallbackImageUrl = fallbackCover,
+                    hasVersionRowBelow = versions != null,
+                    onClick = { onEpisodeClick(episode) },
+                    onDownload = { onDownloadEpisode(episode) }
+                )
+                versions?.let { episodeVersionList ->
+                    EpisodeVersionSelector(
+                        selected = episode,
+                        versions = episodeVersionList,
+                        seriesVersions = series.variants,
+                        onSelect = onSelectEpisodeVersion
+                    )
                 }
             }
         }
@@ -905,47 +927,6 @@ private fun SeriesDetailActions(
             )
         }
         traktActions()
-    }
-}
-
-@Composable
-fun SeasonChip(
-    season: Season,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val labelStyle = MaterialTheme.typography.labelLarge
-    TvClickableSurface(
-        onClick = onClick,
-        modifier = modifier.semantics { selected = isSelected },
-        shape = ClickableSurfaceDefaults.shape(shape = BrowseShapes.Control),
-        // Filled at rest, tonal when selected; a selected chip keeps its fill when focused and the ring carries focus.
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) AppColors.SelectedContainer else AppColors.ControlContainer,
-            contentColor = if (isSelected) AppColors.OnSelectedContainer else AppColors.TextPrimary,
-            focusedContainerColor = if (isSelected) AppColors.SelectedContainer else AppColors.SurfaceAccent,
-            focusedContentColor = if (isSelected) AppColors.OnSelectedContainer else AppColors.TextPrimary
-        ),
-        border = selectableFocusBorder(BrowseShapes.Control),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (isSelected) {
-                // Sized to the label, so the selected chip keeps the height of the unselected ones.
-                SelectedChipCheck(size = with(LocalDensity.current) { labelStyle.fontSize.toDp() })
-            }
-            Text(
-                text = seasonDisplayName(season.name, season.seasonNumber),
-                style = labelStyle,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
     }
 }
 
