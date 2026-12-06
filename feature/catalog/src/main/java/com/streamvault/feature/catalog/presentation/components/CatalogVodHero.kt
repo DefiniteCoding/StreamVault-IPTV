@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,6 +58,7 @@ import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.interaction.TvSecondaryButton
 import kotlinx.coroutines.launch
 
 /** Black at this alpha or more keeps white text at 4.5:1 over any artwork (see VodHeroScrimContrastTest). */
@@ -74,6 +78,10 @@ private const val BlurSourceHeightPx = 90
 private const val BlurSourceRadiusPx = 6
 /** Extra art below the action row, so the backdrop reaches the next row's title instead of ending above it. */
 private val HeroBottomExtension = 12.dp
+/** 4dp under the primary button (the TV button's 40dp minimum), so the secondary is never the larger one. */
+private val HeroSecondaryButtonHeight = 36.dp
+/** The primary's 10dp radius on 40dp is a 0.25 ratio; the same ratio keeps the smaller button's corners matching. */
+private val HeroSecondaryButtonShape = RoundedCornerShape(9.dp)
 private val HeroContentHeight = 280.dp + HeroBottomExtension
 /** Short on purpose: the art stays visible almost to the edges, and the ease hides where the fade starts. */
 private val HeroFadeHeight = 24.dp
@@ -113,7 +121,9 @@ fun VodHero(
     onActionClick: () -> Unit,
     modifier: Modifier = Modifier,
     topInset: Dp = 0.dp,
-    actionModifier: Modifier = Modifier
+    actionModifier: Modifier = Modifier,
+    secondaryActionLabel: String? = null,
+    onSecondaryActionClick: (() -> Unit)? = null
 ) {
     val type = LocalAppTypeTokens.current
     val spacing = LocalAppSpacing.current
@@ -230,15 +240,33 @@ fun VodHero(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            TvButton(
-                onClick = onActionClick,
-                modifier = Modifier
-                    .padding(top = spacing.xs)
-                    .then(actionModifier)
-                    .onFocusChanged { if (it.hasFocus) scope.launch { heroInView.bringIntoView() } },
-                colors = browsePrimaryButtonColors()
+            Row(
+                modifier = Modifier.padding(top = spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = actionLabel, style = MaterialTheme.typography.labelLarge)
+                TvButton(
+                    onClick = onActionClick,
+                    modifier = actionModifier
+                        .onFocusChanged { if (it.hasFocus) scope.launch { heroInView.bringIntoView() } },
+                    colors = browsePrimaryButtonColors()
+                ) {
+                    Text(text = actionLabel, style = MaterialTheme.typography.labelLarge)
+                }
+                if (secondaryActionLabel != null && onSecondaryActionClick != null) {
+                    // Smaller than the primary beside it (label size and padding), so a secondary is never the larger one.
+                    TvSecondaryButton(
+                        onClick = onSecondaryActionClick,
+                        contentPadding = PaddingValues(horizontal = spacing.sm, vertical = spacing.xxs),
+                        minHeight = 0.dp,
+                        shape = HeroSecondaryButtonShape,
+                        modifier = Modifier
+                            .height(HeroSecondaryButtonHeight)
+                            .onFocusChanged { if (it.hasFocus) scope.launch { heroInView.bringIntoView() } }
+                    ) {
+                        Text(text = secondaryActionLabel, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                    }
+                }
             }
         }
     }
