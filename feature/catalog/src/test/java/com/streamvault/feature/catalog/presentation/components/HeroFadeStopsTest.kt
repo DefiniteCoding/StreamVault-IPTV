@@ -34,4 +34,17 @@ class HeroFadeStopsTest {
             assertEquals(color.alpha, reflected.second.alpha, 0f)
         }
     }
+
+    @Test
+    fun edgeFadeRunsFromTransparentToCanvasAtTheBottomAndBackAtTheTop() {
+        val canvas = androidx.compose.ui.graphics.Color(0xFF0A101F)
+        val bottom = heroEdgeFadeStops(canvas, fadesIn = true)
+        val top = heroEdgeFadeStops(canvas, fadesIn = false)
+        assertEquals(0f, bottom.first().second.alpha, 0f)
+        assertEquals(1f, bottom.last().second.alpha, 0f)
+        assertEquals(1f, top.first().second.alpha, 0f)
+        assertEquals(0f, top.last().second.alpha, 0f)
+        assertTrue(bottom.toList().zipWithNext().all { (a, b) -> b.second.alpha >= a.second.alpha })
+        assertTrue(bottom.all { it.second.red == canvas.red && it.second.green == canvas.green })
+    }
 }

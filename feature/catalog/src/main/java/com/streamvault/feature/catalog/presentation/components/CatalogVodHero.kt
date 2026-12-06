@@ -72,7 +72,8 @@ private const val BlurSourceWidthPx = 160
 private const val BlurSourceHeightPx = 90
 private const val BlurSourceRadiusPx = 6
 private val HeroContentHeight = 280.dp
-private val HeroFadeHeight = 36.dp
+/** Short on purpose: the art stays visible almost to the edges, and the ease hides where the fade starts. */
+private val HeroFadeHeight = 24.dp
 private const val BackdropVerticalBias = -0.5f
 private val HeroPosterHeight = 208.dp
 private val HeroPosterWidth = 139.dp
@@ -161,7 +162,7 @@ fun VodHero(
                     .padding(top = topInset)
                     .fillMaxWidth()
                     .height(HeroFadeHeight)
-                    .background(Brush.verticalGradient(listOf(AppColors.Canvas, Color.Transparent)))
+                    .background(edgeFadeBrush(AppColors.Canvas, fadesIn = false))
             )
         } else if (model.posterUrl != null) {
             AsyncImage(
@@ -180,7 +181,7 @@ fun VodHero(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(HeroFadeHeight)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, AppColors.Canvas)))
+                .background(edgeFadeBrush(AppColors.Canvas, fadesIn = true))
         )
         Column(
             modifier = Modifier
@@ -300,3 +301,18 @@ internal fun heroFadeStops(opaqueUntil: Float, mirrored: Boolean): Array<Pair<Fl
 }
 
 private fun smootherstep(t: Float): Float = t * t * t * (t * (6f * t - 15f) + 10f)
+
+@Composable
+private fun edgeFadeBrush(canvas: Color, fadesIn: Boolean): Brush =
+    remember(canvas, fadesIn) { Brush.verticalGradient(*heroEdgeFadeStops(canvas, fadesIn)) }
+
+/**
+ * Vertical stops that blend the hero into [canvas] with the same ease as the side fade. [fadesIn] true goes from
+ * transparent to canvas (bottom edge); false goes from canvas to transparent (top edge).
+ */
+internal fun heroEdgeFadeStops(canvas: Color, fadesIn: Boolean): Array<Pair<Float, Color>> =
+    Array(FadeSteps + 1) { step ->
+        val t = step / FadeSteps.toFloat()
+        val eased = smootherstep(t)
+        t to canvas.copy(alpha = if (fadesIn) eased else 1f - eased)
+    }
