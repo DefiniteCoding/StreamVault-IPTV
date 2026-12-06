@@ -107,6 +107,17 @@ fun Modifier.enterOnActiveItem(active: ActiveRowTarget?): Modifier =
         focusProperties { enter = { if (active.isComposed()) active.requester else FocusRequester.Default } }
     }
 
+/**
+ * [enterOnActiveItem] for a group that holds more than its items (a search field above a list), where [focusRestorer]
+ * restores the wrong child. [target] runs on each entry, so the caller can fall back from the active item to the last
+ * focused one without recomposing; null leaves the default search.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.enterOnItem(target: () -> ActiveRowTarget?): Modifier =
+    focusProperties {
+        enter = { target()?.takeIf { it.isComposed() }?.requester ?: FocusRequester.Default }
+    }
+
 /** The active item of a lazy row, as a focus target for a neighbouring group that routes to it. */
 class ActiveRowTarget(
     val requester: FocusRequester,
