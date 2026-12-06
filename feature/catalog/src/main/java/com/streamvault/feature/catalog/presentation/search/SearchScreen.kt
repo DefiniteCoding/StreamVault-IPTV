@@ -3,6 +3,10 @@
 package com.streamvault.feature.catalog.presentation.search
 
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.remember
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
@@ -1490,8 +1494,14 @@ private fun SearchScopeTabs(
     selectedStateLabel: String,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyListState()
+    val selectedTabFocus = remember { FocusRequester() }
     FocusSafeLazyRow(
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        state = listState,
+        // Entering the tabs lands on the selected scope (focus landing rule).
+        modifier = modifier
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .enterOnActiveItem(ActiveRowTarget(selectedTabFocus, selectedTab.ordinal, listState)),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(SearchTab.values().toList(), key = { it.name }) { tab ->
@@ -1506,12 +1516,14 @@ private fun SearchScopeTabs(
                 text = label,
                 selected = tab == selectedTab,
                 onClick = { onTabSelected(tab) },
-                modifier = Modifier.semantics {
-                    selected = tab == selectedTab
-                    if (tab == selectedTab) {
-                        stateDescription = selectedStateLabel
+                modifier = Modifier
+                    .then(if (tab == selectedTab) Modifier.focusRequester(selectedTabFocus) else Modifier)
+                    .semantics {
+                        selected = tab == selectedTab
+                        if (tab == selectedTab) {
+                            stateDescription = selectedStateLabel
+                        }
                     }
-                }
             )
         }
     }
