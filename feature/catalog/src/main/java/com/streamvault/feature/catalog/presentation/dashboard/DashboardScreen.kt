@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.focus.focusRequester
 import kotlinx.coroutines.flow.first
@@ -52,6 +53,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,6 +79,8 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import com.streamvault.feature.catalog.presentation.components.HeroTrailingGap
+import com.streamvault.feature.catalog.presentation.components.RowHeaderTopPadding
 import com.streamvault.feature.catalog.presentation.components.RowEndCard
 import com.streamvault.feature.catalog.presentation.components.seeAllOnMenuKey
 import com.streamvault.feature.catalog.presentation.components.ChannelCard
@@ -277,17 +281,21 @@ fun DashboardScreen(
             ) {
                 heroTarget?.let { target ->
                     item(key = "hero") {
-                        HomeHeroItem(
-                            target = target,
-                            resolve = viewModel::resolveHomeHero,
-                            topInset = LocalTopBarContentInset.current,
-                            actionModifier = initialFocusModifier,
-                            onResume = onPlaybackHistoryClick,
-                            onPlayMovie = onPlayMovie,
-                            onOpenSeries = onSeriesClick,
-                            onOpenMovie = onMovieClick,
-                            onOpenHistoryDetails = onOpenHistoryDetails
-                        )
+                        // Every shelf header carries RowHeaderTopPadding; the hero gives back the excess over the
+                        // gap a chip row keeps, so whichever shelf comes first sits as close as the chips do.
+                        Box(Modifier.trimBottom(RowHeaderTopPadding - HeroTrailingGap)) {
+                            HomeHeroItem(
+                                target = target,
+                                resolve = viewModel::resolveHomeHero,
+                                topInset = LocalTopBarContentInset.current,
+                                actionModifier = initialFocusModifier,
+                                onResume = onPlaybackHistoryClick,
+                                onPlayMovie = onPlayMovie,
+                                onOpenSeries = onSeriesClick,
+                                onOpenMovie = onMovieClick,
+                                onOpenHistoryDetails = onOpenHistoryDetails
+                            )
+                        }
                     }
                 }
                 item(key = "stremio_viewing") { stremioContent() }
@@ -546,6 +554,13 @@ private fun List<Series>.presentedFor(history: PlaybackHistory): Series? {
 private fun Series.rawSeriesIdsForNavigation(): List<Long> =
     variants.map { it.rawSeriesId }.ifEmpty { listOf(selectedVariantId ?: id) }
 
+/** Reports a height [amount] shorter and draws unchanged, so the next item starts earlier and overlaps the tail of this one. */
+private fun Modifier.trimBottom(amount: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val trimmed = amount.roundToPx().coerceIn(0, placeable.height)
+    layout(placeable.width, placeable.height - trimmed) { placeable.place(0, 0) }
+}
+
 @Composable
 private fun DashboardShortcutRow(
     title: String,
@@ -556,7 +571,7 @@ private fun DashboardShortcutRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 4.dp)
+            .padding(top = RowHeaderTopPadding - 6.dp)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp),
@@ -899,7 +914,7 @@ private fun FavoriteChannelsRow(
             title = title,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 8.dp)
+                .padding(start = 20.dp, end = 20.dp, top = RowHeaderTopPadding, bottom = 8.dp)
         )
 
         FocusSafeLazyRow(

@@ -123,7 +123,7 @@ fun ContinueWatchingRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
+                .padding(start = 20.dp, end = 20.dp, top = RowHeaderTopPadding, bottom = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {

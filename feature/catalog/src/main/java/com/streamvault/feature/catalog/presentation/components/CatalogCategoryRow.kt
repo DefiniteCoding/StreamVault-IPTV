@@ -90,7 +90,7 @@ fun <T : Any> CategoryRow(
     edgeGutter: Dp = LocalAppSpacing.current.shellHorizontalInset,
     // Start/end inset of the header and the cards. Screens whose rows must line up with controls above pass 0.
     contentInset: Dp = 20.dp,
-    headerTopPadding: Dp = 14.dp,
+    headerTopPadding: Dp = RowHeaderTopPadding,
     itemContent: @Composable (T) -> Unit
 ) {
     val resolvedContentTypeSelector: (T) -> Any? = contentTypeSelector ?: { null }
@@ -179,6 +179,12 @@ fun <T : Any> CategoryRow(
         }
     }
 }
+
+/** Space above a shelf's header; every shelf on Home and the VOD screens starts its title this far below the row above. */
+internal val RowHeaderTopPadding = 14.dp
+
+/** Space between the hero and the row that follows it, whether a chip row or a shelf header. */
+internal val HeroTrailingGap = 8.dp
 
 private const val SeeAllItemKey = "see_all"
 private val SeeAllFallbackSize = 120.dp
