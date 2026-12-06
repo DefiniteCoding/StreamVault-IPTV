@@ -704,7 +704,14 @@ private fun SeriesVodContent(
                             }
                         },
                         topInset = topInset,
-                        actionModifier = Modifier.focusRequester(initialFocusRequester)
+                        actionModifier = Modifier.focusRequester(initialFocusRequester),
+                        // With no episode or history the primary action already opens the details.
+                        secondaryActionLabel = stringResource(R.string.featured_details).takeIf { episode != null || history != null },
+                        onSecondaryActionClick = (episode != null || history != null).let { hasPlayAction ->
+                            if (hasPlayAction) {
+                                { if (isSeriesLocked(shown)) onProtectedSeriesClick(shown) else onSeriesClick(shown) }
+                            } else null
+                        }
                     )
                 }
             }

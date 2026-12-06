@@ -59,7 +59,9 @@ internal fun HomeHeroItem(
     actionModifier: Modifier,
     onResume: (PlaybackHistory) -> Unit,
     onPlayMovie: (Movie) -> Unit,
-    onOpenSeries: (Series) -> Unit
+    onOpenSeries: (Series) -> Unit,
+    onOpenMovie: (Movie) -> Unit,
+    onOpenHistoryDetails: (PlaybackHistory) -> Unit
 ) {
     // Keyed by title, not by row: progress ticks on the same title must not reset the artwork to the placeholder.
     val model = remember(target.titleKey) { mutableStateOf(target.placeholderModel()) }
@@ -69,12 +71,20 @@ internal fun HomeHeroItem(
         is HomeHeroTarget.FreshMovie -> R.string.movie_detail_play to { onPlayMovie(target.movie) }
         is HomeHeroTarget.FreshSeries -> R.string.featured_details to { onOpenSeries(target.series) }
     }
+    // A fresh series already opens its details as the primary action, so only the other targets add the second button.
+    val onDetails: (() -> Unit)? = when (target) {
+        is HomeHeroTarget.Resume -> { { target.series?.let(onOpenSeries) ?: onOpenHistoryDetails(target.history) } }
+        is HomeHeroTarget.FreshMovie -> { { onOpenMovie(target.movie) } }
+        is HomeHeroTarget.FreshSeries -> null
+    }
     VodHero(
         model = model.value,
         actionLabel = stringResource(labelRes),
         onActionClick = onClick,
         topInset = topInset,
-        actionModifier = actionModifier
+        actionModifier = actionModifier,
+        secondaryActionLabel = onDetails?.let { stringResource(R.string.featured_details) },
+        onSecondaryActionClick = onDetails
     )
 }
 

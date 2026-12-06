@@ -284,7 +284,9 @@ fun DashboardScreen(
                             actionModifier = initialFocusModifier,
                             onResume = onPlaybackHistoryClick,
                             onPlayMovie = onPlayMovie,
-                            onOpenSeries = onSeriesClick
+                            onOpenSeries = onSeriesClick,
+                            onOpenMovie = onMovieClick,
+                            onOpenHistoryDetails = onOpenHistoryDetails
                         )
                     }
                 }

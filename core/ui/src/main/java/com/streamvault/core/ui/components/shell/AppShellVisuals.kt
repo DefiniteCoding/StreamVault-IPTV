@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import com.streamvault.core.ui.accessibility.LocalReducedEffects
 import com.streamvault.core.ui.design.AppPalette
+import com.streamvault.core.ui.design.AppSpacing
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.GlassTier
 import com.streamvault.core.ui.design.fadeWhenMoreContent
@@ -236,7 +237,7 @@ fun CoreAppScreenScaffold(
             }
         } else {
             val barTop = spacing.md
-            val contentInset = if (topBarVisible) barTop + TopBarHeight + spacing.sm else barTop
+            val contentInset = if (topBarVisible) barTop + TopBarHeight + spacing.topBarContentGap else barTop
             val downTarget = remember { TopBarDownTarget() }
             CompositionLocalProvider(
                 LocalTopBarContentInset provides contentInset,
@@ -299,6 +300,9 @@ fun CoreAppScreenScaffold(
         }
     }
 }
+
+/** Space the shell leaves between the bottom edge of the top bar and the content inset. */
+val AppSpacing.topBarContentGap: Dp get() = sm
 
 /**
  * Distance from the top of a top-bar screen to the first row that must stay clear of the floating bar. Screens that

@@ -689,7 +689,11 @@ private fun MoviesVodContent(
                             }
                         },
                         topInset = topInset,
-                        actionModifier = Modifier.focusRequester(initialFocusRequester)
+                        actionModifier = Modifier.focusRequester(initialFocusRequester),
+                        secondaryActionLabel = stringResource(R.string.featured_details),
+                        onSecondaryActionClick = {
+                            if (isMovieLocked(shown)) onProtectedMovieClick(shown) else onMovieClick(shown)
+                        }
                     )
                 }
             }
