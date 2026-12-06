@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.enterOnActiveItem
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
@@ -277,13 +279,23 @@ private fun StremioItemDetailContent(
             ) {
                 if (state.preview.type == StremioMediaType.SERIES && seasons.size > 1) {
                     item(key = "season-picker") {
+                        val seasonRowState = rememberLazyListState()
+                        val selectedSeasonFocus = remember { FocusRequester() }
                         FocusSafeLazyRow(
+                            state = seasonRowState,
+                            // Entering the row lands on the selected season (focus landing rule).
+                            modifier = Modifier.enterOnActiveItem(
+                                ActiveRowTarget(selectedSeasonFocus, seasons.indexOf(selectedSeason), seasonRowState)
+                            ),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             edgeGutterStart = LocalAppSpacing.current.shellHorizontalInset,
                             edgeGutterEnd = LocalAppSpacing.current.shellHorizontalInset
                         ) {
                             items(seasons, key = { "season:$it" }) { season ->
-                                TvButton(onClick = { selectedSeason = season }) {
+                                TvButton(
+                                    onClick = { selectedSeason = season },
+                                    modifier = if (season == selectedSeason) Modifier.focusRequester(selectedSeasonFocus) else Modifier
+                                ) {
                                     Text(
                                         text = stringResource(R.string.stremio_item_season_number, season),
                                         color = if (season == selectedSeason) AppColors.TextPrimary else AppColors.TextSecondary

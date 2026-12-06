@@ -14,6 +14,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,6 +41,12 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.AppPalette
 import com.streamvault.core.ui.interaction.TvClickableSurface
 
+/**
+ * True inside a settings choice dialog: its options take focus on the current value when it opens (rule 17 and the
+ * focus landing rule). Rows inside a page keep the default false and must not take focus on entry.
+ */
+private val LocalFocusSelectedChoice = compositionLocalOf { false }
+
 /** A compact, shared shell for settings dialogs that choose one value from a list. */
 @Composable
 internal fun SettingsSingleChoiceDialog(
@@ -58,11 +66,13 @@ internal fun SettingsSingleChoiceDialog(
         heightFraction = null,
         bodyHeightFraction = bodyHeightFraction,
         content = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                content = content,
-            )
+            CompositionLocalProvider(LocalFocusSelectedChoice provides true) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    content = content,
+                )
+            }
         },
         footer = {
             PremiumDialogFooterButton(
@@ -86,13 +96,13 @@ internal fun SettingsChoiceOption(
     description: String? = null,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    focusWhenSelected: Boolean = false,
+    focusWhenSelected: Boolean = LocalFocusSelectedChoice.current,
 ) {
     val palette = AppColors.current
     val shape = RoundedCornerShape(14.dp)
     val container = choiceOptionContainer(palette, selected)
     val focusRequester = remember { FocusRequester() }
-    // Opt-in: dialogs open on the current value (rule 17). Rows inside a page must not take focus on entry.
+    // Dialogs open on the current value; the default comes from the enclosing dialog shell.
     if (focusWhenSelected && selected) {
         LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
     }
@@ -190,7 +200,6 @@ fun LevelOption(
     text: String,
     currentLevel: Int,
     subtitle: String? = null,
-    focusWhenSelected: Boolean = false,
     onSelect: () -> Unit,
 ) {
     SettingsChoiceOption(
@@ -198,6 +207,5 @@ fun LevelOption(
         description = subtitle,
         selected = level == currentLevel,
         onSelect = onSelect,
-        focusWhenSelected = focusWhenSelected,
     )
 }

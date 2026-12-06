@@ -45,7 +45,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.streamvault.core.ui.components.AppChipGroup
@@ -61,7 +64,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -127,7 +129,7 @@ fun VodActionChipRow(
             )
         },
         selectedKey = selectedKey,
-        modifier = modifier.focusRestorer(),
+        modifier = modifier,
         contentPadding = PaddingValues(horizontal = 20.dp),
         chipHorizontalPadding = 14,
         supportingTextStyle = MaterialTheme.typography.labelSmall,
@@ -164,8 +166,18 @@ fun VodFilterRow(
     // Horizontal padding the shell puts around the screen; the row grows into it so cards slide off the screen edge.
     edgeGutter: Dp = LocalAppSpacing.current.shellHorizontalInset
 ) {
+    val listState = rememberLazyListState()
+    val selectedSortFocus = remember { FocusRequester() }
+    val hasSelectedSort = sortOptions.any { it.key == selectedSortKey }
     FocusSafeLazyRow(
-        modifier = modifier.fillMaxWidth().focusRestorer().suppressParentVerticalScroll(),
+        state = listState,
+        // Entering the row lands on the selected sort chip (focus landing rule), else on the last focused control.
+        modifier = modifier
+            .fillMaxWidth()
+            .enterOnActiveItem(
+                ActiveRowTarget(selectedSortFocus, leadingActions.size, listState).takeIf { hasSelectedSort }
+            )
+            .suppressParentVerticalScroll(),
         contentPadding = PaddingValues(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -185,12 +197,17 @@ fun VodFilterRow(
             )
         }
         item(key = "sort") {
-            AppChipGroup(label = sortLabel) {
+            AppChipGroup(
+                label = sortLabel,
+                activeChipFocusRequester = selectedSortFocus.takeIf { hasSelectedSort }
+            ) {
                 sortOptions.forEach { option ->
+                    val isSelected = option.key == selectedSortKey
                     AppFilterChip(
                         label = option.label,
-                        selected = option.key == selectedSortKey,
-                        onClick = { onSortSelected(option.key) }
+                        selected = isSelected,
+                        onClick = { onSortSelected(option.key) },
+                        modifier = if (isSelected) Modifier.focusRequester(selectedSortFocus) else Modifier
                     )
                 }
             }

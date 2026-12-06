@@ -12,7 +12,10 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -88,13 +91,17 @@ fun AppFilterChip(
 }
 
 /**
- * A labelled run of chips on one line. Groups placed side by side in one row stay contiguous for the D-pad:
- * Left and Right cross from one group's last chip to the next group's first, with no wrap at either end.
+ * A labelled run of chips on one line. Groups placed side by side in one row cross for the D-pad with no wrap at
+ * either end. With [activeChipFocusRequester] set (attached to the selected chip), entering the group from any side
+ * lands on that chip, the app-wide focus landing rule, so Right from the previous group skips this group's unselected
+ * chips. That is deliberate: it is the same landing as arriving from above or below.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AppChipGroup(
     label: String,
     modifier: Modifier = Modifier,
+    activeChipFocusRequester: FocusRequester? = null,
     content: @Composable RowScope.() -> Unit
 ) {
     val spacing = LocalAppSpacing.current
@@ -111,7 +118,15 @@ fun AppChipGroup(
             overflow = TextOverflow.Ellipsis
         )
         Row(
-            modifier = Modifier.focusGroup(),
+            modifier = Modifier
+                .then(
+                    if (activeChipFocusRequester != null) {
+                        Modifier.focusProperties { enter = { activeChipFocusRequester } }
+                    } else {
+                        Modifier
+                    }
+                )
+                .focusGroup(),
             // Wider than the focus ring's outset, so a focused chip's ring never touches its neighbour.
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalAlignment = Alignment.CenterVertically,

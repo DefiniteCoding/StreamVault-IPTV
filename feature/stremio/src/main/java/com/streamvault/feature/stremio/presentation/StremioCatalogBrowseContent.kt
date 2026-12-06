@@ -25,7 +25,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.enterOnActiveItem
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.design.shellHorizontalInset
@@ -56,7 +59,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -281,8 +283,13 @@ internal fun StremioCatalogBrowseContent(
         }
         // No fixed height: FocusSafeLazyRow adds its own overflow padding inside the row, so pinning it to the chip
         // height squeezes the chips. The chips set the height.
+        val chipRowState = rememberLazyListState()
         FocusSafeLazyRow(
-            modifier = Modifier.fillMaxWidth().focusRequester(chipRowFocus).focusRestorer(activeChipFocus),
+            state = chipRowState,
+            // Entering the row lands on the selected catalog (focus landing rule).
+            modifier = Modifier.fillMaxWidth().focusRequester(chipRowFocus).enterOnActiveItem(
+                ActiveRowTarget(activeChipFocus, state.rows.indexOfFirst { it.key == selected.key }, chipRowState)
+            ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
             edgeGutterStart = shellInset,

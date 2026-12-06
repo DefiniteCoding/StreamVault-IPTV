@@ -30,8 +30,8 @@ import com.streamvault.core.ui.theme.StreamVaultTheme
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
-import com.streamvault.feature.catalog.presentation.series.ActiveRowTarget
-import com.streamvault.feature.catalog.presentation.series.exitToActiveRows
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.exitToActiveRows
 import com.streamvault.feature.catalog.presentation.series.seasonAndEpisodeItems
 import org.junit.Rule
 import org.junit.Test

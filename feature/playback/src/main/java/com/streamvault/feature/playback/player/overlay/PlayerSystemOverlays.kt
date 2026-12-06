@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -336,7 +337,7 @@ fun PlayerTrackSelectionDialog(
 ) {
     if (trackType == null) return
 
-    val firstItemFocusRequester = remember(trackType) { FocusRequester() }
+    val activeItemFocusRequester = remember(trackType) { FocusRequester() }
 
     val tracks = when (trackType) {
         TrackType.AUDIO -> audioTracks
@@ -350,11 +351,28 @@ fun PlayerTrackSelectionDialog(
         TrackType.TEXT -> stringResource(R.string.player_track_subs)
     }
 
-    LaunchedEffect(trackType, tracks.firstOrNull()?.id, isCastConnected) {
+    // Opens on the active option: the selected track, else Off or live translation for subtitles, else the first.
+    val subtitlesOffSelected = trackType == TrackType.TEXT && tracks.none { it.isSelected } && !liveTranslationActive
+    val translationFocused = trackType == TrackType.TEXT && liveTranslationAvailable && liveTranslationActive
+    val selectedTrackIndex = tracks.indexOfFirst {
+        it.isSelected && !(trackType == TrackType.TEXT && liveTranslationActive)
+    }
+    val initialTrackIndex = if (selectedTrackIndex >= 0) selectedTrackIndex else 0
+    val trackListState = rememberLazyListState()
+
+    LaunchedEffect(trackType, tracks.firstOrNull()?.id, isCastConnected, selectedTrackIndex, translationFocused) {
         if (trackType == TrackType.VIDEO && isCastConnected) return@LaunchedEffect
-        firstItemFocusRequester.requestFocusSafely(
+        // The active row must be composed before it can take focus; the subtitle list starts with an Off row.
+        val offRows = if (trackType == TrackType.TEXT) 1 else 0
+        val activeRow = when {
+            translationFocused -> offRows + tracks.size
+            subtitlesOffSelected -> 0
+            else -> offRows + initialTrackIndex
+        }
+        trackListState.scrollToItem(activeRow)
+        activeItemFocusRequester.requestFocusSafely(
             tag = "PlayerTrackSelectionDialog",
-            target = "First track option"
+            target = "Active track option"
         )
     }
 
@@ -404,7 +422,7 @@ fun PlayerTrackSelectionDialog(
                     )
                 }
 
-                FocusSafeLazyColumn(fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FocusSafeLazyColumn(state = trackListState, fadeHeight = 0.dp, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (trackType == TrackType.TEXT) {
                         item {
                             TrackSelectionItem(
@@ -414,7 +432,7 @@ fun PlayerTrackSelectionDialog(
                                     onSelectSubtitle(null)
                                     onDismiss()
                                 },
-                                modifier = Modifier.focusRequester(firstItemFocusRequester)
+                                modifier = if (subtitlesOffSelected) Modifier.focusRequester(activeItemFocusRequester) else Modifier
                             )
                         }
                     }
@@ -428,7 +446,7 @@ fun PlayerTrackSelectionDialog(
                             )
                         }
                     } else {
-                        items(tracks, key = { it.id }) { track ->
+                        itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
                             TrackSelectionItem(
                                 name = if (track.id == PLAYER_TRACK_AUTO_ID) {
                                     stringResource(R.string.player_quality_mode_auto)
@@ -450,8 +468,8 @@ fun PlayerTrackSelectionDialog(
                                         videoSelectionRejected = trackType == TrackType.VIDEO
                                     }
                                 },
-                                modifier = if (trackType != TrackType.TEXT && track == tracks.firstOrNull()) {
-                                    Modifier.focusRequester(firstItemFocusRequester)
+                                modifier = if (!subtitlesOffSelected && !translationFocused && index == initialTrackIndex) {
+                                    Modifier.focusRequester(activeItemFocusRequester)
                                 } else {
                                     Modifier
                                 }
@@ -467,7 +485,8 @@ fun PlayerTrackSelectionDialog(
                                 onClick = {
                                     onSelectLiveTranslation()
                                     onDismiss()
-                                }
+                                },
+                                modifier = if (translationFocused) Modifier.focusRequester(activeItemFocusRequester) else Modifier
                             )
                         }
                     }
@@ -929,13 +948,15 @@ fun PlayerSpeedSelectionDialog(
 ) {
     if (!visible) return
 
-    val firstItemFocusRequester = remember { FocusRequester() }
+    val activeItemFocusRequester = remember { FocusRequester() }
     val speedOptions = remember { PlayerViewModel.PLAYBACK_SPEED_OPTIONS }
+    // Opens on the current speed, else the first.
+    val initialSpeed = speedOptions.firstOrNull { it == selectedSpeed } ?: speedOptions.first()
 
     LaunchedEffect(visible) {
-        firstItemFocusRequester.requestFocusSafely(
+        activeItemFocusRequester.requestFocusSafely(
             tag = "PlayerSpeedSelectionDialog",
-            target = "First speed option"
+            target = "Current speed option"
         )
     }
 
@@ -986,8 +1007,8 @@ fun PlayerSpeedSelectionDialog(
                                 onSelectSpeed(speed)
                                 onDismiss()
                             },
-                            modifier = if (speed == speedOptions.first()) {
-                                Modifier.focusRequester(firstItemFocusRequester)
+                            modifier = if (speed == initialSpeed) {
+                                Modifier.focusRequester(activeItemFocusRequester)
                             } else {
                                 Modifier
                             }
@@ -1009,13 +1030,15 @@ fun PlayerSleepTimerDialog(
 ) {
     if (!visible) return
 
-    val firstItemFocusRequester = remember { FocusRequester() }
+    val activeItemFocusRequester = remember { FocusRequester() }
     val options = remember { PlayerViewModel.PLAYBACK_TIMER_PRESETS_MINUTES.sorted() }
+    // Opens on the current preset, else the first.
+    val initialMinutes = options.firstOrNull { it == selectedMinutes } ?: options.first()
 
     LaunchedEffect(visible) {
-        firstItemFocusRequester.requestFocusSafely(
+        activeItemFocusRequester.requestFocusSafely(
             tag = "PlayerSleepTimerDialog",
-            target = "First timer option"
+            target = "Current timer option"
         )
     }
 
@@ -1063,8 +1086,8 @@ fun PlayerSleepTimerDialog(
                             name = formatTimerPresetLabel(minutes),
                             isSelected = minutes == selectedMinutes,
                             onClick = { onSelectMinutes(minutes) },
-                            modifier = if (minutes == options.first()) {
-                                Modifier.focusRequester(firstItemFocusRequester)
+                            modifier = if (minutes == initialMinutes) {
+                                Modifier.focusRequester(activeItemFocusRequester)
                             } else {
                                 Modifier
                             }
