@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -68,6 +71,10 @@ fun ChipRowSection(
 ) {
     if (chips.isEmpty()) return
     val sounds = rememberTvInteractionSounds()
+    val listState = rememberLazyListState()
+    // Entering the row lands on the selected chip (focus landing rule).
+    val selectedIndex = chips.indexOfFirst { it.key == selectedKey }
+    val selectedRequester = remember { FocusRequester() }
 
     Column(
         modifier = modifier
@@ -92,6 +99,10 @@ fun ChipRowSection(
             )
         }
         FocusSafeLazyRow(
+            state = listState,
+            modifier = Modifier.enterOnActiveItem(
+                ActiveRowTarget(selectedRequester, selectedIndex, listState).takeIf { selectedIndex >= 0 }
+            ),
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             edgeGutterStart = edgeGutter,
@@ -104,7 +115,8 @@ fun ChipRowSection(
             ) { index, chip ->
                 val isSelected = chip.key == selectedKey
                 var wasFocused by remember(chip.key) { mutableStateOf(false) }
-                val focusRequester = remember(chip.key) { FocusRequester() }
+                val ownRequester = remember(chip.key) { FocusRequester() }
+                val focusRequester = if (isSelected) selectedRequester else ownRequester
                 Surface(
                     onClick = {
                         sounds.playSelect()

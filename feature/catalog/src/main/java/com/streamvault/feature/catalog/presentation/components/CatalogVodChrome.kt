@@ -127,7 +127,7 @@ fun VodActionChipRow(
             )
         },
         selectedKey = selectedKey,
-        modifier = modifier.focusRestorer(),
+        modifier = modifier,
         contentPadding = PaddingValues(horizontal = 20.dp),
         chipHorizontalPadding = 14,
         supportingTextStyle = MaterialTheme.typography.labelSmall,
