@@ -346,6 +346,7 @@
   <string name="search_no_results_title">Žiadne zhody</string>
   <string name="search_recent_title">Nedávne vyhľadávania</string>
   <string name="search_results_count">%1$s %2$d</string>
+  <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">Nájdite kanály, filmy a seriály bez opustenia TV rozhrania.</string>
   <string name="search_series">Seriály</string>
   <string name="search_title">Hľadať</string>

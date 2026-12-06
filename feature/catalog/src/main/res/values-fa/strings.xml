@@ -346,6 +346,7 @@
   <string name="search_no_results_title">تطابقی یافت نشد</string>
   <string name="search_recent_title">جست‌وجوهای اخیر</string>
   <string name="search_results_count">%1$s %2$d</string>
+  <string name="search_results_count_capped">%1$s &#x2066;%2$d+&#x2069;</string>
   <string name="search_screen_subtitle">کانال‌ها، فیلم‌ها و سریال‌ها را بدون ترک جریان تلویزیون پیدا کنید.</string>
   <string name="search_series">سریال‌ها</string>
   <string name="search_title">جست‌وجو</string>
