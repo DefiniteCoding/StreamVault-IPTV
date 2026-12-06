@@ -17,7 +17,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.tv.material3.Icon
 import androidx.compose.foundation.layout.padding
+import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -101,6 +104,11 @@ fun LiveChipRowSection(
 ) {
     if (chips.isEmpty()) return
     val sounds = rememberTvInteractionSounds()
+    val listState = rememberLazyListState()
+    // The selected chip's requester, so entering the row can land on it (focus landing rule).
+    val selectedIndex = chips.indexOfFirst { it.key == selectedKey }
+    val selectedFallbackRequester = remember { FocusRequester() }
+    val selectedRequester = chips.getOrNull(selectedIndex)?.focusRequester ?: selectedFallbackRequester
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         if (!title.isNullOrBlank()) {
             Text(
@@ -118,11 +126,19 @@ fun LiveChipRowSection(
                 modifier = Modifier.padding(horizontal = headerHorizontalPadding.dp, vertical = 2.dp)
             )
         }
-        FocusSafeLazyRow(contentPadding = contentPadding, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FocusSafeLazyRow(
+            state = listState,
+            modifier = Modifier.enterOnActiveItem(
+                ActiveRowTarget(selectedRequester, selectedIndex, listState).takeIf { selectedIndex >= 0 }
+            ),
+            contentPadding = contentPadding,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             items(items = chips, key = { it.key }, contentType = { "live_selection_chip" }) { chip ->
                 val selected = chip.key == selectedKey
                 var wasFocused by remember(chip.key) { mutableStateOf(false) }
-                val requester = remember(chip.key, chip.focusRequester) { chip.focusRequester ?: FocusRequester() }
+                val ownRequester = remember(chip.key) { FocusRequester() }
+                val requester = chip.focusRequester ?: if (selected) selectedFallbackRequester else ownRequester
                 Surface(
                     onClick = { sounds.playSelect(); chip.onClick() },
                     onLongClick = chip.onLongClick,
