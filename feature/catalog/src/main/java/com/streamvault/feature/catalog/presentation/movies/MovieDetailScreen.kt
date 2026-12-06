@@ -85,6 +85,7 @@ import com.streamvault.core.ui.design.enterOnActiveItem
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.streamvault.core.ui.design.FocusSafeLazyRow
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.domain.model.ExternalRatings
@@ -448,7 +449,12 @@ private fun MovieDetailContent(
                                             style = MaterialTheme.typography.labelMedium,
                                             color = AppColors.TextPrimary,
                                             maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(
+                                                start = LocalAppSpacing.current.xs,
+                                                end = LocalAppSpacing.current.xs,
+                                                bottom = LocalAppSpacing.current.xs
+                                            )
                                         )
                                     }
                                 }
