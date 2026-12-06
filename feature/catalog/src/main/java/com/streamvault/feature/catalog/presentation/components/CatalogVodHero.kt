@@ -72,7 +72,9 @@ private const val BlurredBackdropZoom = 1.6f
 private const val BlurSourceWidthPx = 160
 private const val BlurSourceHeightPx = 90
 private const val BlurSourceRadiusPx = 6
-private val HeroContentHeight = 280.dp
+/** Extra art below the action row, so the backdrop reaches the next row's title instead of ending above it. */
+private val HeroBottomExtension = 12.dp
+private val HeroContentHeight = 280.dp + HeroBottomExtension
 /** Short on purpose: the art stays visible almost to the edges, and the ease hides where the fade starts. */
 private val HeroFadeHeight = 24.dp
 private const val BackdropVerticalBias = -0.5f
@@ -189,7 +191,7 @@ fun VodHero(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = spacing.screenGutter, bottom = spacing.lg)
+                .padding(start = spacing.screenGutter, bottom = spacing.lg + HeroBottomExtension)
                 .fillMaxWidth(HeroCopyWidthFraction)
                 .padding(end = spacing.lg),
             verticalArrangement = Arrangement.spacedBy(spacing.xxs)
