@@ -804,7 +804,6 @@ private fun SeriesVodContent(
                             )
                         }
                     },
-                    modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
                     firstActionFocusRequester = initialFocusRequester.takeIf { !hasHero }
                 )
             }

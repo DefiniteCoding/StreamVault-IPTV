@@ -67,7 +67,8 @@ fun ChipRowSection(
     supportingTextMaxLines: Int = Int.MAX_VALUE,
     firstItemFocusRequester: FocusRequester? = null,
     // Horizontal padding the shell puts around the screen; the row grows into it so cards slide off the screen edge.
-    edgeGutter: Dp = LocalAppSpacing.current.shellHorizontalInset
+    edgeGutter: Dp = LocalAppSpacing.current.shellHorizontalInset,
+    verticalPadding: PaddingValues = PaddingValues(vertical = 6.dp)
 ) {
     if (chips.isEmpty()) return
     val sounds = rememberTvInteractionSounds()
@@ -79,7 +80,7 @@ fun ChipRowSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp)
+            .padding(verticalPadding)
             .suppressParentVerticalScroll()
     ) {
         if (!title.isNullOrBlank()) {

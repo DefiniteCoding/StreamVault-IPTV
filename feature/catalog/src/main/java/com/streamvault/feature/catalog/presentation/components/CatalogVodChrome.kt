@@ -134,7 +134,9 @@ fun VodActionChipRow(
         chipHorizontalPadding = 14,
         supportingTextStyle = MaterialTheme.typography.labelSmall,
         supportingTextMaxLines = 1,
-        firstItemFocusRequester = firstActionFocusRequester
+        firstItemFocusRequester = firstActionFocusRequester,
+        // The hero is always above this row. No room below: the next row's header carries its own top padding.
+        verticalPadding = PaddingValues(top = HeroTrailingGap)
     )
 }
 
