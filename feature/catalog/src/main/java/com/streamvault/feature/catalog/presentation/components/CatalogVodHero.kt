@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
@@ -20,17 +21,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.size.Size
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.FocusOverflowPadding
@@ -43,8 +57,20 @@ import com.streamvault.core.ui.interaction.TvButton
 import kotlinx.coroutines.launch
 
 /** Black at this alpha or more keeps white text at 4.5:1 over any artwork (see VodHeroScrimContrastTest). */
-internal const val HeroScrimAlpha = 0.72f
-private const val HeroScrimWidthFraction = 0.66f
+internal const val HeroScrimAlpha = 0.75f
+/** The copy owns this share of the hero width (start side); the sharp artwork owns the rest, edge to edge. */
+private const val HeroCopyWidthFraction = 0.54f
+/** How far past the copy edge the blurred layer fades out, as a share of the hero width. */
+private const val HeroFadeWidthFraction = 0.22f
+/** Zoom of the blurred copy, so it reads as a soft wash of colour rather than a second picture. */
+private const val BlurredBackdropZoom = 1.6f
+/**
+ * The blurred layer decodes small and is blurred once on the CPU ([SmoothBlurTransformation]), so the upscale shows no
+ * blocks and the GPU runs no blur pass (P3). The radius is about 25 dp of blur at the layer's 4 dp per source pixel.
+ */
+private const val BlurSourceWidthPx = 160
+private const val BlurSourceHeightPx = 90
+private const val BlurSourceRadiusPx = 6
 private val HeroContentHeight = 280.dp
 private val HeroFadeHeight = 36.dp
 private const val BackdropVerticalBias = -0.5f
@@ -68,8 +94,9 @@ private fun Modifier.bleedToScreenEdges(horizontal: Dp, top: Dp): Modifier = lay
 }
 
 /**
- * Full-width hero that scrolls with the list. With a backdrop, the art fills the hero and only the text region carries
- * a scrim; without one it is an opaque theme surface with the poster on the end side, so there is no overdraw.
+ * Full-width hero that scrolls with the list. With a backdrop, the sharp art fills the end side from the edge of the
+ * copy to the screen edge. Behind the copy is a zoomed, blurred, darkened copy of the same art that fades into the
+ * sharp art just past the copy edge. Without a backdrop it is an opaque theme surface with the poster on the end side.
  *
  * [topInset] extends the hero under a floating top bar; the copy stays clear of it.
  */
@@ -86,7 +113,8 @@ fun VodHero(
     val type = LocalAppTypeTokens.current
     val spacing = LocalAppSpacing.current
     val hasBackdrop = model.backdropUrl != null
-    // Over artwork the ink is fixed white on the scrim (rule 2); on the opaque surface it follows the theme.
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Over artwork the ink is fixed white on the darkened layer (rule 2); on the opaque surface it follows the theme.
     val primaryInk = if (hasBackdrop) Color.White else AppColors.TextPrimary
     val secondaryInk = if (hasBackdrop) Color.White else AppColors.TextSecondary
     // The hero is taller than its button, so the default focus scroll reveals only the button and leaves the top of
@@ -102,26 +130,30 @@ fun VodHero(
             .background(if (hasBackdrop) AppColors.Canvas else AppColors.SurfaceElevated)
     ) {
         if (model.backdropUrl != null) {
-            AsyncImage(
-                model = rememberCrossfadeImageModel(model.backdropUrl),
-                contentDescription = null,
-                // The art starts below the floating bar so no face sits under it, and crops from the top so heads stay in.
-                modifier = Modifier.fillMaxSize().padding(top = topInset),
-                contentScale = ContentScale.Crop,
-                alignment = BiasAlignment(horizontalBias = 1f, verticalBias = BackdropVerticalBias)
-            )
             Box(
                 modifier = Modifier
+                    .align(Alignment.CenterEnd)
                     .padding(top = topInset)
                     .fillMaxHeight()
-                    .fillMaxWidth(HeroScrimWidthFraction)
-                    .background(
-                        Brush.horizontalGradient(
-                            0f to Color.Black.copy(alpha = HeroScrimAlpha),
-                            0.7f to Color.Black.copy(alpha = HeroScrimAlpha * 0.85f),
-                            1f to Color.Transparent
-                        )
-                    )
+                    .fillMaxWidth(1f - HeroCopyWidthFraction)
+            ) {
+                AsyncImage(
+                    model = rememberCrossfadeImageModel(model.backdropUrl),
+                    contentDescription = null,
+                    // Crops from the top so heads stay in; the bar's inset keeps faces from sitting under it.
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                    alignment = BiasAlignment(horizontalBias = 0f, verticalBias = BackdropVerticalBias)
+                )
+            }
+            BlurredBackdrop(
+                url = model.backdropUrl,
+                isRtl = isRtl,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(top = topInset)
+                    .fillMaxHeight()
+                    .fillMaxWidth(HeroCopyWidthFraction + HeroFadeWidthFraction)
             )
             Box(
                 modifier = Modifier
@@ -154,7 +186,7 @@ fun VodHero(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = spacing.screenGutter, bottom = spacing.lg)
-                .fillMaxWidth(0.55f)
+                .fillMaxWidth(HeroCopyWidthFraction)
                 .padding(end = spacing.lg),
             verticalArrangement = Arrangement.spacedBy(spacing.xxs)
         ) {
@@ -205,3 +237,66 @@ fun VodHero(
         }
     }
 }
+
+/**
+ * A zoomed, darkened, blurred copy of the backdrop that is opaque up to the edge of the copy and fades out over the
+ * following [HeroFadeWidthFraction], revealing the sharp art underneath. Offscreen compositing is needed for the fade
+ * mask and covers only this layer.
+ */
+@Composable
+private fun BlurredBackdrop(url: String, isRtl: Boolean, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val request = remember(context, url) {
+        ImageRequest.Builder(context)
+            .data(url)
+            .size(Size(BlurSourceWidthPx, BlurSourceHeightPx))
+            .transformations(SmoothBlurTransformation(BlurSourceRadiusPx))
+            .build()
+    }
+    val opaqueUntil = HeroCopyWidthFraction / (HeroCopyWidthFraction + HeroFadeWidthFraction)
+    val fadeMask = remember(isRtl, opaqueUntil) {
+        Brush.horizontalGradient(*heroFadeStops(opaqueUntil, mirrored = isRtl))
+    }
+    AsyncImage(
+        model = request,
+        contentDescription = null,
+        modifier = modifier
+            .clipToBounds()
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(brush = fadeMask, blendMode = BlendMode.DstIn)
+            }
+            .graphicsLayer {
+                scaleX = BlurredBackdropZoom
+                scaleY = BlurredBackdropZoom
+            },
+        contentScale = ContentScale.Crop,
+        alignment = BiasAlignment(horizontalBias = 0f, verticalBias = BackdropVerticalBias),
+        filterQuality = FilterQuality.Medium,
+        colorFilter = ColorFilter.tint(Color.Black.copy(alpha = HeroScrimAlpha), BlendMode.SrcOver)
+    )
+}
+
+private const val FadeSteps = 10
+
+/**
+ * Mask stops for the blurred layer: opaque up to [opaqueUntil], then a smootherstep ease to transparent at 1. A linear
+ * ramp into a layer this dark reads as an edge, because the eye notices the change in brightness near the dark end;
+ * the ease starts and ends with zero slope, so there is no visible start or end line. Brush gradients are absolute
+ * left to right, so [mirrored] flips the stops by hand for RTL.
+ */
+internal fun heroFadeStops(opaqueUntil: Float, mirrored: Boolean): Array<Pair<Float, Color>> {
+    val forward = buildList {
+        add(0f to Color.Black)
+        for (step in 0..FadeSteps) {
+            val t = step / FadeSteps.toFloat()
+            val eased = smootherstep(t)
+            add((opaqueUntil + (1f - opaqueUntil) * t) to Color.Black.copy(alpha = 1f - eased))
+        }
+    }
+    return if (mirrored) forward.map { (position, color) -> (1f - position) to color }.reversed().toTypedArray()
+    else forward.toTypedArray()
+}
+
+private fun smootherstep(t: Float): Float = t * t * t * (t * (6f * t - 15f) + 10f)

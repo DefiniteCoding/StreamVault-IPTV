@@ -17,10 +17,4 @@ class VodHeroScrimContrastTest {
         val ratio = contrast(Color.White, scrim)
         assertTrue("white text over scrim on white artwork was $ratio", ratio >= 4.5f)
     }
-
-    // The gradient fades to 85% of the base alpha at 70% of the scrim width, where the copy column ends.
-    @Test
-    fun scrimStaysAtOrAboveFiftyFivePercentAcrossTheCopyColumn() {
-        assertTrue(HeroScrimAlpha * 0.85f >= 0.55f)
-    }
 }
