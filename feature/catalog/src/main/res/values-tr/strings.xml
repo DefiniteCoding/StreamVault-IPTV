@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Oynat · Sezon %1$d Bl %2$d</string>
   <string name="series_detail_resume">Devam Et · Sezon %1$d Bl %2$d · %3$s</string>
   <string name="series_detail_versions">Sürümler</string>
-  <string name="series_episodes">Bölümler (%1$d)</string>
+  <string name="series_episodes">Bölümler</string>
   <string name="series_episodes_empty">Bu dizi için henüz bölüm yok.</string>
   <string name="series_episodes_load_failed">Bu dizinin bölümleri yüklenemedi. Lütfen bağlantınızı kontrol edip tekrar deneyin.</string>
   <string name="series_incorrect_pin">PIN yanlış</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Mevcut arsa yok</string>
   <string name="series_reorder_subtitle">Posteri taşımak için kumandayı kullanın, ardından bu grup için raf sırasını kaydedin.</string>
   <string name="series_search_placeholder">Dizi ara...</string>
-  <string name="series_seasons">Mevsimler</string>
   <string name="series_unwatched_badge">%1$d bitirmeye kaldı</string>
   <string name="settings_add_provider">Sağlayıcı Ekle</string>
   <string name="settings_cancel">İptal</string>

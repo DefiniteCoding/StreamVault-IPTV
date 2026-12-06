@@ -16,6 +16,7 @@ import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -46,6 +48,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.semantics.selected
@@ -95,6 +100,7 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.components.shell.ContentMetadataStrip
 import com.streamvault.core.ui.components.shell.ArtworkPillAlpha
+import com.streamvault.core.ui.components.shell.KindPill
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.localization.episodeDisplayName
@@ -245,6 +251,7 @@ private fun SeriesDetailsUnavailableContent(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SeriesDetailContent(
     series: Series,
@@ -288,6 +295,22 @@ private fun SeriesDetailContent(
         key = series.logicalGroupId.takeIf { it.isNotBlank() } ?: series.id,
         tag = "SeriesDetailScreen",
         target = if (resumeEpisode != null) "Play button" else "My list button"
+    )
+    // Leaving the action row lands on the active item of the row beyond it: Down on the active season chip, Up on
+    // the active version. Spatial search alone picks the nearest item instead (the first version, or a card past the
+    // chips). A target exists only while it is in the visible row, so the route is off otherwise.
+    val selectedChipFocus = remember { FocusRequester() }
+    val selectedChipIndex = series.seasons.indexOf(selectedSeason)
+    val seasonChipsState = rememberLazyListState(
+        initialFirstVisibleItemIndex = if (selectedChipIndex < SeasonChipsOnScreen) 0 else selectedChipIndex
+    )
+    val selectedVersionFocus = remember { FocusRequester() }
+    val selectedVersionIndex = series.variants.indexOfFirst { it.rawSeriesId == (series.selectedVariantId ?: series.id) }
+    val versionsState = rememberLazyListState()
+    val actionsExitRoute = Modifier.exitToActiveRows(
+        down = ActiveRowTarget(selectedChipFocus, selectedChipIndex, seasonChipsState),
+        up = ActiveRowTarget(selectedVersionFocus, selectedVersionIndex, versionsState)
+            .takeIf { series.variants.size > 1 }
     )
     val traktActions: LazyListScope.() -> Unit = {
         if (series.tmdbId?.let { it > 0L } == true) {
@@ -410,7 +433,7 @@ private fun SeriesDetailContent(
                                     verticalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        StatusPill(label = stringResource(R.string.nav_series), containerColor = AppColors.BrandMuted)
+                                        KindPill(label = stringResource(R.string.nav_series))
                                         series.rating.takeIf { it > 0f }?.let {
                                             StatusPill(
                                                 label = formatVodRatingLabel(it),
@@ -448,6 +471,8 @@ private fun SeriesDetailContent(
                                         variants = series.variants,
                                         selectedVariantId = series.selectedVariantId ?: series.id,
                                         onSelectVariant = onSelectVariant,
+                                        activeVariantFocus = selectedVersionFocus,
+                                        listState = versionsState,
                                         edgeGutterStart = screenGutter,
                                         edgeGutterEnd = screenGutter
                                     )
@@ -469,6 +494,7 @@ private fun SeriesDetailContent(
                                         onToggleFavorite = onToggleFavorite,
                                         initialFocusModifier = initialFocusModifier,
                                         traktActions = traktActions,
+                                        modifier = actionsExitRoute,
                                         edgeGutterStart = screenGutter,
                                         edgeGutterEnd = screenGutter
                                     )
@@ -500,7 +526,7 @@ private fun SeriesDetailContent(
                                     verticalArrangement = Arrangement.spacedBy(18.dp)
                                 ) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        StatusPill(label = stringResource(R.string.nav_series), containerColor = AppColors.BrandMuted)
+                                        KindPill(label = stringResource(R.string.nav_series))
                                         series.rating.takeIf { it > 0f }?.let {
                                             StatusPill(
                                                 label = formatVodRatingLabel(it),
@@ -538,6 +564,8 @@ private fun SeriesDetailContent(
                                         variants = series.variants,
                                         selectedVariantId = series.selectedVariantId ?: series.id,
                                         onSelectVariant = onSelectVariant,
+                                        activeVariantFocus = selectedVersionFocus,
+                                        listState = versionsState,
                                         edgeGutterEnd = screenGutter
                                     )
                                     Text(
@@ -558,6 +586,7 @@ private fun SeriesDetailContent(
                                         onToggleFavorite = onToggleFavorite,
                                         initialFocusModifier = initialFocusModifier,
                                         traktActions = traktActions,
+                                        modifier = actionsExitRoute,
                                         edgeGutterEnd = screenGutter
                                     )
                                 }
@@ -574,14 +603,44 @@ private fun SeriesDetailContent(
                     onDownloadEpisode = onDownloadEpisode,
                     episodeVersions = episodeVersions,
                     onSelectEpisodeVersion = onSelectEpisodeVersion,
-                    edgeGutter = screenGutter
+                    edgeGutter = screenGutter,
+                    selectedChipFocus = selectedChipFocus,
+                    seasonChipsState = seasonChipsState
                 )
             }
         }
     }
 }
 
-/** Season chips, then the episode card row of the selected season. Internal so the D-pad map can be tested alone. */
+private const val SeasonChipsOnScreen = 6
+
+/** The active item of a lazy row, as a focus target for the row beyond an action row. */
+internal class ActiveRowTarget(
+    val requester: FocusRequester,
+    private val activeIndex: Int,
+    private val state: LazyListState
+) {
+    // A requester whose item is not composed cancels the move, so the route is off unless the item is on screen.
+    fun isComposed(): Boolean =
+        activeIndex >= 0 && state.layoutInfo.visibleItemsInfo.any { it.index == activeIndex }
+}
+
+/** Leaving this group Down or Up lands on the active item of the row beyond it, not on the nearest item. */
+@OptIn(ExperimentalComposeUiApi::class)
+internal fun Modifier.exitToActiveRows(down: ActiveRowTarget?, up: ActiveRowTarget?): Modifier = this
+    .focusProperties {
+        exit = { direction ->
+            when {
+                direction == FocusDirection.Down && down?.isComposed() == true -> down.requester
+                direction == FocusDirection.Up && up?.isComposed() == true -> up.requester
+                else -> FocusRequester.Default
+            }
+        }
+    }
+    .focusGroup()
+
+/** One Episodes section: heading, season chips, then the episode card row of the selected season. Internal so the D-pad map can be tested alone. */
+@OptIn(ExperimentalComposeUiApi::class)
 internal fun LazyListScope.seasonAndEpisodeItems(
     series: Series,
     selectedSeason: Season?,
@@ -590,19 +649,23 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     onDownloadEpisode: (Episode) -> Unit,
     episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
     onSelectEpisodeVersion: (Episode) -> Unit = {},
-    edgeGutter: Dp = 0.dp
+    edgeGutter: Dp = 0.dp,
+    selectedChipFocus: FocusRequester = FocusRequester(),
+    seasonChipsState: LazyListState
 ) {
     if (series.seasons.isNotEmpty()) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DetailSectionHeading(stringResource(R.string.series_seasons))
-                val selectedChipFocus = remember { FocusRequester() }
-                val seasonListState = rememberLazyListState(
-                    initialFirstVisibleItemIndex = series.seasons.indexOf(selectedSeason).coerceAtLeast(0)
-                )
+                DetailSectionHeading(stringResource(R.string.series_episodes))
                 FocusSafeLazyRow(
-                    state = seasonListState,
-                    modifier = Modifier.focusRestorer(selectedChipFocus),
+                    state = seasonChipsState,
+                    // Entering the row lands on the active chip; with no active chip, on the last focused one.
+                    // Not focusRestorer when a chip is active: it would override this with the last focused chip.
+                    modifier = if (series.seasons.contains(selectedSeason)) {
+                        Modifier.focusProperties { enter = { selectedChipFocus } }
+                    } else {
+                        Modifier.focusRestorer()
+                    },
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(vertical = 4.dp),
                     edgeGutterStart = edgeGutter,
@@ -632,15 +695,15 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     } else {
         selectedSeason?.let { season ->
             item {
-                DetailSectionHeading(
-                    stringResource(R.string.series_episodes, season.episodes.size),
-                    seasonDisplayName(season.name, season.seasonNumber)
-                )
-            }
-            item {
                 val fallbackCover = series.backdropUrl ?: series.posterUrl
                 FocusSafeLazyRow(
-                    modifier = Modifier.focusRestorer(),
+                    // Up leaves for the active season chip; spatial search alone skips chips that are not above the card.
+                    modifier = Modifier
+                        .exitToActiveRows(
+                            down = null,
+                            up = ActiveRowTarget(selectedChipFocus, series.seasons.indexOf(selectedSeason), seasonChipsState)
+                        )
+                        .focusRestorer(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     contentPadding = PaddingValues(vertical = 12.dp),
                     edgeGutterStart = edgeGutter,
@@ -755,11 +818,14 @@ private fun EpisodeVersionSelector(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun SeriesVersionSelector(
     variants: List<VodSeriesVariant>,
     selectedVariantId: Long,
     onSelectVariant: (Long) -> Unit,
+    activeVariantFocus: FocusRequester = FocusRequester(),
+    listState: LazyListState = rememberLazyListState(),
     edgeGutterStart: Dp = 0.dp,
     edgeGutterEnd: Dp = 0.dp
 ) {
@@ -772,6 +838,13 @@ private fun SeriesVersionSelector(
             color = AppColors.TextPrimary
         )
         FocusSafeLazyRow(
+            state = listState,
+            // Entering the row lands on the active version, with no active version on the last focused one.
+            modifier = if (variants.any { it.rawSeriesId == selectedVariantId }) {
+                Modifier.focusProperties { enter = { activeVariantFocus } }
+            } else {
+                Modifier.focusRestorer()
+            },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             edgeGutterStart = edgeGutterStart,
             edgeGutterEnd = edgeGutterEnd
@@ -781,7 +854,8 @@ private fun SeriesVersionSelector(
                 DetailVariantButton(
                     label = labels[index],
                     selected = selected,
-                    onClick = { onSelectVariant(variant.rawSeriesId) }
+                    onClick = { onSelectVariant(variant.rawSeriesId) },
+                    modifier = if (selected) Modifier.focusRequester(activeVariantFocus) else Modifier
                 )
             }
         }

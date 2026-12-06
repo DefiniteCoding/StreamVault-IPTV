@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Toista · Kausi %1$d Jakso %2$d</string>
   <string name="series_detail_resume">Jatka · Kausi %1$d Jakso %2$d · %3$s</string>
   <string name="series_detail_versions">Versiot</string>
-  <string name="series_episodes">Jaksot (%1$d)</string>
+  <string name="series_episodes">Jaksot</string>
   <string name="series_episodes_empty">Tälle sarjalle ei ole vielä jaksoja saatavilla.</string>
   <string name="series_episodes_load_failed">Tämän sarjan jaksojen lataaminen epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>
   <string name="series_incorrect_pin">Väärä PIN-koodi</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Tonttia ei ole saatavilla</string>
   <string name="series_reorder_subtitle">Siirrä julisteita kaukosäätimellä ja tallenna sitten tämän ryhmän hyllyjärjestys.</string>
   <string name="series_search_placeholder">Hae sarjaa...</string>
-  <string name="series_seasons">Vuodenajat</string>
   <string name="series_unwatched_badge">%1$d jäljellä</string>
   <string name="settings_add_provider">Lisää palveluntarjoaja</string>
   <string name="settings_cancel">Peruuta</string>

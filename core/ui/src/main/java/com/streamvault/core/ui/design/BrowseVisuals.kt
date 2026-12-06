@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -214,11 +213,7 @@ fun BrowseVisualStyle(enabled: Boolean = true, content: @Composable () -> Unit) 
             xLarge = BrowseShapes.Hero,
         ) else originalShapes,
     ) {
-        MaterialTheme(typography = if (enabled) typography.copy(
-            displaySmall = typography.displaySmall.copy(letterSpacing = (-0.6).sp),
-            titleLarge = typography.titleLarge.copy(letterSpacing = (-0.3).sp),
-            titleMedium = typography.titleMedium.copy(letterSpacing = (-0.2).sp),
-        ) else typography, colorScheme = if (enabled) MaterialTheme.colorScheme.copy(
+        MaterialTheme(typography = typography, colorScheme = if (enabled) MaterialTheme.colorScheme.copy(
             onPrimary = palette.onPrimary,
             background = palette.canvas,
             surface = palette.surface,

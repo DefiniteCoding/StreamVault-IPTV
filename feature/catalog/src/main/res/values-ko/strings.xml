@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">재생 · 시즌 %1$d 에피소드 %2$d</string>
   <string name="series_detail_resume">이어보기 · 시즌 %1$d 에피소드 %2$d · %3$s</string>
   <string name="series_detail_versions">버전</string>
-  <string name="series_episodes">에피소드(%1$d)</string>
+  <string name="series_episodes">에피소드</string>
   <string name="series_episodes_empty">이 시리즈에는 아직 시청 가능한 에피소드가 없습니다.</string>
   <string name="series_episodes_load_failed">이 시리즈의 에피소드를 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
   <string name="series_incorrect_pin">PIN이 올바르지 않습니다</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">줄거리 정보 없음</string>
   <string name="series_reorder_subtitle">리모컨으로 포스터를 이동한 뒤 이 그룹의 선반 순서를 저장하세요.</string>
   <string name="series_search_placeholder">시리즈 검색...</string>
-  <string name="series_seasons">시즌</string>
   <string name="series_unwatched_badge">%1$d개 남음</string>
   <string name="settings_add_provider">공급자 추가</string>
   <string name="settings_cancel">취소</string>

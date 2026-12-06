@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">נגן · עונה %1$d פרק %2$d</string>
   <string name="series_detail_resume">המשך · עונה %1$d פרק %2$d · %3$s</string>
   <string name="series_detail_versions">גרסאות</string>
-  <string name="series_episodes">פרקים (%1$d)</string>
+  <string name="series_episodes">פרקים</string>
   <string name="series_episodes_empty">עדיין אין פרקים זמינים לסדרה הזו.</string>
   <string name="series_episodes_load_failed">טעינת הפרקים של הסדרה הזו נכשלה. אנא בדוק את החיבור שלך ונסה שוב.</string>
   <string name="series_incorrect_pin">PIN שגוי</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">אין מגרש זמין</string>
   <string name="series_reorder_subtitle">השתמש בשלט כדי להעביר פוסטרים, ולאחר מכן שמור את סדר המדף עבור הקבוצה הזו.</string>
   <string name="series_search_placeholder">סדרת חיפוש...</string>
-  <string name="series_seasons">עונות</string>
   <string name="series_unwatched_badge">%1$d נותרו לסיום</string>
   <string name="settings_add_provider">הוסף ספק</string>
   <string name="settings_cancel">בטל</string>

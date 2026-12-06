@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import com.streamvault.core.ui.accessibility.LocalReducedEffects
 import com.streamvault.core.ui.design.AppPalette
+import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.GlassTier
 import com.streamvault.core.ui.design.fadeWhenMoreContent
 import com.streamvault.core.ui.design.glassSurface
@@ -31,7 +33,6 @@ import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.shellHorizontalInset
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -78,6 +79,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -107,7 +112,6 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
-import com.streamvault.core.ui.design.LocalBrowseVisuals
 import com.streamvault.core.ui.design.browseBackdrop
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.selectableSurfaceColors
@@ -884,44 +888,102 @@ internal fun sectionActionColors(palette: AppPalette): PillColors = PillColors(
 // vintage brand fill enough to drop the ink below 4.5:1.
 const val ArtworkPillAlpha = 1f
 
+// A crisp drop shadow drawn as two offset rounded rects under the pill: no blur and no render-node elevation, so it
+// costs two small fills per pill. Modifier.shadow was tried first and its platform alpha is too low to show on a
+// light backdrop (measured: 2 of 255 levels under a light pill). A light fill sits on a light backdrop more often and
+// has less contrast to lose, so the shadow ramps up with the fill's luminance instead of sampling the backdrop.
+internal data class PillShadow(val nearOffset: Dp, val nearAlpha: Float, val farOffset: Dp, val farAlpha: Float)
+
+private val PillShadowDark = PillShadow(nearOffset = 1.dp, nearAlpha = 0.20f, farOffset = 2.5.dp, farAlpha = 0.12f)
+private val PillShadowLight = PillShadow(nearOffset = 1.5.dp, nearAlpha = 0.25f, farOffset = 4.dp, farAlpha = 0.16f)
+// The far layer is wider than the pill so the shadow fades out at the sides instead of ending flush.
+private val PillShadowFarSpread = 1.dp
+
+internal fun pillShadowFor(container: Color): PillShadow {
+    val t = container.luminance().coerceIn(0f, 1f)
+    return PillShadow(
+        nearOffset = lerp(PillShadowDark.nearOffset, PillShadowLight.nearOffset, t),
+        nearAlpha = androidx.compose.ui.util.lerp(PillShadowDark.nearAlpha, PillShadowLight.nearAlpha, t),
+        farOffset = lerp(PillShadowDark.farOffset, PillShadowLight.farOffset, t),
+        farAlpha = androidx.compose.ui.util.lerp(PillShadowDark.farAlpha, PillShadowLight.farAlpha, t)
+    )
+}
+
+private fun isStatusFill(color: Color): Boolean =
+    color == AppColors.Live || color == AppColors.Brand || color == AppColors.Warning ||
+        color == AppColors.Success || color == AppColors.Info
+
+/**
+ * The one pill look in every screen: a solid fill, fully rounded, no stroke. It must not read the browse style,
+ * because that flag flips to false the moment a screen navigates to the player, and the outgoing screen would
+ * redraw with different corners for the exit transition.
+ *
+ * Ink: an explicit [contentColor] wins. Otherwise a solid status fill gets black or white by luminance, and a
+ * black fill gets white (a theme's text color can be dark on the light themes), and anything else gets the theme text color.
+ */
 @Composable
 fun StatusPill(
     label: String,
     modifier: Modifier = Modifier,
     containerColor: Color = AppColors.SurfaceEmphasis,
-    contentColor: Color = AppColors.TextPrimary,
+    contentColor: Color = Color.Unspecified,
     cornerRadius: Dp = 999.dp,
     horizontalPadding: Dp = 10.dp,
     verticalPadding: Dp = 4.dp,
     textStyle: TextStyle = MaterialTheme.typography.labelSmall,
-    // Set for pills drawn over artwork: a near-solid container carrying [contentColor], instead of the 16% tint.
+    // Set for pills drawn over artwork: a near-solid container carrying [contentColor], instead of the fill's own alpha.
     containerAlpha: Float? = null
 ) {
-    val modern = LocalBrowseVisuals.current
-    val isStatusColor = containerColor in listOf(AppColors.Live, AppColors.Brand, AppColors.Warning, AppColors.Success, AppColors.Info)
-    val tinted = modern && isStatusColor && containerAlpha == null
-    val shape = RoundedCornerShape(if (modern && cornerRadius == 999.dp) 6.dp else cornerRadius)
+    val shape = RoundedCornerShape(cornerRadius)
     val resolvedContentColor = when {
-        containerAlpha != null -> contentColor
-        tinted -> containerColor
-        modern && containerColor.copy(alpha = 1f) == Color.Black -> Color.White
-        else -> contentColor
+        contentColor.isSpecified -> contentColor
+        containerAlpha == null && isStatusFill(containerColor) -> contentOnColor(containerColor)
+        containerColor.copy(alpha = 1f) == Color.Black -> Color.White
+        else -> AppColors.TextPrimary
     }
+    val shadow = remember(containerColor) { pillShadowFor(containerColor) }
     Box(
         modifier = modifier
+            .drawBehind {
+                val radius = CornerRadius(minOf(cornerRadius.toPx(), size.height / 2f))
+                val spread = PillShadowFarSpread.toPx()
+                drawRoundRect(
+                    color = Color.Black.copy(alpha = shadow.farAlpha),
+                    topLeft = Offset(-spread, shadow.farOffset.toPx()),
+                    size = Size(size.width + spread * 2f, size.height),
+                    cornerRadius = radius
+                )
+                drawRoundRect(
+                    color = Color.Black.copy(alpha = shadow.nearAlpha),
+                    topLeft = Offset(0f, shadow.nearOffset.toPx()),
+                    size = size,
+                    cornerRadius = radius
+                )
+            }
             .clip(shape)
-            .background(
-                when {
-                    containerAlpha != null -> containerColor.copy(alpha = containerAlpha)
-                    tinted -> containerColor.copy(alpha = 0.16f)
-                    else -> containerColor
-                }
-            )
-            .then(if (modern) Modifier.border(1.dp, (if (tinted) containerColor else AppColors.TextPrimary).copy(alpha = 0.14f), shape) else Modifier)
+            .background(if (containerAlpha != null) containerColor.copy(alpha = containerAlpha) else containerColor)
             .padding(horizontal = horizontalPadding, vertical = verticalPadding)
     ) {
         Text(text = label, style = textStyle, color = resolvedContentColor)
     }
+}
+
+/**
+ * "Series", "Movies": the content-kind pill on a details hero. [AppPalette.brandMuted] is a 20% tint, so drawn
+ * directly it takes on whatever artwork is behind it (white text on pale artwork fell to about 1.1:1). Compositing
+ * it onto the surface gives an opaque fill whose ratio does not depend on the artwork.
+ */
+internal fun kindPillContainer(palette: AppPalette): Color = palette.brandMuted.compositeOver(palette.surface)
+
+@Composable
+fun KindPill(label: String, modifier: Modifier = Modifier) {
+    val palette = AppColors.current
+    StatusPill(
+        label = label,
+        modifier = modifier,
+        containerColor = kindPillContainer(palette),
+        contentColor = palette.textPrimary
+    )
 }
 
 /** What a badge is drawn on. Over artwork the ink stays bright in every theme; on a surface it follows the palette. */

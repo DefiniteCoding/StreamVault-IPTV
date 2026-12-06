@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Abspielen · Staffel %1$d Ep %2$d</string>
   <string name="series_detail_resume">Fortsetzen · Staffel %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versionen</string>
-  <string name="series_episodes">Episoden (%1$d)</string>
+  <string name="series_episodes">Episoden</string>
   <string name="series_episodes_empty">Für diese Serie sind noch keine Episoden verfügbar.</string>
   <string name="series_episodes_load_failed">Die Episoden dieser Serie konnten nicht geladen werden. Bitte Verbindung prüfen und erneut versuchen.</string>
   <string name="series_incorrect_pin">Falsche PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Keine Handlung verfügbar</string>
   <string name="series_reorder_subtitle">Verwenden Sie die Fernbedienung, um Poster zu verschieben, und speichern Sie dann die Regalreihenfolge für diese Gruppe.</string>
   <string name="series_search_placeholder">Suchserie...</string>
-  <string name="series_seasons">Jahreszeiten</string>
   <string name="series_unwatched_badge">%1$d muss noch beendet werden</string>
   <string name="settings_add_provider">Anbieter hinzufügen</string>
   <string name="settings_cancel">Abbrechen</string>

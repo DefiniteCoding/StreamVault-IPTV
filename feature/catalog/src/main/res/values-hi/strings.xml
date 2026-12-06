@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">चलाएँ · सीज़न %1$d एप %2$d</string>
   <string name="series_detail_resume">फिर शुरू करें · सीज़न %1$d एप %2$d · %3$s</string>
   <string name="series_detail_versions">संस्करण</string>
-  <string name="series_episodes">एपिसोड (%1$d)</string>
+  <string name="series_episodes">एपिसोड</string>
   <string name="series_episodes_empty">इस सीरीज़ के लिए अभी कोई एपिसोड उपलब्ध नहीं है।</string>
   <string name="series_episodes_load_failed">इस सीरीज़ के एपिसोड लोड नहीं हो सके। कृपया अपना कनेक्शन जाँचें और दोबारा प्रयास करें।</string>
   <string name="series_incorrect_pin">गलत PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">कोई कथानक उपलब्ध नहीं</string>
   <string name="series_reorder_subtitle">पोस्टर खिसकाने के लिए रिमोट का उपयोग करें, फिर इस समूह के लिए शेल्फ़ क्रम सहेजें।</string>
   <string name="series_search_placeholder">सीरीज़ खोजें...</string>
-  <string name="series_seasons">सीज़न</string>
   <string name="series_unwatched_badge">%1$d पूरे करने बाकी</string>
   <string name="settings_add_provider">प्रदाता जोड़ें</string>
   <string name="settings_cancel">रद्द करें</string>

@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
@@ -27,6 +30,8 @@ import com.streamvault.core.ui.theme.StreamVaultTheme
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Season
 import com.streamvault.domain.model.Series
+import com.streamvault.feature.catalog.presentation.series.ActiveRowTarget
+import com.streamvault.feature.catalog.presentation.series.exitToActiveRows
 import com.streamvault.feature.catalog.presentation.series.seasonAndEpisodeItems
 import org.junit.Rule
 import org.junit.Test
@@ -110,17 +115,28 @@ class SeriesEpisodeRowFocusTest {
 
     private fun setContent() {
         composeRule.setContent {
+            val selectedChipFocus = remember { FocusRequester() }
+            val chipsState = rememberLazyListState()
             StreamVaultTheme {
                 BrowseVisualStyle {
                     LazyColumn {
                         item {
+                            // Stands in for the action row, with the production exit route to the active chip.
                             Box(
                                 Modifier
-                                    .fillMaxWidth()
-                                    .height(80.dp)
-                                    .testTag(HEADER_TAG)
-                                    .focusable()
-                            )
+                                    .exitToActiveRows(
+                                        down = ActiveRowTarget(selectedChipFocus, 1, chipsState),
+                                        up = null
+                                    )
+                            ) {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(80.dp)
+                                        .testTag(HEADER_TAG)
+                                        .focusable()
+                                )
+                            }
                         }
                         seasonAndEpisodeItems(
                             series = series,
@@ -128,6 +144,8 @@ class SeriesEpisodeRowFocusTest {
                             onSeasonSelected = {},
                             onEpisodeClick = {},
                             onDownloadEpisode = {},
+                            selectedChipFocus = selectedChipFocus,
+                            seasonChipsState = chipsState,
                         )
                     }
                 }

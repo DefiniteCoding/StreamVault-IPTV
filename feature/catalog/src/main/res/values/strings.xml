@@ -395,7 +395,7 @@
   <string name="series_detail_play_episode">Play · Season %1$d Ep %2$d</string>
   <string name="series_detail_resume">Resume · Season %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versions</string>
-  <string name="series_episodes">Episodes (%1$d)</string>
+  <string name="series_episodes">Episodes</string>
   <string name="series_episodes_empty">No episodes are available for this series yet.</string>
   <string name="series_episodes_load_failed">Failed to load episodes for this series. Please check your connection and try again.</string>
   <string name="series_incorrect_pin">Incorrect PIN</string>
@@ -408,7 +408,6 @@
   <string name="series_plot_fallback">No plot available</string>
   <string name="series_reorder_subtitle">Use the remote to move posters, then save the shelf order for this group.</string>
   <string name="series_search_placeholder">Search series...</string>
-  <string name="series_seasons">Seasons</string>
   <string name="series_unwatched_badge">%1$d left to finish</string>
   <string name="settings_add_provider">Add Provider</string>
   <string name="settings_cancel">Cancel</string>

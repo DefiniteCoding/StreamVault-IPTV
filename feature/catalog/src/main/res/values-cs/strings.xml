@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Přehrát · Série %1$d Ep %2$d</string>
   <string name="series_detail_resume">Pokračovat · Série %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Verze</string>
-  <string name="series_episodes">Epizody (%1$d)</string>
+  <string name="series_episodes">Epizody</string>
   <string name="series_episodes_empty">Pro tento seriál zatím nejsou k dispozici žádné epizody.</string>
   <string name="series_episodes_load_failed">Nepodařilo se načíst epizody tohoto seriálu. Zkontrolujte připojení a zkuste to znovu.</string>
   <string name="series_incorrect_pin">Nesprávný PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Bez dostupného děje</string>
   <string name="series_reorder_subtitle">Pomocí ovladače přesuňte plakáty a pak uložte pořadí polic pro tuto skupinu.</string>
   <string name="series_search_placeholder">Hledat sérii...</string>
-  <string name="series_seasons">Sezóny</string>
   <string name="series_unwatched_badge">Zbývá dokončit %1$d</string>
   <string name="settings_add_provider">Přidat poskytovatele</string>
   <string name="settings_cancel">Zrušit</string>

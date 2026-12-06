@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">播放 · 第 %1$d 季 第 %2$d 集</string>
   <string name="series_detail_resume">繼續 · 第 %1$d 季 第 %2$d 集 · %3$s</string>
   <string name="series_detail_versions">版本</string>
-  <string name="series_episodes">集數 (%1$d)</string>
+  <string name="series_episodes">集數</string>
   <string name="series_episodes_empty">此劇尚無可播放的集數。</string>
   <string name="series_episodes_load_failed">無法載入此劇的集數。請檢查您的網路連線並再試一次。</string>
   <string name="series_incorrect_pin">PIN 碼錯誤</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">暫無劇情簡介</string>
   <string name="series_reorder_subtitle">使用遙控器移動海報，然後儲存此群組的專區順序。</string>
   <string name="series_search_placeholder">搜尋影集...</string>
-  <string name="series_seasons">季</string>
   <string name="series_unwatched_badge">還剩 %1$d 集未看完</string>
   <string name="settings_add_provider">新增供應商</string>
   <string name="settings_cancel">取消</string>

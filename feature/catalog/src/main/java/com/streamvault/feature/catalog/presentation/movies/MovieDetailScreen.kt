@@ -75,6 +75,7 @@ import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.components.shell.ContentMetadataStrip
 import com.streamvault.core.ui.components.shell.ArtworkPillAlpha
+import com.streamvault.core.ui.components.shell.KindPill
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.contentOnColor
@@ -514,7 +515,7 @@ private fun MovieDetailHeroText(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            StatusPill(label = stringResource(R.string.nav_movies), containerColor = AppColors.BrandMuted)
+            KindPill(label = stringResource(R.string.nav_movies))
             movie.rating.takeIf { it > 0f }?.let {
                 StatusPill(
                     label = formatVodRatingLabel(it),

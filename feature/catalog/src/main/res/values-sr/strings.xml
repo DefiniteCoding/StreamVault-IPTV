@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Пусти · Сезона %1$d Еп %2$d</string>
   <string name="series_detail_resume">Настави · Сезона %1$d Еп %2$d · %3$s</string>
   <string name="series_detail_versions">Верзије</string>
-  <string name="series_episodes">Епизоде (%1$d)</string>
+  <string name="series_episodes">Епизоде</string>
   <string name="series_episodes_empty">За ову серију још нема доступних епизода.</string>
   <string name="series_episodes_load_failed">Учитавање епизода ове серије није успело. Проверите везу и покушајте поново.</string>
   <string name="series_incorrect_pin">Погрешан PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Опис није доступан</string>
   <string name="series_reorder_subtitle">Користите даљински да померите постере, па сачувајте редослед полице за ову групу.</string>
   <string name="series_search_placeholder">Претражи серије...</string>
-  <string name="series_seasons">Сезоне</string>
   <string name="series_unwatched_badge">Још %1$d до краја</string>
   <string name="settings_add_provider">Додај провајдера</string>
   <string name="settings_cancel">Откажи</string>

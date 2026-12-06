@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Main · Musim %1$d Ep %2$d</string>
   <string name="series_detail_resume">Sambung · Musim %1$d Ep %2$d · %3$s</string>
   <string name="series_detail_versions">Versi</string>
-  <string name="series_episodes">Episod (%1$d)</string>
+  <string name="series_episodes">Episod</string>
   <string name="series_episodes_empty">Belum ada episod tersedia untuk siri ini.</string>
   <string name="series_episodes_load_failed">Gagal memuatkan episod siri ini. Sila periksa sambungan anda dan cuba lagi.</string>
   <string name="series_incorrect_pin">PIN salah</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Tiada plot tersedia</string>
   <string name="series_reorder_subtitle">Gunakan alat kawalan jauh untuk mengalih poster, kemudian simpan susunan rak untuk kumpulan ini.</string>
   <string name="series_search_placeholder">Cari siri...</string>
-  <string name="series_seasons">Musim</string>
   <string name="series_unwatched_badge">%1$d lagi untuk diselesaikan</string>
   <string name="settings_add_provider">Tambah Penyedia</string>
   <string name="settings_cancel">Batal</string>

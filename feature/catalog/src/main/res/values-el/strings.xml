@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Αναπαραγωγή · Σεζόν %1$d Επ. %2$d</string>
   <string name="series_detail_resume">Συνέχεια · Σεζόν %1$d Επ. %2$d · %3$s</string>
   <string name="series_detail_versions">Εκδόσεις</string>
-  <string name="series_episodes">Επεισόδια (%1$d)</string>
+  <string name="series_episodes">Επεισόδια</string>
   <string name="series_episodes_empty">Δεν υπάρχουν ακόμη διαθέσιμα επεισόδια για αυτή τη σειρά.</string>
   <string name="series_episodes_load_failed">Αποτυχία φόρτωσης των επεισοδίων αυτής της σειράς. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
   <string name="series_incorrect_pin">Λανθασμένο PIN</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Δεν υπάρχει διαθέσιμη πλοκή</string>
   <string name="series_reorder_subtitle">Χρησιμοποιήστε το τηλεχειριστήριο για να μετακινήσετε τις αφίσες και μετά αποθηκεύστε τη σειρά του ραφιού για αυτή την ομάδα.</string>
   <string name="series_search_placeholder">Αναζήτηση σειρών...</string>
-  <string name="series_seasons">Σεζόν</string>
   <string name="series_unwatched_badge">Απομένουν %1$d για να ολοκληρωθεί</string>
   <string name="settings_add_provider">Προσθήκη παρόχου</string>
   <string name="settings_cancel">Ακύρωση</string>

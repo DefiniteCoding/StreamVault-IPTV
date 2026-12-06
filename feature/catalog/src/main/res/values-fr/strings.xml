@@ -355,7 +355,7 @@
   <string name="series_detail_play_episode">Lire · Saison %1$d Ép %2$d</string>
   <string name="series_detail_resume">Reprendre · Saison %1$d Ép %2$d · %3$s</string>
   <string name="series_detail_versions">Versions</string>
-  <string name="series_episodes">Épisodes (%1$d)</string>
+  <string name="series_episodes">Épisodes</string>
   <string name="series_episodes_empty">Aucun épisode n’est encore disponible pour cette série.</string>
   <string name="series_episodes_load_failed">Échec du chargement des épisodes de cette série. Veuillez vérifier votre connexion et réessayer.</string>
   <string name="series_incorrect_pin">Code PIN incorrect</string>
@@ -368,7 +368,6 @@
   <string name="series_plot_fallback">Aucun terrain disponible</string>
   <string name="series_reorder_subtitle">Utilisez la télécommande pour déplacer les affiches, puis enregistrez l’ordre des rayons pour ce groupe.</string>
   <string name="series_search_placeholder">Rechercher une série...</string>
-  <string name="series_seasons">Saisons</string>
   <string name="series_unwatched_badge">Il reste %1$d à terminer</string>
   <string name="settings_add_provider">Ajouter un fournisseur</string>
   <string name="settings_cancel">Annuler</string>
