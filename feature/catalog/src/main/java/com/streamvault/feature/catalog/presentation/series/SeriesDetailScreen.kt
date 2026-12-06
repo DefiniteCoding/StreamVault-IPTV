@@ -778,12 +778,23 @@ private fun EpisodeVersionSelector(
         technicalLabel = { sources[it.seriesId]?.label.orEmpty() },
         metadata = { sources[it.seriesId]?.metadata ?: VodVariantMetadata() }
     )
-    FocusSafeLazyRow(horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
+    val listState = rememberLazyListState()
+    val selectedFocus = remember { FocusRequester() }
+    val selectedIndex = versions.indexOfFirst { it.id == selected.id }
+    FocusSafeLazyRow(
+        state = listState,
+        modifier = Modifier.enterOnActiveItem(
+            ActiveRowTarget(selectedFocus, selectedIndex, listState).takeIf { selectedIndex >= 0 }
+        ),
+        horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
+    ) {
         itemsIndexed(versions, key = { _, episode -> episode.id }) { index, episode ->
+            val isSelected = episode.id == selected.id
             DetailVariantButton(
                 label = labels[index],
-                selected = episode.id == selected.id,
-                onClick = { onSelect(episode) }
+                selected = isSelected,
+                onClick = { onSelect(episode) },
+                modifier = if (isSelected) Modifier.focusRequester(selectedFocus) else Modifier
             )
         }
     }
