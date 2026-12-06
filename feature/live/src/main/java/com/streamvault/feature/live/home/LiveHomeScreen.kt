@@ -2,6 +2,7 @@ package com.streamvault.feature.live.home
 
 import com.streamvault.core.ui.layout.isPortraitLayout
 
+import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.browsePanel
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +66,7 @@ import com.streamvault.feature.live.presentation.home.isLiveHomeCategoryLocked
 import com.streamvault.feature.live.presentation.home.isLiveHomeChannelLocked
 import com.streamvault.feature.live.presentation.home.shouldCollapseLiveCategorySidebar
 import com.streamvault.core.ui.design.FocusRestoreHost
+import com.streamvault.core.ui.design.enterOnItem
 import com.streamvault.core.ui.design.requestFocusSafely
 import androidx.activity.compose.BackHandler
 import com.streamvault.core.ui.design.browse.*
@@ -515,6 +517,19 @@ fun LiveHomeScreen(
                     }
                 }
                 val listCategories = remember(visibleCategories) { visibleCategories.withoutFilterPillCategories() }
+                val selectedCategoryId = uiState.selectedCategory?.id
+                var lastFocusedCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
+                // Entering the rail from the channel list lands on the selected category, else the last focused one
+                // (focus landing rule). A selection that is a filter pill, or hidden by the search, is not in the list.
+                val railEntryTarget = remember(listCategories, selectedCategoryId) {
+                    {
+                        val ids = listCategories.map { it.id }
+                        val id = selectedCategoryId?.takeIf { it in ids } ?: lastFocusedCategoryId?.takeIf { it in ids }
+                        id?.let {
+                            ActiveRowTarget(categoryFocusRequesters.getOrPut(it) { FocusRequester() }, ids.indexOf(it), categoryListState)
+                        }
+                    }
+                }
                 val isCategoryLocked: (Category) -> Boolean = remember(uiState.parentalControlLevel, uiState.unlockedCategoryIds) {
                     { category -> isLiveHomeCategoryLocked(category, uiState.parentalControlLevel, uiState.unlockedCategoryIds) }
                 }
@@ -543,7 +558,6 @@ fun LiveHomeScreen(
                 ) {
                     visibleCategories.filterNot(isCategoryLocked)
                 }
-                var lastFocusedCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
                 var lastFocusedChannelId by rememberSaveable { mutableStateOf<Long?>(null) }
                 var preferredRestoreTarget by rememberSaveable { mutableStateOf(FocusRestoreTarget.CHANNEL.name) }
                 var pendingRestoreTarget by remember { mutableStateOf<FocusRestoreTarget?>(null) }
@@ -910,6 +924,7 @@ fun LiveHomeScreen(
                                 .fillMaxHeight()
                                 .browsePanel()
                                 .padding(top = 10.dp)
+                                .enterOnItem(railEntryTarget)
                                 .focusGroup()
                         ) {
                         if (portrait) {
