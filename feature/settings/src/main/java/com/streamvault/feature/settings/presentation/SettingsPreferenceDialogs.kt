@@ -141,7 +141,6 @@ public fun SettingsPreferenceDialogs(
                     level = index,
                     text = context.getString(theme.labelResId()),
                     currentLevel = if (uiState.appTheme == theme) index else -1,
-                    focusWhenSelected = true,
                     onSelect = {
                         viewModel.setAppTheme(theme)
                         onShowThemeDialogChange(false)
