@@ -80,6 +80,10 @@ import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.ComfortZoneScrollOnFocus
+import com.streamvault.core.ui.design.ActiveRowTarget
+import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
@@ -617,7 +621,14 @@ private fun MovieVersionSelector(
             style = MaterialTheme.typography.titleMedium,
             color = AppColors.TextPrimary
         )
+        val listState = rememberLazyListState()
+        val selectedFocus = remember { FocusRequester() }
+        val selectedIndex = variants.indexOfFirst { it.rawMovieId == selectedVariantId }
         FocusSafeLazyRow(
+            state = listState,
+            modifier = Modifier.enterOnActiveItem(
+                ActiveRowTarget(selectedFocus, selectedIndex, listState).takeIf { selectedIndex >= 0 }
+            ),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             edgeGutterStart = edgeGutterStart,
             edgeGutterEnd = edgeGutterEnd
@@ -627,7 +638,8 @@ private fun MovieVersionSelector(
                 DetailVariantButton(
                     label = labels[index],
                     selected = selected,
-                    onClick = { onSelectVariant(variant.rawMovieId) }
+                    onClick = { onSelectVariant(variant.rawMovieId) },
+                    modifier = if (selected) Modifier.focusRequester(selectedFocus) else Modifier
                 )
             }
         }
