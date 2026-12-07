@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components.dialogs
 
+import com.streamvault.core.ui.components.dialogs.dialogFooter
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -116,7 +117,7 @@ fun CreateGroupDialog(
                     )
                 )
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().dialogFooter(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val cancelHandler = {
