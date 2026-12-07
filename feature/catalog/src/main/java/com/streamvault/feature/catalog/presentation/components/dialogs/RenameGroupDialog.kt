@@ -1,5 +1,6 @@
 ﻿package com.streamvault.feature.catalog.presentation.components.dialogs
 
+import com.streamvault.core.ui.components.dialogs.dialogFooter
 import com.streamvault.core.ui.design.browsePrimaryButtonColors
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.background
@@ -131,7 +132,7 @@ fun RenameGroupDialog(
                     }
                 )
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().dialogFooter(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val cancelHandler = {

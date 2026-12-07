@@ -305,7 +305,7 @@ fun LiveEpgScreen(
     }
 
     uiState.pendingRecordingConflict?.let { conflict ->
-        androidx.compose.material3.AlertDialog(
+        com.streamvault.core.ui.components.dialogs.AppAlertDialog(
             onDismissRequest = { viewModel.dismissRecordingConflict() },
             title = {
                 androidx.compose.material3.Text(

@@ -377,6 +377,8 @@ fun PlayerTrackSelectionDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -780,6 +782,8 @@ fun ChannelVariantSelectionDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -875,6 +879,8 @@ fun StreamFormatSelectionDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -961,6 +967,8 @@ fun PlayerSpeedSelectionDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -1043,6 +1051,8 @@ fun PlayerSleepTimerDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -1179,6 +1189,8 @@ fun PlayerAudioVideoOffsetDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
@@ -1305,6 +1317,8 @@ fun PlayerSubtitleOffsetDialog(
     }
 
     Dialog(
+        // The dialog draws its own full-screen scrim; the window dim would stack on it.
+        dimAmount = 0f,
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {

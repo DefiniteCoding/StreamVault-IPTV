@@ -203,7 +203,7 @@ fun PremiumDialog(
                             )
 
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().dialogFooter(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp, androidx.compose.ui.Alignment.End),
                                 content = footer
                             )
@@ -270,7 +270,7 @@ fun PremiumDialog(
                             )
 
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().dialogFooter(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp, androidx.compose.ui.Alignment.End),
                                 content = footer
                             )

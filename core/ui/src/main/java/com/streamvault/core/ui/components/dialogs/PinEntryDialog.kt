@@ -157,7 +157,7 @@ fun PinEntryDialog(
                     val dismissHandler = { if (canInteract) onDismissRequest() }
                     Button(
                         onClick = dismissHandler,
-                        modifier = Modifier.mouseClickable(onClick = dismissHandler),
+                        modifier = Modifier.dialogFooter().mouseClickable(onClick = dismissHandler),
                         colors = ButtonDefaults.colors(
                             containerColor = Color.Transparent,
                             contentColor = AppColors.TextSecondary,

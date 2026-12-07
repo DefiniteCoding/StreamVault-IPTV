@@ -1,5 +1,6 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.components.dialogs.dialogFooter
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -138,7 +139,7 @@ fun LiveRenameGroupDialog(
                         }
                     )
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().dialogFooter(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         val cancelHandler = {

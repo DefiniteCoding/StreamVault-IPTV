@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.streamvault.core.ui.components.dialogs.dialogFooter
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.MaterialTheme
@@ -211,7 +212,7 @@ fun LiveM3uCategorySeriesAssignmentDialog(
                     }
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().dialogFooter(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     TvPrimaryButton(

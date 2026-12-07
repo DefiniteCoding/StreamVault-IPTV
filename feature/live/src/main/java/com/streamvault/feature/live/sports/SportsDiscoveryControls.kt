@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.streamvault.core.ui.components.dialogs.dialogFooter
 import com.streamvault.core.ui.components.dialogs.AppDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Border
@@ -191,7 +192,7 @@ internal fun SportsInclusionsDialog(
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.dialogFooter(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TvButton(onClick = onReset) { Text(stringResource(R.string.hidden_categories_dialog_unhide_all)) }
                     Spacer(Modifier.weight(1f))
                     TvButton(onClick = onDismiss) { Text(stringResource(R.string.hidden_categories_dialog_close)) }
