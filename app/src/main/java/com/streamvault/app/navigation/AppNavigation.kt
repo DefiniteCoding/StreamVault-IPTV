@@ -66,9 +66,12 @@ fun AppNavigation(
     CompositionLocalProvider(
         LocalAppDestinationItems provides navigationDestinations
     ) {
-        val route = currentBackStackEntry?.destination?.route.orEmpty()
-        BrowseVisualStyle(enabled = !route.startsWith(AppRoutePatterns.SETTINGS) &&
-            !route.startsWith("parental_control_groups") && route != AppRoutePatterns.PLAYER) {
+        val visibleEntries by navController.visibleEntries.collectAsStateWithLifecycle()
+        val browseStyle = browseStyleEnabled(
+            currentRoute = currentBackStackEntry?.destination?.route,
+            visibleRoutes = visibleEntries.map { it.destination.route }
+        )
+        BrowseVisualStyle(enabled = browseStyle) {
             AppNavHost(
                 navController = navController,
                 actions = navigator,
