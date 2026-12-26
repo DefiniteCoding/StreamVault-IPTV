@@ -61,9 +61,12 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Border
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.design.AppColors
+import com.streamvault.core.ui.design.MoreContentFadeHeight
+import com.streamvault.core.ui.design.fadeToBackdropVertically
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.contentOnColor
@@ -163,7 +166,8 @@ fun EpgOverlay(
         PlayerBrowsePanel {
             androidx.compose.foundation.lazy.LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth().weight(1f)
+                    .fadeToBackdropVertically(listState, MoreContentFadeHeight, rememberPlayerFadeBackdrop(AppColors.Canvas)),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
@@ -400,7 +404,7 @@ fun DiagnosticsOverlay(
     val canScrollDown by remember { derivedStateOf { scrollState.value < scrollState.maxValue } }
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        focusRequester.requestFocusSafely()
     }
 
     PlayerOverlayPanel(modifier = modifier.width(680.dp)) {
@@ -587,6 +591,22 @@ fun DiagnosticsOverlay(
                         if (stats.bandwidthEstimate > 0L) {
                             PlayerMetaRow(stringResource(R.string.player_diagnostics_bandwidth_estimate), formatBitsPerSecondLabel(stats.bandwidthEstimate))
                         }
+                        PlayerMetaRow(
+                            stringResource(R.string.player_diagnostics_buffered),
+                            stringResource(
+                                R.string.player_diagnostics_seconds_value,
+                                formatDiagnosticsSeconds(stats.bufferedDurationMs)
+                            )
+                        )
+                        stats.liveOffsetMs?.let { liveOffsetMs ->
+                            PlayerMetaRow(
+                                stringResource(R.string.player_diagnostics_behind_live),
+                                stringResource(
+                                    R.string.player_diagnostics_seconds_value,
+                                    formatDiagnosticsSeconds(liveOffsetMs)
+                                )
+                            )
+                        }
                         PlayerMetaRow(stringResource(R.string.player_diagnostics_dropped_frames), stats.droppedFrames.toString())
                         PlayerMetaRow(stringResource(R.string.player_diagnostics_video_stalls), diagnostics.videoStallCount.toString())
                         if (diagnostics.lastVideoFrameAgoMs > 0L) {
@@ -740,6 +760,10 @@ private fun formatBitsPerSecondLabel(bps: Long): String = when {
     bps >= 1_000_000L -> String.format(java.util.Locale.US, "%.1f Mbps", bps / 1_000_000.0)
     else -> "${bps / 1000} kbps"
 }
+
+/** Milliseconds as seconds with one decimal in the given locale, e.g. "12.5". Negative values clamp to 0. */
+internal fun formatDiagnosticsSeconds(ms: Long, locale: Locale = Locale.getDefault()): String =
+    String.format(locale, "%.1f", ms.coerceAtLeast(0L) / 1000.0)
 
 private fun formatOffsetLabel(offsetMs: Int): String = when {
     offsetMs > 0 -> "+$offsetMs ms"

@@ -43,6 +43,7 @@ import com.streamvault.core.ui.components.shell.AppMessageState
 import com.streamvault.core.ui.components.shell.LoadMoreCard
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -246,10 +247,12 @@ private fun VodModernShelves(
     var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     InfiniteScrollEffect(listState, true, canLoadMore, false, onLoadMore = onLoadMore)
+    val fadeBackdropAt = rememberBrowseFadeBackdrop()
     FocusSafeLazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        fadeBackdropAt = fadeBackdropAt
     ) {
         if (portalSearchEnabled) {
             item(key = "vod_portal_search") {
@@ -319,7 +322,7 @@ private fun VodModernShelves(
             subtitle = stringResource(R.string.vod_category_picker_subtitle),
             categories = rows.map { row ->
                 VodCategoryOption(
-                    name = row.category.name,
+                    name = row.category.oneLineLabel,
                     count = row.items.size,
                     onClick = { onCategoryClick(row.category) }
                 )
@@ -345,7 +348,8 @@ private fun VodClassicCategories(
     var showCategoryPicker by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     InfiniteScrollEffect(listState, true, canLoadMore, false, onLoadMore = onLoadMore)
-    FocusSafeLazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+    val fadeBackdropAt = rememberBrowseFadeBackdrop()
+    FocusSafeLazyColumn(state = listState, modifier = Modifier.fillMaxSize(), fadeBackdropAt = fadeBackdropAt) {
         if (portalSearchEnabled) {
             item(key = "vod_portal_search") {
                 SearchInput(
@@ -399,7 +403,7 @@ private fun VodClassicCategories(
             title = stringResource(R.string.vod_category_picker_title),
             subtitle = stringResource(R.string.vod_category_picker_subtitle),
             categories = rows.map { row ->
-                VodCategoryOption(row.category.name, row.items.size, { onCategoryClick(row.category) })
+                VodCategoryOption(row.category.oneLineLabel, row.items.size, { onCategoryClick(row.category) })
             },
             onDismiss = { showCategoryPicker = false }
         )

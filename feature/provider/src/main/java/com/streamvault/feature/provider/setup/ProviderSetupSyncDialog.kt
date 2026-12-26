@@ -34,6 +34,7 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.progress.extractProgressFraction
 import com.streamvault.core.ui.components.shell.StatusPill
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.design.browse.*
 
 @Composable
@@ -53,14 +54,14 @@ fun SyncProgressDialog(
             // Back cancels the running setup when it can be cancelled.
             onDismissRequest = { onCancel?.invoke() },
             widthFraction = 0.38f,
-            heightFraction = null,
             content = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (qrCodeBitmap != null) {
+                    // Phone: the code is read on the same device, so there is nothing to scan the QR with.
+                    if (qrCodeBitmap != null && !currentAppLayout().isPhone) {
                         Box(
                             modifier = Modifier
                                 .size(200.dp)
@@ -103,7 +104,6 @@ fun SyncProgressDialog(
             // Back cancels the running setup when it can be cancelled.
             onDismissRequest = { onCancel?.invoke() },
             widthFraction = 0.32f,
-            heightFraction = null,
             content = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),

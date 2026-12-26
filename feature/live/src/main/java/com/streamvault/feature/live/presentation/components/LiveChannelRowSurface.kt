@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
@@ -85,7 +86,7 @@ fun LiveChannelRowSurface(
     val hasArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val resolvedAccessibilityDescription = accessibilityDescription ?: buildString {
         append(
-            channel.number.takeIf { it > 0 }
+            channel.displayNumber
                 ?.let { stringResource(R.string.a11y_channel_with_number, it, channel.name) }
                 ?: channel.name
         )
@@ -100,7 +101,7 @@ fun LiveChannelRowSurface(
         label = "liveRowScale"
     )
     val channelDescription = buildString {
-        append(channel.number.takeIf { it > 0 }?.let { "$it  ${channel.name}" } ?: channel.name)
+        append(channel.displayNumber?.let { "$it  ${channel.name}" } ?: channel.name)
         channel.currentProgram?.title?.takeIf { it.isNotBlank() }?.let { append(". $it") }
         if (channel.isFavorite) append(". ").append(stringResource(R.string.a11y_favorite))
         if (hasArchive) append(". ").append(stringResource(R.string.a11y_catch_up_available))
@@ -187,18 +188,19 @@ fun LiveChannelRowCard(
                 if (!dense) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         StatusPill(label = liveLabel, containerColor = AppColors.Live)
-                        sourceBadgeLabel?.takeIf { it.isNotBlank() }?.let { StatusPill(label = it, containerColor = AppColors.SurfaceEmphasis, contentColor = AppColors.TextPrimary) }
                         if (channel.isFavorite) StatusPill(label = savedLabel, containerColor = AppColors.Warning, contentColor = Color.Black)
                         if (hasArchive) StatusPill(label = catchUpLabel, containerColor = AppColors.Brand)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = channel.number.takeIf { it > 0 }?.toString()?.padStart(2, '0') ?: "--",
-                        style = LocalAppTypeTokens.current.labelNumeric,
-                        color = AppColors.TextSecondary,
-                        maxLines = 1
-                    )
+                    if (channel.numberVisible) {
+                        Text(
+                            text = channel.displayNumber?.toString()?.padStart(2, '0') ?: "--",
+                            style = LocalAppTypeTokens.current.labelNumeric,
+                            color = AppColors.TextSecondary,
+                            maxLines = 1
+                        )
+                    }
                     // Provider channel names mix scripts; Content direction aligns each name to its own first strong character.
                     LiveFocusedMarqueeText(
                         text = channel.name,
@@ -208,12 +210,20 @@ fun LiveChannelRowCard(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                channel.currentProgram?.let { program ->
-                    LiveFocusedMarqueeText(text = program.title, isFocused = highlighted, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary, modifier = Modifier.fillMaxWidth())
+                val program = channel.currentProgram
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (program != null) {
+                        LiveFocusedMarqueeText(text = program.title, isFocused = highlighted, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary, modifier = Modifier.weight(1f))
+                    } else {
+                        Text(text = noScheduleLabel, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    }
+                    LiveChannelProviderName(sourceBadgeLabel)
+                }
+                if (program != null) {
                     if (!dense) {
                         LinearProgressIndicator(progress = { liveChannelProgressFraction(nowMs, program.startTime, program.endTime) }, modifier = Modifier.fillMaxWidth().height(2.dp).clip(BrowseShapes.Control), color = AppColors.Info, trackColor = AppColors.SurfaceEmphasis)
                     }
-                } ?: Text(text = noScheduleLabel, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextSecondary)
+                }
             }
         }
     }

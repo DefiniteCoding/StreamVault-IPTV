@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.multiview
 
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.playback.ui.localizedName
 import com.streamvault.core.ui.layout.isPortraitLayout
 
@@ -130,22 +131,16 @@ fun MultiViewScreen(
 
     // initSlots() is driven by the ON_START lifecycle observer below; do not call it here.
     LaunchedEffect(Unit) {
-        try {
-            kotlinx.coroutines.delay(100)
-            firstSlotFocusRequester.requestFocus()
-        } catch (_: Exception) {
-            // No-op: focus request can fail during composition transitions.
-        }
+        kotlinx.coroutines.delay(100)
+        // No-op on failure: focus request can fail during composition transitions.
+        firstSlotFocusRequester.requestFocusSafely()
     }
 
     LaunchedEffect(showControls) {
         if (showControls) {
-            try {
-                kotlinx.coroutines.delay(60)
-                firstControlFocusRequester.requestFocus()
-            } catch (_: Exception) {
-                // No-op: focus handoff can fail during composition transitions.
-            }
+            kotlinx.coroutines.delay(60)
+            // No-op on failure: focus handoff can fail during composition transitions.
+            firstControlFocusRequester.requestFocusSafely()
         }
     }
 
@@ -180,6 +175,11 @@ fun MultiViewScreen(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
+    }
+
+    if (com.streamvault.core.ui.layout.currentAppLayout().isPhone) {
+        MultiViewScreenPhone(uiState = uiState, visibleSlots = visibleSlots, viewModel = viewModel, onBack = onBack)
+        return
     }
 
     Box(
@@ -791,7 +791,7 @@ private fun MultiViewControlHud(
 }
 
 @Composable
-private fun ReplaceSlotDialog(
+internal fun ReplaceSlotDialog(
     pickerState: MultiViewPickerState,
     parentalControlLevel: Int,
     onDismiss: () -> Unit,
@@ -890,7 +890,10 @@ private fun ReplaceSlotDialog(
                 }
                 selectedCategory == null -> {
                     val filtered = if (catSearch.isBlank()) pickerState.categories
-                        else pickerState.categories.filter { it.localizedName().contains(catSearch, ignoreCase = true) }
+                        else pickerState.categories.filter {
+                            it.localizedName().contains(catSearch, ignoreCase = true) ||
+                                it.providerLabel?.contains(catSearch, ignoreCase = true) == true
+                        }
                     if (filtered.isEmpty()) {
                         Text(
                             text = stringResource(R.string.multiview_no_categories),
@@ -904,8 +907,10 @@ private fun ReplaceSlotDialog(
                         ) {
                             items(filtered, key = { it.id }) { category ->
                                 val locked = isCategoryLocked(category)
+                                // One-line button: a combined source's provider follows the category name.
+                                val name = listOfNotNull(category.localizedName(), category.providerLabel).joinToString(" · ")
                                 PremiumDialogActionButton(
-                                    label = if (locked) "\uD83D\uDD12 ${category.localizedName()}" else category.localizedName(),
+                                    label = if (locked) "\uD83D\uDD12 $name" else name,
                                     onClick = {
                                         if (locked) {
                                             pendingLockedCategory = category

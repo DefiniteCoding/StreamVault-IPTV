@@ -44,6 +44,8 @@ public fun SettingsPreferenceDialogs(
     onShowPlaybackBufferModeDialogChange: (Boolean) -> Unit,
     showAudioOutputPreferenceDialog: Boolean,
     onShowAudioOutputPreferenceDialogChange: (Boolean) -> Unit,
+    showCastAudioConversionDialog: Boolean,
+    onShowCastAudioConversionDialogChange: (Boolean) -> Unit,
     showSurfaceModeDialog: Boolean,
     onShowSurfaceModeDialogChange: (Boolean) -> Unit,
     showVodHttpProtocolDialog: Boolean,
@@ -107,6 +109,8 @@ public fun SettingsPreferenceDialogs(
         onShowPlaybackBufferModeDialogChange = onShowPlaybackBufferModeDialogChange,
         showAudioOutputPreferenceDialog = showAudioOutputPreferenceDialog,
         onShowAudioOutputPreferenceDialogChange = onShowAudioOutputPreferenceDialogChange,
+        showCastAudioConversionDialog = showCastAudioConversionDialog,
+        onShowCastAudioConversionDialogChange = onShowCastAudioConversionDialogChange,
         showSurfaceModeDialog = showSurfaceModeDialog,
         onShowSurfaceModeDialogChange = onShowSurfaceModeDialogChange,
         showVodHttpProtocolDialog = showVodHttpProtocolDialog,
@@ -203,6 +207,8 @@ public fun SettingsPreferenceDialogs(
                 LevelOption(
                     level = index,
                     text = category.localizedName(),
+                    // Combined source: the provider under the category name.
+                    subtitle = category.providerLabel,
                     currentLevel = if (uiState.guideDefaultCategoryId == category.id) index else -1,
                     onSelect = {
                         viewModel.setGuideDefaultCategory(category.id)

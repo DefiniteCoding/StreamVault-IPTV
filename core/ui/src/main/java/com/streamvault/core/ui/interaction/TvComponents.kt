@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonBorder
 import androidx.tv.material3.ButtonColors
 import androidx.tv.material3.ButtonDefaults
@@ -33,9 +32,10 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalBrowseVisuals
+import com.streamvault.core.ui.design.cardFocusBorder
 import com.streamvault.core.ui.design.focusRingButtonBorder
+import com.streamvault.core.ui.design.pressedBorderFor
 import com.streamvault.core.ui.design.secondaryButtonColors
-import com.streamvault.core.ui.design.selectableFocusBorder
 
 /**
  * Drop-in replacement for TV Material3 Surface(onClick) that automatically adds
@@ -54,7 +54,7 @@ fun TvClickableSurface(
         contentColor = BrowseColors.TextPrimary,
         focusedContentColor = BrowseColors.TextPrimary,
     ) else ClickableSurfaceDefaults.colors(),
-    border: ClickableSurfaceBorder = if (LocalBrowseVisuals.current) selectableFocusBorder(BrowseShapes.Control) else ClickableSurfaceDefaults.border(),
+    border: ClickableSurfaceBorder = if (LocalBrowseVisuals.current) cardFocusBorder() else ClickableSurfaceDefaults.border(),
     scale: ClickableSurfaceScale = if (LocalBrowseVisuals.current) ClickableSurfaceDefaults.scale(focusedScale = 1.035f) else ClickableSurfaceDefaults.scale(),
     glow: ClickableSurfaceGlow = ClickableSurfaceDefaults.glow(),
     interactionSource: MutableInteractionSource? = null,
@@ -62,6 +62,8 @@ fun TvClickableSurface(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val activationTracker = remember { RemoteKeyActivationTracker() }
+    // The surface would create this itself; holding it here lets the touch path report presses to it.
+    val surfaceInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -80,14 +82,19 @@ fun TvClickableSurface(
                     onClick = onClick
                 )
             )
-            .mouseClickable(onClick = onClick, enabled = enabled, onLongClick = onLongClick),
+            .mouseClickable(
+                onClick = onClick,
+                enabled = enabled,
+                onLongClick = onLongClick,
+                interactionSource = surfaceInteractionSource,
+            ),
         enabled = enabled,
         shape = shape,
         colors = colors,
         border = border,
         scale = scale,
         glow = glow,
-        interactionSource = interactionSource,
+        interactionSource = surfaceInteractionSource,
         content = content,
     )
 }
@@ -111,19 +118,62 @@ fun TvButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val activationTracker = remember { RemoteKeyActivationTracker() }
-    Button(
+    val buttonInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    CenteredButton(
         onClick = onClick,
         modifier = modifier
             .activateOnRemoteKey(tracker = activationTracker, enabled = enabled, onClick = onClick)
-            .mouseClickable(onClick = onClick, enabled = enabled),
+            .mouseClickable(onClick = onClick, enabled = enabled, interactionSource = buttonInteractionSource),
         enabled = enabled,
         scale = scale,
         glow = glow,
-        interactionSource = interactionSource,
+        interactionSource = buttonInteractionSource,
         shape = shape,
         colors = colors,
         border = border,
         contentPadding = contentPadding,
+        minHeight = touchButtonMinHeight(),
+        content = content,
+    )
+}
+
+/**
+ * TV Material's [Button] exactly as the library ships it, plus touch. Same defaults and the same look and key
+ * handling on TV as a raw `Button`, with two additions: [mouseClickable], without which a TV Material button
+ * ignores a finger completely, and a label that stays centred when the button is made taller ([CenteredButton]).
+ * Use it where a screen relies on the library defaults. [TvButton] is the app-styled button and is what new code
+ * should reach for.
+ */
+@Composable
+fun TvMaterialButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    scale: ButtonScale = ButtonDefaults.scale(),
+    glow: ButtonGlow = ButtonDefaults.glow(),
+    shape: ButtonShape = ButtonDefaults.shape(),
+    colors: ButtonColors = ButtonDefaults.colors(),
+    border: ButtonBorder = ButtonDefaults.border(),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val buttonInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
+    CenteredButton(
+        onClick = onClick,
+        modifier = modifier.mouseClickable(
+            onClick = onClick,
+            enabled = enabled,
+            interactionSource = buttonInteractionSource,
+        ),
+        enabled = enabled,
+        scale = scale,
+        glow = glow,
+        shape = shape,
+        colors = colors,
+        border = border,
+        contentPadding = contentPadding,
+        interactionSource = buttonInteractionSource,
         content = content,
     )
 }
@@ -155,12 +205,15 @@ fun TvIconButton(
         focusedContainerColor = AppColors.SurfaceEmphasis,
         focusedContentColor = AppColors.TextPrimary,
     ),
-    border: ButtonBorder = if (LocalBrowseVisuals.current) IconButtonDefaults.border(
-        focusedBorder = Border(BorderStroke(2.dp, BrowseColors.Focus), shape = BrowseShapes.Control)
-    ) else IconButtonDefaults.border(),
+    border: ButtonBorder = if (LocalBrowseVisuals.current) {
+        // No shape: the ring sits on the button's edge and takes the button's own shape, round ones included.
+        val focusRing = Border(BorderStroke(2.dp, BrowseColors.Focus))
+        IconButtonDefaults.border(focusedBorder = focusRing, pressedBorder = pressedBorderFor(focusRing))
+    } else IconButtonDefaults.border(),
     content: @Composable BoxScope.() -> Unit,
 ) {
     val activationTracker = remember { RemoteKeyActivationTracker() }
+    val buttonInteractionSource = interactionSource ?: remember { MutableInteractionSource() }
     IconButton(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -176,11 +229,17 @@ fun TvIconButton(
                     onClick = onClick
                 )
             )
-            .mouseClickable(onClick = onClick, enabled = enabled),
+            .mouseClickable(
+                onClick = onClick,
+                enabled = enabled,
+                // Ignored by the TV pointer path; under touch it makes the icon button's long-press reachable.
+                onLongClick = onLongClick,
+                interactionSource = buttonInteractionSource,
+            ),
         enabled = enabled,
         scale = scale,
         glow = glow,
-        interactionSource = interactionSource,
+        interactionSource = buttonInteractionSource,
         shape = shape,
         colors = colors,
         border = border,

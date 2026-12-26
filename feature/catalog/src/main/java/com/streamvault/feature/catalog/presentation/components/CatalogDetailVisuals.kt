@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -45,15 +48,20 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.feature.catalog.R
 
 private val detailPanelShape = RoundedCornerShape(20.dp)
 private val detailControlShape = RoundedCornerShape(11.dp)
+
+/** Minimum touch target for phone layouts (AGENTS.md rule 20). */
+internal val DetailMinTouchTarget = 48.dp
 
 @Composable
 fun DetailInfoPanel(
@@ -110,11 +118,13 @@ fun DetailActionButton(
     primary: Boolean = false,
     enabled: Boolean = true,
     icon: ImageVector? = if (primary) Icons.Default.PlayArrow else null,
-    compact: Boolean = false
+    compact: Boolean = false,
+    maxLines: Int = Int.MAX_VALUE
 ) {
+    val spacing = LocalAppSpacing.current
     TvButton(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = DetailMinTouchTarget),
         enabled = enabled,
         shape = ButtonDefaults.shape(shape = detailControlShape),
         // A focused primary stays filled brand; the ring and scale carry focus.
@@ -131,20 +141,63 @@ fun DetailActionButton(
         border = focusRingButtonBorder(detailControlShape),
         scale = ButtonDefaults.scale(focusedScale = BrowseFocusSpec.FocusedScale),
         contentPadding = PaddingValues(
-            horizontal = if (compact) 12.dp else 18.dp,
-            vertical = if (compact) 8.dp else 11.dp
+            horizontal = if (compact) spacing.sm else spacing.md,
+            vertical = if (compact) spacing.xs else spacing.sm
         )
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(spacing.xs))
         }
+        // 14sp: the smallest size allowed for text read on TV (rule 20).
         Text(
             label,
-            style = if (compact) MaterialTheme.typography.labelMedium
-            else MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+/**
+ * "Also on": one secondary chip per other provider of the active combined source that holds this title.
+ * Renders nothing when [copies] is empty. Chips are secondary [DetailActionButton]s (no stroke at rest,
+ * focus ring on focus), so the row adds no primary action.
+ */
+@Composable
+fun DetailAlsoOnRow(
+    copies: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
+    modifier: Modifier = Modifier,
+    edgeGutterStart: Dp = 0.dp,
+    edgeGutterEnd: Dp = 0.dp
+) {
+    if (copies.isEmpty()) return
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)
+    ) {
+        Text(
+            text = stringResource(R.string.movie_detail_also_on),
+            style = MaterialTheme.typography.titleMedium,
+            color = AppColors.TextPrimary
+        )
+        FocusSafeLazyRow(
+            horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
+            edgeGutterStart = edgeGutterStart,
+            edgeGutterEnd = edgeGutterEnd
+        ) {
+            items(copies, key = { it.providerId }) { copy ->
+                val description = stringResource(R.string.movie_detail_also_on_open, copy.providerName)
+                DetailActionButton(
+                    label = copy.providerName,
+                    onClick = { onOpenCopy(copy) },
+                    modifier = Modifier.semantics { contentDescription = description },
+                    maxLines = 1
+                )
+            }
+        }
     }
 }
 
@@ -254,12 +307,15 @@ fun DetailVariantButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val spacing = LocalAppSpacing.current
     TvButton(
         onClick = onClick,
-        modifier = modifier.semantics {
-            role = Role.RadioButton
-            this.selected = selected
-        },
+        modifier = modifier
+            .heightIn(min = DetailMinTouchTarget)
+            .semantics {
+                role = Role.RadioButton
+                this.selected = selected
+            },
         shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
         colors = ButtonDefaults.colors(
             containerColor = if (selected) AppColors.SelectedContainer else AppColors.ControlContainer,
@@ -272,6 +328,7 @@ fun DetailVariantButton(
         if (selected) SelectedChipCheck()
         Text(
             text = label,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis

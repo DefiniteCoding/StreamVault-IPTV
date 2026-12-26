@@ -1,7 +1,6 @@
 package com.streamvault.feature.provider.setup
 
 import com.streamvault.core.ui.design.BrowseShapes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +15,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.Surface as TvSurface
 import androidx.tv.material3.SurfaceDefaults
 import com.streamvault.feature.provider.R
@@ -26,7 +24,7 @@ import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.provider.pairing.ProviderQrPairingState
 import com.streamvault.core.ui.design.browse.SurfaceElevated
-import com.streamvault.core.ui.design.browse.SurfaceHighlight
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.domain.model.ChannelLogoSourcePolicy
 import com.streamvault.domain.model.GuideSourcePolicy
 import com.streamvault.domain.model.ProviderEpgSyncMode
@@ -34,7 +32,6 @@ import com.streamvault.domain.model.ProviderXtreamLiveSyncMode
 import com.streamvault.domain.model.StalkerAuthMode
 import com.streamvault.domain.model.StalkerCatalogMode
 import com.streamvault.domain.model.StalkerCatalogLoadOrder
-import com.streamvault.domain.model.StalkerProtocolPreference
 
 @Composable
 internal fun ProviderFormContent(
@@ -109,12 +106,15 @@ internal fun ProviderFormContent(
     onSelectEpgSyncMode: (ProviderEpgSyncMode) -> Unit,
     onSelectStalkerCatalogMode: (StalkerCatalogMode) -> Unit,
     onSelectStalkerCatalogLoadOrder: (StalkerCatalogLoadOrder) -> Unit = {},
-    onSelectStalkerProtocolPreference: (StalkerProtocolPreference) -> Unit,
     onSelectStalkerProfile: (String) -> Unit,
     onSelectXtreamLiveSyncMode: (ProviderXtreamLiveSyncMode) -> Unit,
     onSelectGuideSourcePolicy: (GuideSourcePolicy) -> Unit,
     onSelectChannelLogoSourcePolicy: (ChannelLogoSourcePolicy) -> Unit,
-    modifier: Modifier = Modifier
+    onSetContentSwitch: (ContentSwitch, Boolean) -> Unit = { _, _ -> },
+    modifier: Modifier = Modifier,
+    // True only from the phone layout: renders the unframed phone body (no phone-pairing card, no inline primary
+    // button, the keyboard inset handled by the screen) instead of the panel below. Never true on TV or wide windows.
+    phoneLayout: Boolean = false
 ) {
     val scrollState = rememberScrollState()
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -172,17 +172,46 @@ internal fun ProviderFormContent(
         stalkerRequestRules = stalkerRequestRules,
         onAddStalkerRequestRule = onAddStalkerRequestRule,
         onUpdateStalkerRequestRule = onUpdateStalkerRequestRule,
-        onRemoveStalkerRequestRule = onRemoveStalkerRequestRule
+        onRemoveStalkerRequestRule = onRemoveStalkerRequestRule,
+        onSetContentSwitch = onSetContentSwitch
     )
+
+    if (phoneLayout) {
+        ProviderFormPhoneBody(
+            sourceType = sourceType,
+            isTelevisionDevice = isTelevisionDevice,
+            firstFieldFocusRequester = firstFieldFocusRequester,
+            uiState = uiState,
+            name = name,
+            onNameChange = onNameChange,
+            serverUrl = serverUrl,
+            onServerUrlChange = onServerUrlChange,
+            username = username,
+            onUsernameChange = onUsernameChange,
+            password = password,
+            onPasswordChange = onPasswordChange,
+            m3uUrl = m3uUrl,
+            onM3uUrlChange = onM3uUrlChange,
+            stalkerMacAddress = stalkerMacAddress,
+            onStalkerMacAddressChange = onStalkerMacAddressChange,
+            stalkerAuthMode = stalkerAuthMode,
+            fileImportError = fileImportError,
+            onFilePick = onFilePick,
+            onRepairStalker = onRepairStalker,
+            quickConnectCode = quickConnectCode,
+            onQuickConnectRequest = onQuickConnectRequest,
+            onSelectStalkerProfile = onSelectStalkerProfile,
+            options = advancedOptions,
+            modifier = modifier
+        )
+        return
+    }
 
     TvSurface(
         modifier = modifier,
         shape = BrowseShapes.Panel,
-        border = Border(
-            border = BorderStroke(1.dp, SurfaceHighlight),
-            shape = BrowseShapes.Panel
-        ),
-        colors = SurfaceDefaults.colors(containerColor = SurfaceElevated.copy(alpha = 0.95f))
+        // Panel sits on `surface` so the filled `surfaceElevated` inputs stand out; no stroke.
+        colors = SurfaceDefaults.colors(containerColor = BrowseColors.Surface)
     ) {
         // Scroll a focused field clear of the fade so the fade never covers the field being edited.
         ProvideClearOfFadeBringIntoView(MoreContentFadeHeight) {
@@ -208,7 +237,7 @@ internal fun ProviderFormContent(
                         onStop = onStopPhonePairing
                     )
                 }
-                HorizontalDivider(color = SurfaceHighlight.copy(alpha = 0.6f))
+                HorizontalDivider(color = BrowseColors.SurfaceAccent)
 
                 when (sourceType) {
                     SourceType.XTREAM -> XtreamProviderForm(
@@ -234,7 +263,6 @@ internal fun ProviderFormContent(
                         options = advancedOptions,
                         onLogin = onLoginStalker,
                         onRepair = onRepairStalker,
-                        onSelectProtocol = onSelectStalkerProtocolPreference,
                         onSelectProfile = onSelectStalkerProfile
                     )
                     SourceType.M3U_URL -> M3uProviderForm(

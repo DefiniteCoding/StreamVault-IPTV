@@ -1,11 +1,9 @@
 package com.streamvault.feature.catalog.presentation.movies
 
 import com.streamvault.core.ui.design.BrowseShapes
-import android.content.Intent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,15 +49,19 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.feature.catalog.presentation.catalogMessageText
 import com.streamvault.feature.catalog.presentation.components.ExternalRatingsStrip
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
+import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailInfoPanel
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
@@ -70,7 +72,8 @@ import com.streamvault.feature.catalog.presentation.components.TraktRatingDialog
 import com.streamvault.feature.catalog.presentation.components.TraktCustomListActionButton
 import com.streamvault.feature.catalog.presentation.time.formatPositionMs
 import com.streamvault.core.ui.design.MoreContentFadeHeight
-import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
+import com.streamvault.core.ui.design.fadeToBackdropVertically
+import com.streamvault.core.ui.design.rememberHeroPageFadeBackdrop
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.components.shell.ContentMetadataStrip
@@ -82,7 +85,12 @@ import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.ComfortZoneScrollOnFocus
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.focusRequester
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -90,6 +98,7 @@ import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.domain.model.ExternalRatings
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.VodCopy
 import com.streamvault.domain.model.VodMovieVariant
 import com.streamvault.domain.trakt.TraktCustomListItem
 import com.streamvault.domain.trakt.TraktCustomListItemIdentity
@@ -123,6 +132,17 @@ fun MovieDetailScreen(
                 ).show()
             }
         }
+    }
+
+    if (currentAppLayout().isPhone && (uiState.isLoading || movie == null)) {
+        MovieDetailPhoneStatus(
+            isLoading = uiState.isLoading,
+            errorMessage = uiState.error
+                ?: uiState.errorResId?.let { stringResource(it) }
+                ?: stringResource(R.string.movie_not_found),
+            onBack = onBack
+        )
+        return
     }
 
     when {
@@ -162,6 +182,7 @@ fun MovieDetailScreen(
                 externalRatings = uiState.externalRatings,
                 isLoadingExternalRatings = uiState.isLoadingExternalRatings,
                 relatedContent = uiState.relatedContent,
+                alsoOn = uiState.alsoOn,
                 traktWatchlistConnected = uiState.traktWatchlistConnected,
                 traktWatchlistLoaded = uiState.traktWatchlistLoaded,
                 traktWatchlisted = uiState.traktWatchlisted,
@@ -184,6 +205,10 @@ fun MovieDetailScreen(
                 onToggleFavorite = viewModel::toggleFavorite,
                 onSelectVariant = viewModel::selectMovieVariant,
                 onRelatedClick = onOpenRelatedMovie,
+                // A copy opens like any other movie: its detail page resolves the provider from the row id.
+                onOpenCopy = { copy ->
+                    onOpenRelatedMovie(Movie(id = copy.contentId, name = movie.name, providerId = copy.providerId))
+                },
                 onBack = onBack,
                 viewModel = viewModel
             )
@@ -202,6 +227,7 @@ fun MovieDetailScreen(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun MovieDetailContent(
     movie: Movie,
@@ -211,6 +237,7 @@ private fun MovieDetailContent(
     externalRatings: ExternalRatings,
     isLoadingExternalRatings: Boolean,
     relatedContent: List<Movie>,
+    alsoOn: List<VodCopy>,
     traktWatchlistConnected: Boolean,
     traktWatchlistLoaded: Boolean,
     traktWatchlisted: Boolean,
@@ -226,9 +253,38 @@ private fun MovieDetailContent(
     onToggleFavorite: () -> Unit,
     onSelectVariant: (Long) -> Unit,
     onRelatedClick: (Movie) -> Unit,
+    onOpenCopy: (VodCopy) -> Unit,
     onBack: () -> Unit,
     viewModel: MovieDetailViewModel
 ) {
+    if (currentAppLayout().isPhone) {
+        MovieDetailPhone(
+            movie = movie,
+            hasResume = hasResume,
+            resumePositionMs = resumePositionMs,
+            isCasting = isCasting,
+            externalRatings = externalRatings,
+            isLoadingExternalRatings = isLoadingExternalRatings,
+            relatedContent = relatedContent,
+            traktWatchlistConnected = traktWatchlistConnected,
+            traktWatchlistLoaded = traktWatchlistLoaded,
+            traktWatchlisted = traktWatchlisted,
+            traktWatchlistBusy = traktWatchlistBusy,
+            traktUserRating = traktUserRating,
+            traktRatingBusy = traktRatingBusy,
+            onToggleTraktWatchlist = onToggleTraktWatchlist,
+            onRateOnTrakt = onRateOnTrakt,
+            onPlay = onPlay,
+            onCopyUrl = onCopyUrl,
+            onDownload = onDownload,
+            onCast = onCast,
+            onToggleFavorite = onToggleFavorite,
+            onSelectVariant = onSelectVariant,
+            onRelatedClick = onRelatedClick,
+            onBack = onBack
+        )
+        return
+    }
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -286,9 +342,11 @@ private fun MovieDetailContent(
         ComfortZoneScrollOnFocus {
             // ComfortZoneScrollOnFocus keeps the focused row far from both edges, well clear of the 32dp fade, so
             // the fade is applied directly instead of through FocusSafeLazyColumn (whose spec would replace it).
+            // Painted strips, not the offscreen mask: the mask re-renders the whole page each frame (+6 ms GPU p50 on the TCL TV).
+            val fadeBackdropAt = rememberHeroPageFadeBackdrop()
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().fadeWhenMoreContentVertically(listState, MoreContentFadeHeight),
+                modifier = Modifier.fillMaxSize().fadeToBackdropVertically(listState, MoreContentFadeHeight, fadeBackdropAt),
                 contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
@@ -314,7 +372,6 @@ private fun MovieDetailContent(
                                     hasResume = hasResume,
                                     resumePositionMs = resumePositionMs,
                                     isCasting = isCasting,
-                                    showCopyUrlAndCast = !isTelevisionDevice,
                                     externalRatings = externalRatings,
                                     isLoadingExternalRatings = isLoadingExternalRatings,
                                     onPlay = onPlay,
@@ -327,14 +384,10 @@ private fun MovieDetailContent(
                                     onCast = onCast,
                                     onToggleFavorite = onToggleFavorite,
                                     onSelectVariant = onSelectVariant,
+                                    alsoOn = alsoOn,
+                                    onOpenCopy = onOpenCopy,
                                     playButtonModifier = playButtonModifier,
-                                    onPlayTrailer = {
-                                        resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
-                                            runCatching {
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)))
-                                            }
-                                        }
-                                    }
+                                    onPlayTrailer = { openTrailer(context, movie.youtubeTrailer) }
                                 )
                             }
                         } else {
@@ -349,7 +402,6 @@ private fun MovieDetailContent(
                                     hasResume = hasResume,
                                     resumePositionMs = resumePositionMs,
                                     isCasting = isCasting,
-                                    showCopyUrlAndCast = !isTelevisionDevice,
                                     externalRatings = externalRatings,
                                     isLoadingExternalRatings = isLoadingExternalRatings,
                                     onPlay = onPlay,
@@ -362,14 +414,10 @@ private fun MovieDetailContent(
                                     onCast = onCast,
                                     onToggleFavorite = onToggleFavorite,
                                     onSelectVariant = onSelectVariant,
+                                    alsoOn = alsoOn,
+                                    onOpenCopy = onOpenCopy,
                                     playButtonModifier = playButtonModifier,
-                                    onPlayTrailer = {
-                                        resolveTrailerUrl(movie.youtubeTrailer)?.let { trailerUrl ->
-                                            runCatching {
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(trailerUrl)))
-                                            }
-                                        }
-                                    },
+                                    onPlayTrailer = { openTrailer(context, movie.youtubeTrailer) },
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -379,32 +427,50 @@ private fun MovieDetailContent(
 
                 if (movie.tmdbId?.let { it > 0L } == true) {
                     item {
-                        FocusSafeLazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            edgeGutterStart = screenGutter,
-                            edgeGutterEnd = screenGutter
+                        // Left and Right stop at the row ends: without this, Right from the last Trakt button
+                        // jumped up to Resume. The restorer sits on the inner row so the group's exit still
+                        // runs for Up and Down.
+                        Box(
+                            modifier = Modifier
+                                .focusProperties {
+                                    exit = { direction ->
+                                        if (direction == FocusDirection.Left || direction == FocusDirection.Right) {
+                                            FocusRequester.Cancel
+                                        } else {
+                                            FocusRequester.Default
+                                        }
+                                    }
+                                }
+                                .focusGroup()
                         ) {
-                            item {
-                                TraktWatchlistActionButton(
-                                    hasIdentity = true,
-                                    connected = traktWatchlistConnected,
-                                    loaded = traktWatchlistLoaded,
-                                    watchlisted = traktWatchlisted,
-                                    busy = traktWatchlistBusy,
-                                    onClick = onToggleTraktWatchlist,
-                                )
+                            FocusSafeLazyRow(
+                                modifier = Modifier.focusRestorer(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                edgeGutterStart = screenGutter,
+                                edgeGutterEnd = screenGutter
+                            ) {
+                                item {
+                                    TraktWatchlistActionButton(
+                                        hasIdentity = true,
+                                        connected = traktWatchlistConnected,
+                                        loaded = traktWatchlistLoaded,
+                                        watchlisted = traktWatchlisted,
+                                        busy = traktWatchlistBusy,
+                                        onClick = onToggleTraktWatchlist,
+                                    )
+                                }
+                                item {
+                                    TraktRatingActionButton(
+                                        hasIdentity = true,
+                                        connected = traktWatchlistConnected,
+                                        busy = traktRatingBusy,
+                                        rating = traktUserRating,
+                                        onClick = onRateOnTrakt,
+                                    )
+                                }
+                                item { TraktCustomListActionButton(movie.traktCustomListItem()) }
                             }
-                            item {
-                                TraktRatingActionButton(
-                                    hasIdentity = true,
-                                    connected = traktWatchlistConnected,
-                                    busy = traktRatingBusy,
-                                    rating = traktUserRating,
-                                    onClick = onRateOnTrakt,
-                                )
-                            }
-                            item { TraktCustomListActionButton(movie.traktCustomListItem()) }
                         }
                     }
                 }
@@ -467,7 +533,7 @@ private fun MovieDetailContent(
     }
 }
 
-private fun Movie.traktCustomListItem(): TraktCustomListItem? {
+internal fun Movie.traktCustomListItem(): TraktCustomListItem? {
     val showTmdbId = tmdbId?.takeIf { it > 0L } ?: return null
     return TraktCustomListItem(
         identity = TraktCustomListItemIdentity(TraktCustomListItemType.MOVIE, showTmdbId),
@@ -504,7 +570,6 @@ private fun MovieDetailHeroText(
     hasResume: Boolean,
     resumePositionMs: Long,
     isCasting: Boolean,
-    showCopyUrlAndCast: Boolean,
     externalRatings: ExternalRatings,
     isLoadingExternalRatings: Boolean,
     onPlay: () -> Unit,
@@ -513,6 +578,8 @@ private fun MovieDetailHeroText(
     onCast: () -> Unit,
     onToggleFavorite: () -> Unit,
     onSelectVariant: (Long) -> Unit,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     onPlayTrailer: () -> Unit,
     modifier: Modifier = Modifier,
     playButtonModifier: Modifier = Modifier,
@@ -520,6 +587,7 @@ private fun MovieDetailHeroText(
     edgeGutterEnd: Dp = 0.dp
 ) {
     val hasTrailer = !movie.youtubeTrailer.isNullOrBlank()
+    val castAvailable = LocalCastAvailable.current
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -568,7 +636,15 @@ private fun MovieDetailHeroText(
             edgeGutterEnd = edgeGutterEnd
         )
 
+        DetailAlsoOnRow(
+            copies = alsoOn,
+            onOpenCopy = onOpenCopy,
+            edgeGutterStart = edgeGutterStart,
+            edgeGutterEnd = edgeGutterEnd
+        )
+
         FocusSafeLazyRow(
+            modifier = Modifier.focusRestorer(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
             edgeGutterStart = edgeGutterStart,
@@ -584,11 +660,9 @@ private fun MovieDetailHeroText(
                 modifier = playButtonModifier,
                 primary = true
             ) }
-            if (showCopyUrlAndCast) {
-                item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
-            }
+            item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
             item { DetailActionButton(stringResource(R.string.download_button_label), onDownload) }
-            if (showCopyUrlAndCast) {
+            if (castAvailable) {
                 item { DetailActionButton(
                     stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
                     onCast, enabled = !isCasting
@@ -612,7 +686,7 @@ private fun MovieDetailHeroText(
 }
 
 @Composable
-private fun MovieVersionSelector(
+internal fun MovieVersionSelector(
     variants: List<VodMovieVariant>,
     selectedVariantId: Long,
     onSelectVariant: (Long) -> Unit,
@@ -660,17 +734,6 @@ internal fun copyStreamUrlToClipboard(context: android.content.Context, url: Str
     (context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
         ?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.stream_url_clip_label), url))
     Toast.makeText(context, context.getString(R.string.stream_url_copied), Toast.LENGTH_SHORT).show()
-}
-
-private fun resolveTrailerUrl(rawTrailer: String?): String? {
-    val trailer = rawTrailer?.trim().orEmpty()
-    if (trailer.isBlank()) return null
-    return when {
-        trailer.startsWith("http://", ignoreCase = true) || trailer.startsWith("https://", ignoreCase = true) -> trailer
-        trailer.startsWith("youtu.be/", ignoreCase = true) -> "https://$trailer"
-        trailer.startsWith("www.youtube.com/", ignoreCase = true) || trailer.startsWith("youtube.com/", ignoreCase = true) -> "https://$trailer"
-        else -> "https://www.youtube.com/watch?v=$trailer"
-    }
 }
 
 @Composable

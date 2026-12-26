@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.ui.Alignment
+import com.streamvault.core.ui.layout.currentAppLayout
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,6 +51,7 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.FocusSpec
@@ -54,7 +59,7 @@ import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnBackground
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.core.ui.theme.SurfaceHighlight
@@ -76,7 +81,7 @@ fun SettingsOverviewStat(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = OnSurfaceDim
+            color = TextSecondary
         )
         Text(
             text = value,
@@ -102,6 +107,8 @@ fun CompactSettingsActionChip(
     tone: SettingsChipTone = SettingsChipTone.Tinted,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Shown in place of [label], which then only names the chip for screen readers. */
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
 ) {
     val colors = when (tone) {
         SettingsChipTone.Primary -> ClickableSurfaceDefaults.colors(
@@ -133,10 +140,11 @@ fun CompactSettingsActionChip(
         SettingsChipTone.Tinted -> accent.copy(alpha = if (enabled) 1f else 0.42f)
         else -> Color.Unspecified
     }
+    val phone = currentAppLayout().isPhone
     TvClickableSurface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier,
+        modifier = if (phone) modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) else modifier,
         shape = ClickableSurfaceDefaults.shape(SettingsDetailShapes.Control),
         colors = colors,
         border = if (tone == SettingsChipTone.Tinted) {
@@ -157,12 +165,29 @@ fun CompactSettingsActionChip(
             focusedScale = if (tone == SettingsChipTone.Tinted) 1f else FocusSpec.FocusedScale
         )
     ) {
-        Text(
-            text = label,
-            color = labelColor,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-        )
+        val content: @Composable (Modifier) -> Unit = { contentModifier ->
+            if (icon != null) {
+                androidx.tv.material3.Icon(icon, contentDescription = label, modifier = contentModifier.size(20.dp))
+            } else {
+                Text(
+                    text = label,
+                    color = labelColor,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = contentModifier
+                )
+            }
+        }
+        if (phone) {
+            // The surface does not hand its minimum size to its content, so the label is centred in a box that has it.
+            Box(
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                content(Modifier)
+            }
+        } else {
+            content(Modifier.padding(horizontal = 14.dp, vertical = if (icon != null) 7.dp else 10.dp))
+        }
     }
 }
 
@@ -244,7 +269,7 @@ fun EpgSourceTextField(
         if (!isTelevisionDevice || !acceptsInput || !pendingInputActivation) {
             return@LaunchedEffect
         }
-        inputFocusRequester.requestFocus()
+        inputFocusRequester.requestFocusSafely()
         keyboardController?.show()
         requestBringIntoView(120)
         pendingInputActivation = false
@@ -279,11 +304,10 @@ fun EpgSourceTextField(
             containerColor = settingsColors.searchSurface,
             focusedContainerColor = settingsColors.searchFocusedSurface,
         ),
+        // Inputs are told apart at rest by the filled surfaceElevated container, not an outline;
+        // the focus ring is the only stroke (AGENTS.md rule 14).
         border = ClickableSurfaceDefaults.border(
-            border = Border(
-                BorderStroke(1.dp, settingsColors.divider),
-                shape = SettingsDetailShapes.Control,
-            ),
+            border = Border.None,
             focusedBorder = Border(
                 BorderStroke(SettingsDesignTokens.focusStroke, settingsColors.focusOutline),
                 shape = SettingsDetailShapes.Control,
@@ -297,9 +321,19 @@ fun EpgSourceTextField(
             .bringIntoViewRequester(bringIntoViewRequester)
             .onFocusChanged { hasContainerFocus = it.isFocused }
     ) {
-        Box(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Box(
+            // The text sits in the middle of the 56dp field; a field with several lines starts at its top.
+            modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+            contentAlignment = if (singleLine || currentAppLayout().isPhone) Alignment.CenterStart else Alignment.TopStart
+        ) {
             if (value.isEmpty()) {
-                Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = settingsColors.searchPlaceholder)
+                Text(
+                    placeholder,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = settingsColors.searchPlaceholder,
+                    maxLines = maxLines,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
             }
             BasicTextField(
                 value = fieldValue,

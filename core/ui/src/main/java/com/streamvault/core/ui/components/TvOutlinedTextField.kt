@@ -24,6 +24,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.streamvault.core.ui.design.requestFocusSafely
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import com.streamvault.core.ui.design.AppPalette
@@ -54,6 +55,7 @@ fun TvOutlinedTextField(
     textStyle: TextStyle = LocalTextStyle.current,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     isError: Boolean = false,
+    autoActivate: Boolean = false,
     colors: @Composable (containerFocused: Boolean) -> TextFieldColors,
 ) {
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -76,11 +78,19 @@ fun TvOutlinedTextField(
         }
     }
 
-    LaunchedEffect(isTelevisionDevice, enabled, pendingInputActivation) {
-        if (!isTelevisionDevice || !enabled || !pendingInputActivation) return@LaunchedEffect
-        inputFocusRequester.requestFocus()
+    LaunchedEffect(enabled, pendingInputActivation) {
+        if (!enabled || !pendingInputActivation) return@LaunchedEffect
+        inputFocusRequester.requestFocusSafely()
         keyboardController?.show()
         pendingInputActivation = false
+    }
+
+    // Dialogs ask for the field to open ready to type: take input focus and show the keyboard once.
+    LaunchedEffect(autoActivate) {
+        if (autoActivate && enabled) {
+            acceptsInput = true
+            pendingInputActivation = true
+        }
     }
 
     BackHandler(enabled = isTelevisionDevice && enabled && acceptsInput) {

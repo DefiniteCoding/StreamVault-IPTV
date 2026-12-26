@@ -48,12 +48,14 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.core.ui.components.shell.StatusPill
 import com.streamvault.core.ui.layout.AdaptiveRow
 import com.streamvault.core.ui.layout.isPortraitLayout
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.feature.playback.player.rememberSupportsPictureInPicture
 import com.streamvault.core.ui.design.BrowseColors as AppColors
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.domain.playback.archivePlaybackCapability
@@ -127,7 +129,11 @@ fun ChannelInfoOverlay(
     resolutionLabel: String? = null,
     showBackButton: Boolean = false,
     onBackToMenu: () -> Unit = {},
-    isTelevision: Boolean = rememberIsTelevisionDevice()
+    isTelevision: Boolean = rememberIsTelevisionDevice(),
+    isSingleStream: Boolean = false,
+    singleStreamLabel: String? = null,
+    /** Opens the "Add to playlist" dialog for a single stream; null when the app supplies no save handler. */
+    onAddToPlaylist: (() -> Unit)? = null
 ) {
     val appTimeFormat = LocalUiTimeFormat.current
     val timeFormat = remember(appTimeFormat) { appTimeFormat.createTimeFormat() }
@@ -149,12 +155,14 @@ fun ChannelInfoOverlay(
         qualityOptionCount = qualityOptionCount,
         audioVideoSyncEnabled = audioVideoSyncEnabled,
         isCastConnected = isCastConnected,
-        pictureInPictureAvailable = !isTelevision,
-        castAvailable = !isTelevision,
+        pictureInPictureAvailable = rememberSupportsPictureInPicture(),
+        castAvailable = LocalCastAvailable.current,
         lastVisitedCategoryName = lastVisitedCategoryName,
         recordingStatus = currentRecordingStatus,
         canRestartProgram = canRestartProgram,
-        canBrowseArchive = canBrowseArchive
+        canBrowseArchive = canBrowseArchive,
+        isSingleStream = isSingleStream,
+        canSaveSingleStream = onAddToPlaylist != null
     )
     val rowActions = channelInfoRowActions(actionInputs)
     val moreItems = channelInfoMoreItems(actionInputs)
@@ -218,6 +226,7 @@ fun ChannelInfoOverlay(
             displayChannelNumber = displayChannelNumber,
             currentProgram = currentProgram,
             nextProgram = nextProgram,
+            singleStreamLabel = singleStreamLabel,
             actionInputs = actionInputs,
             expandedPanel = expandedPanel,
             onExpandedPanelChange = { expandedPanel = it },
@@ -261,8 +270,10 @@ fun ChannelInfoOverlay(
                 onOpenVariants = onOpenVariants,
                 onOpenStreamFormats = onOpenStreamFormats,
                 onOpenAudioVideoSync = onOpenAudioVideoSync,
+                onEnterPictureInPicture = onEnterPictureInPicture,
                 onCast = onCast,
-                onStopCasting = onStopCasting
+                onStopCasting = onStopCasting,
+                onAddToPlaylist = { onAddToPlaylist?.invoke() }
             )
         )
         return
@@ -336,9 +347,9 @@ fun ChannelInfoOverlay(
                                     containerColor = AppColors.BrandMuted
                                 )
                             }
-                            if (currentChannel != null) {
+                            if (currentChannel != null || singleStreamLabel != null) {
                                 Text(
-                                    text = currentChannel.name,
+                                    text = currentChannel?.name ?: singleStreamLabel.orEmpty(),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = AppColors.TextPrimary,
                                     fontWeight = FontWeight.Bold,

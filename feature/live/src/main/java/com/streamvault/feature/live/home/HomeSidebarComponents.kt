@@ -1,8 +1,9 @@
 package com.streamvault.feature.live.home
 
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.components.shell.BadgeScrimAlpha
 import com.streamvault.core.ui.design.secondarySurfaceColors
-import com.streamvault.core.ui.design.BrowseFocusSpec
+import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
@@ -339,8 +340,8 @@ fun CategoryItem(
         onLongClick = onLongClick,
         modifier = Modifier
             .fillMaxWidth()
-            // Inset by the ring width so the focus ring is not clipped by the list bounds.
-            .padding(horizontal = BrowseFocusSpec.SelectableRingWidth, vertical = 2.dp)
+            // The panel clips at its edge, so the row leaves room there for the ring and its gap.
+            .padding(horizontal = FocusOverflowPadding, vertical = 2.dp)
             .focusRequester(focusRequester)
             .onFocusChanged {
                 isFocused = it.isFocused
@@ -362,7 +363,7 @@ fun CategoryItem(
         border = selectableFocusBorder(BrowseShapes.Control)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = spacing.xs, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -372,14 +373,18 @@ fun CategoryItem(
                     modifier = Modifier.padding(end = 8.dp)
                 )
             }
-            LiveFocusedMarqueeText(
-                text = category.localizedName(),
-                isFocused = isFocused,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                fontWeight = if (isSelected) FontWeight.SemiBold else null,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                LiveFocusedMarqueeText(
+                    text = category.localizedName(),
+                    isFocused = isFocused,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else null
+                )
+                category.providerLabel?.let { provider ->
+                    CategoryProviderLine(provider = provider, isSelected = isSelected, isFocused = isFocused)
+                }
+            }
 
             Text(
                 text = category.count.toString(),

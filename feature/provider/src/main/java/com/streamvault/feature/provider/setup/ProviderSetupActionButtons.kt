@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -14,13 +13,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
-import androidx.tv.material3.ClickableSurfaceDefaults
-import androidx.tv.material3.Glow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors
@@ -31,7 +24,18 @@ import com.streamvault.core.ui.design.BrowseFocusSpec
 import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.core.ui.design.browse.TextPrimary
+import androidx.compose.foundation.layout.height
+import com.streamvault.core.ui.layout.currentAppLayout
+import androidx.compose.ui.Alignment
+import androidx.tv.material3.Border
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Glow
+import androidx.compose.ui.unit.dp
 
+/**
+ * The one primary action of a setup form (Login, Add, Save, Connect): filled brand container.
+ * Every other action on the screen uses [SmallActionButton] (secondary).
+ */
 @Composable
 internal fun ActionButton(
     text: String,
@@ -47,6 +51,7 @@ internal fun ActionButton(
     )
 }
 
+/** Secondary action: filled surfaceElevated container, textPrimary label, no stroke at rest. */
 @Composable
 internal fun SmallActionButton(
     text: String,
@@ -78,7 +83,8 @@ private fun ProviderActionButton(
         enabled = !isLoading,
         modifier = androidx.compose.ui.Modifier
             .fillMaxWidth()
-            .height(height),
+            // Phone: the 40dp secondary button grows to the 48dp touch target.
+            .height(if (currentAppLayout().isPhone) maxOf(height, 48.dp) else height),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = when {

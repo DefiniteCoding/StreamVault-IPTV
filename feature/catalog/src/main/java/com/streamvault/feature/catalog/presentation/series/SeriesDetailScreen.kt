@@ -9,7 +9,8 @@ import com.streamvault.core.ui.design.MoreContentFadeHeight
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.enterOnActiveItem
 import com.streamvault.core.ui.design.exitToActiveRows
-import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
+import com.streamvault.core.ui.design.fadeToBackdropVertically
+import com.streamvault.core.ui.design.rememberHeroPageFadeBackdrop
 import com.streamvault.core.ui.design.initialFocusTarget
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import android.content.ClipData
@@ -67,10 +68,18 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.tv.material3.Button
 import androidx.tv.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.layout.heightIn
+import com.streamvault.core.ui.design.BrowseFocusSpec
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.api.CatalogPlatformHost
 import com.streamvault.feature.catalog.api.CatalogUiEvent
@@ -80,6 +89,7 @@ import com.streamvault.feature.catalog.presentation.components.EpisodeCardWidth
 import com.streamvault.feature.catalog.presentation.components.DetailActionButton
 import com.streamvault.feature.catalog.presentation.components.DetailBackButton
 import com.streamvault.feature.catalog.presentation.components.DetailFavoriteButton
+import com.streamvault.feature.catalog.presentation.components.openTrailer
 import com.streamvault.feature.catalog.presentation.components.DetailVariantButton
 import com.streamvault.feature.catalog.presentation.components.vodVersionLabels
 import com.streamvault.feature.catalog.presentation.components.DetailSectionHeading
@@ -110,6 +120,8 @@ import com.streamvault.domain.trakt.TraktCustomListItemIdentity
 import com.streamvault.domain.trakt.TraktCustomListItemType
 import com.streamvault.core.ui.localization.seasonDisplayName
 import com.streamvault.domain.model.Result
+import com.streamvault.domain.model.VodCopy
+import com.streamvault.feature.catalog.presentation.components.DetailAlsoOnRow
 import kotlinx.coroutines.launch
 
 @Composable
@@ -118,6 +130,7 @@ fun SeriesDetailScreen(
     onResumeClick: ((Episode) -> Unit)? = null,
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSeriesCopy: (Series) -> Unit = {},
     platformHost: CatalogPlatformHost? = null,
     viewModel: SeriesDetailViewModel = hiltViewModel()
 ) {
@@ -137,6 +150,22 @@ fun SeriesDetailScreen(
                 ).show()
             }
         }
+    }
+
+    if (currentAppLayout().isPhone && series == null) {
+        SeriesDetailPhoneStatus(
+            isLoading = uiState.isLoading,
+            errorMessage = when {
+                uiState.detailsUnavailable -> stringResource(R.string.series_episodes_load_failed)
+                else -> uiState.error
+                    ?: uiState.errorResId?.let { stringResource(it) }
+                    ?: stringResource(R.string.series_not_found)
+            },
+            variants = uiState.availableVariants,
+            onSelectVariant = viewModel::selectSeriesVariant,
+            onBack = onBack
+        )
+        return
     }
 
     // Switching versions reloads the details; keeping the old page on screen keeps focus on the chip instead of
@@ -169,6 +198,11 @@ fun SeriesDetailScreen(
 
     SeriesDetailContent(
         series = series,
+        alsoOn = uiState.alsoOn,
+        // A copy opens like any other series: its detail page resolves the provider from the row id.
+        onOpenCopy = { copy ->
+            onOpenSeriesCopy(Series(id = copy.contentId, name = series.name, providerId = copy.providerId))
+        },
         selectedSeason = uiState.selectedSeason,
         resumeEpisode = uiState.resumeEpisode,
         unwatchedEpisodeCount = uiState.unwatchedEpisodeCount,
@@ -181,6 +215,8 @@ fun SeriesDetailScreen(
         traktWatchlistBusy = uiState.traktWatchlistBusy,
         traktUserRating = uiState.traktUserRating,
         traktRatingBusy = uiState.traktRatingBusy,
+        traktTmdbId = uiState.traktResolvedTmdbId?.takeIf { uiState.traktResolvedSeriesId == series.id },
+        traktLookupPending = uiState.traktLookupPending,
         // Not connected: the watchlist button reads "Connect Trakt in Settings" and opens Settings.
         onToggleTraktWatchlist = if (uiState.traktWatchlistConnected) viewModel::toggleTraktWatchlist else onOpenSettings,
         onRateOnTrakt = { ratingDialogOpen = true },
@@ -202,6 +238,7 @@ fun SeriesDetailScreen(
             viewModel.downloadEpisode(episode)
         },
         onCastResumeEpisode = viewModel::castResumeEpisode,
+        onCastEpisode = viewModel::castEpisode,
         onBack = onBack
     )
     if (ratingDialogOpen) {
@@ -248,6 +285,8 @@ private fun SeriesDetailsUnavailableContent(
 @Composable
 private fun SeriesDetailContent(
     series: Series,
+    alsoOn: List<VodCopy>,
+    onOpenCopy: (VodCopy) -> Unit,
     selectedSeason: Season?,
     resumeEpisode: Episode?,
     unwatchedEpisodeCount: Int,
@@ -260,6 +299,8 @@ private fun SeriesDetailContent(
     traktWatchlistBusy: Boolean,
     traktUserRating: Int?,
     traktRatingBusy: Boolean,
+    traktTmdbId: Long?,
+    traktLookupPending: Boolean,
     onToggleTraktWatchlist: () -> Unit,
     onRateOnTrakt: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -272,8 +313,43 @@ private fun SeriesDetailContent(
     onCopyEpisodeUrl: suspend (Episode) -> String?,
     onDownloadEpisode: (Episode) -> Unit,
     onCastResumeEpisode: () -> Unit,
+    onCastEpisode: (Episode) -> Unit,
     onBack: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        SeriesDetailPhone(
+            series = series,
+            selectedSeason = selectedSeason,
+            resumeEpisode = resumeEpisode,
+            unwatchedEpisodeCount = unwatchedEpisodeCount,
+            isCasting = isCasting,
+            externalRatings = externalRatings,
+            isLoadingExternalRatings = isLoadingExternalRatings,
+            traktWatchlistConnected = traktWatchlistConnected,
+            traktWatchlistLoaded = traktWatchlistLoaded,
+            traktWatchlisted = traktWatchlisted,
+            traktWatchlistBusy = traktWatchlistBusy,
+            traktUserRating = traktUserRating,
+            traktRatingBusy = traktRatingBusy,
+            traktTmdbId = traktTmdbId,
+            traktLookupPending = traktLookupPending,
+            onToggleTraktWatchlist = onToggleTraktWatchlist,
+            onRateOnTrakt = onRateOnTrakt,
+            onToggleFavorite = onToggleFavorite,
+            onSelectVariant = onSelectVariant,
+            onSeasonSelected = onSeasonSelected,
+            episodeVersions = episodeVersions,
+            onSelectEpisodeVersion = onSelectEpisodeVersion,
+            onEpisodeClick = onEpisodeClick,
+            onResumeClick = onResumeClick,
+            onCopyEpisodeUrl = onCopyEpisodeUrl,
+            onDownloadEpisode = onDownloadEpisode,
+            onCastResumeEpisode = onCastResumeEpisode,
+            onCastEpisode = onCastEpisode,
+            onBack = onBack
+        )
+        return
+    }
     val isTelevisionDevice = rememberIsTelevisionDevice()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -305,8 +381,13 @@ private fun SeriesDetailContent(
         up = ActiveRowTarget(selectedVersionFocus, selectedVersionIndex, versionsState)
             .takeIf { series.variants.size > 1 }
     )
+    // A provider without a TMDB id still gets Trakt actions once the show is matched on Trakt. Disconnected users
+    // keep the "Connect Trakt" entry point; a connected user whose show could not be matched sees the actions
+    // disabled, with the reason below the header.
+    val traktSeries = series.takeIf { it.tmdbId?.let { id -> id > 0L } == true }
+        ?: traktTmdbId?.let { series.copy(tmdbId = it) }
     val traktActions: LazyListScope.() -> Unit = {
-        if (series.tmdbId?.let { it > 0L } == true) {
+        if (traktSeries != null || !traktWatchlistConnected) {
             item {
                 TraktWatchlistActionButton(
                     hasIdentity = true,
@@ -328,8 +409,35 @@ private fun SeriesDetailContent(
             }
             item {
                 TraktCustomListActionButton(
-                    item = series.traktShowListItem(),
-                    additionalItems = series.traktNestedListItems(),
+                    item = (traktSeries ?: series).traktShowListItem(),
+                    additionalItems = (traktSeries ?: series).traktNestedListItems(),
+                )
+            }
+        } else {
+            item {
+                DetailActionButton(
+                    label = stringResource(R.string.trakt_watchlist_add),
+                    onClick = {},
+                    enabled = false,
+                    compact = true,
+                    icon = Icons.Outlined.BookmarkBorder,
+                )
+            }
+            item {
+                DetailActionButton(
+                    label = stringResource(R.string.trakt_rating_action),
+                    onClick = {},
+                    enabled = false,
+                    compact = true,
+                    icon = Icons.Filled.Star,
+                )
+            }
+            item {
+                DetailActionButton(
+                    label = stringResource(R.string.trakt_custom_lists_action),
+                    onClick = {},
+                    enabled = false,
+                    compact = true,
                 )
             }
         }
@@ -385,9 +493,11 @@ private fun SeriesDetailContent(
         ComfortZoneScrollOnFocus {
             // ComfortZoneScrollOnFocus keeps the focused row far from both edges, well clear of the 32dp fade, so
             // the fade is applied directly instead of through FocusSafeLazyColumn (whose spec would replace it).
+            // Painted strips, not the offscreen mask: the mask re-renders the whole page each frame (+6 ms GPU p50 on the TCL TV).
+            val fadeBackdropAt = rememberHeroPageFadeBackdrop()
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().fadeWhenMoreContentVertically(listState, MoreContentFadeHeight),
+                modifier = Modifier.fillMaxSize().fadeToBackdropVertically(listState, MoreContentFadeHeight, fadeBackdropAt),
                 contentPadding = contentPadding,
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
@@ -469,6 +579,12 @@ private fun SeriesDetailContent(
                                         edgeGutterStart = screenGutter,
                                         edgeGutterEnd = screenGutter
                                     )
+                                    DetailAlsoOnRow(
+                                        copies = alsoOn,
+                                        onOpenCopy = onOpenCopy,
+                                        edgeGutterStart = screenGutter,
+                                        edgeGutterEnd = screenGutter
+                                    )
                                     Text(
                                         text = series.plot ?: stringResource(R.string.series_plot_fallback),
                                         style = MaterialTheme.typography.bodyLarge,
@@ -480,7 +596,6 @@ private fun SeriesDetailContent(
                                         series = series,
                                         resumeEpisode = resumeEpisode,
                                         isCasting = isCasting,
-                                        showCopyUrlAndCast = !isTelevisionDevice,
                                         onResumeClick = onResumeClick,
                                         onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
                                         onCast = onCastResumeEpisode,
@@ -561,6 +676,11 @@ private fun SeriesDetailContent(
                                         listState = versionsState,
                                         edgeGutterEnd = screenGutter
                                     )
+                                    DetailAlsoOnRow(
+                                        copies = alsoOn,
+                                        onOpenCopy = onOpenCopy,
+                                        edgeGutterEnd = screenGutter
+                                    )
                                     Text(
                                         text = series.plot ?: stringResource(R.string.series_plot_fallback),
                                         style = MaterialTheme.typography.bodyLarge,
@@ -572,7 +692,6 @@ private fun SeriesDetailContent(
                                         series = series,
                                         resumeEpisode = resumeEpisode,
                                         isCasting = isCasting,
-                                        showCopyUrlAndCast = !isTelevisionDevice,
                                         onResumeClick = onResumeClick,
                                         onCopyUrl = { resumeEpisode?.let(copyEpisodeUrl) },
                                         onCast = onCastResumeEpisode,
@@ -588,12 +707,33 @@ private fun SeriesDetailContent(
                     }
                 }
 
+                if (traktSeries == null && traktWatchlistConnected) {
+                    item {
+                        // Opaque SurfaceElevated plate: the reason never sits on artwork, so TextSecondary
+                        // is measured against a known surface (see SeriesDetailContrastTest).
+                        Text(
+                            text = stringResource(
+                                if (traktLookupPending) R.string.trakt_show_matching else R.string.trakt_show_not_found
+                            ),
+                            modifier = Modifier
+                                .clip(BrowseShapes.Control)
+                                .background(AppColors.SurfaceElevated)
+                                .padding(horizontal = LocalAppSpacing.current.sm, vertical = LocalAppSpacing.current.xs),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = AppColors.TextSecondary,
+                        )
+                    }
+                }
+
                 seasonAndEpisodeItems(
                     series = series,
                     selectedSeason = selectedSeason,
                     onSeasonSelected = onSeasonSelected,
                     onEpisodeClick = onEpisodeClick,
                     onDownloadEpisode = onDownloadEpisode,
+                    onCopyEpisodeUrl = copyEpisodeUrl,
+                    onCastEpisode = onCastEpisode,
+                    isCasting = isCasting,
                     episodeVersions = episodeVersions,
                     onSelectEpisodeVersion = onSelectEpisodeVersion,
                     edgeGutter = screenGutter,
@@ -614,6 +754,9 @@ internal fun LazyListScope.seasonAndEpisodeItems(
     onSeasonSelected: (Season) -> Unit,
     onEpisodeClick: (Episode) -> Unit,
     onDownloadEpisode: (Episode) -> Unit,
+    onCopyEpisodeUrl: ((Episode) -> Unit)? = null,
+    onCastEpisode: ((Episode) -> Unit)? = null,
+    isCasting: Boolean = false,
     episodeVersions: Map<EpisodeSlot, List<Episode>> = emptyMap(),
     onSelectEpisodeVersion: (Episode) -> Unit = {},
     edgeGutter: Dp = 0.dp,
@@ -659,6 +802,9 @@ internal fun LazyListScope.seasonAndEpisodeItems(
                             episodeVersions = episodeVersions,
                             onEpisodeClick = onEpisodeClick,
                             onDownloadEpisode = onDownloadEpisode,
+                            onCopyEpisodeUrl = onCopyEpisodeUrl,
+                            onCastEpisode = onCastEpisode,
+                            isCasting = isCasting,
                             onSelectEpisodeVersion = onSelectEpisodeVersion,
                             edgeGutter = edgeGutter
                         )
@@ -687,10 +833,14 @@ private fun SeasonEpisodeRow(
     episodeVersions: Map<EpisodeSlot, List<Episode>>,
     onEpisodeClick: (Episode) -> Unit,
     onDownloadEpisode: (Episode) -> Unit,
+    onCopyEpisodeUrl: ((Episode) -> Unit)?,
+    onCastEpisode: ((Episode) -> Unit)?,
+    isCasting: Boolean,
     onSelectEpisodeVersion: (Episode) -> Unit,
     edgeGutter: Dp
 ) {
     val fallbackCover = series.backdropUrl ?: series.posterUrl
+    val castEpisode = onCastEpisode.takeIf { LocalCastAvailable.current }
     FocusSafeLazyRow(
         // Up leaves for the active season chip; spatial search alone skips chips that are not above the card.
         modifier = Modifier
@@ -705,11 +855,9 @@ private fun SeasonEpisodeRow(
         edgeGutterStart = edgeGutter,
         edgeGutterEnd = edgeGutter
     ) {
-        // Grouped duplicates share an id across versions, so the slot is the stable key.
-        items(
-            season.episodes,
-            key = { it.slot()?.let { s -> "episode/${s.seasonNumber}/${s.episodeNumber}" } ?: "row/${it.id}" }
-        ) { episode ->
+        // Grouped versions share a slot; ungrouped duplicates get a row suffix so the keys stay unique.
+        val rowKeys = episodeRowKeys(season.episodes)
+        itemsIndexed(season.episodes, key = { index, _ -> rowKeys[index] }) { _, episode ->
             // The column bounds the version selector: its LazyRow would crash with infinite width
             // inside this horizontal row.
             Column(
@@ -722,7 +870,10 @@ private fun SeasonEpisodeRow(
                     fallbackImageUrl = fallbackCover,
                     hasVersionRowBelow = versions != null,
                     onClick = { onEpisodeClick(episode) },
-                    onDownload = { onDownloadEpisode(episode) }
+                    onDownload = { onDownloadEpisode(episode) },
+                    onCopyUrl = onCopyEpisodeUrl?.let { copy -> { copy(episode) } },
+                    onCast = castEpisode?.let { cast -> { cast(episode) } },
+                    isCasting = isCasting
                 )
                 versions?.let { episodeVersionList ->
                     EpisodeVersionSelector(
@@ -737,7 +888,7 @@ private fun SeasonEpisodeRow(
     }
 }
 
-private fun Series.traktShowListItem(): TraktCustomListItem? {
+internal fun Series.traktShowListItem(): TraktCustomListItem? {
     val showTmdbId = tmdbId?.takeIf { it > 0L } ?: return null
     return TraktCustomListItem(
         identity = TraktCustomListItemIdentity(TraktCustomListItemType.SHOW, showTmdbId),
@@ -747,7 +898,7 @@ private fun Series.traktShowListItem(): TraktCustomListItem? {
 }
 
 @Composable
-private fun Series.traktNestedListItems(): List<TraktCustomListItem> {
+internal fun Series.traktNestedListItems(): List<TraktCustomListItem> {
     val showTmdbId = tmdbId?.takeIf { it > 0L } ?: return emptyList()
     val items = mutableListOf<TraktCustomListItem>()
     seasons.forEach { season ->
@@ -788,7 +939,7 @@ private fun Series.sourceFor(episode: Episode): Series {
 }
 
 @Composable
-private fun EpisodeVersionSelector(
+internal fun EpisodeVersionSelector(
     selected: Episode,
     versions: List<Episode>,
     seriesVersions: List<VodSeriesVariant>,
@@ -823,7 +974,7 @@ private fun EpisodeVersionSelector(
 }
 
 @Composable
-private fun SeriesVersionSelector(
+internal fun SeriesVersionSelector(
     variants: List<VodSeriesVariant>,
     selectedVariantId: Long,
     onSelectVariant: (Long) -> Unit,
@@ -834,7 +985,7 @@ private fun SeriesVersionSelector(
 ) {
     if (variants.size <= 1) return
     val labels = vodVersionLabels(variants, VodSeriesVariant::label, VodSeriesVariant::metadata)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs)) {
         Text(
             text = stringResource(R.string.series_detail_versions),
             style = MaterialTheme.typography.titleMedium,
@@ -863,13 +1014,12 @@ private fun SeriesVersionSelector(
     }
 }
 
-/** Primary Play/Resume, secondary My list (Copy URL and Cast off TV only), then secondary Trakt actions. */
+/** Primary Play/Resume, secondary Copy URL, Cast, Trailer and My list, then secondary Trakt actions. */
 @Composable
 private fun SeriesDetailActions(
     series: Series,
     resumeEpisode: Episode?,
     isCasting: Boolean,
-    showCopyUrlAndCast: Boolean,
     onResumeClick: (Episode) -> Unit,
     onCopyUrl: () -> Unit,
     onCast: () -> Unit,
@@ -880,8 +1030,11 @@ private fun SeriesDetailActions(
     edgeGutterStart: Dp = 0.dp,
     edgeGutterEnd: Dp = 0.dp
 ) {
+    val castAvailable = LocalCastAvailable.current
+    val context = LocalContext.current
+    val hasTrailer = !series.youtubeTrailer.isNullOrBlank()
     FocusSafeLazyRow(
-        modifier = modifier,
+        modifier = modifier.focusRestorer(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
         edgeGutterStart = edgeGutterStart,
@@ -909,14 +1062,19 @@ private fun SeriesDetailActions(
                     primary = true
                 )
             }
-            if (showCopyUrlAndCast) {
-                item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
+            item { DetailActionButton(stringResource(R.string.stream_url_copy), onCopyUrl) }
+            if (castAvailable) {
                 item {
                     DetailActionButton(
                         stringResource(if (isCasting) R.string.cast_launching else R.string.cast_button_label),
                         onCast, enabled = !isCasting
                     )
                 }
+            }
+        }
+        if (hasTrailer) {
+            item {
+                DetailActionButton(stringResource(R.string.movie_detail_trailer), { openTrailer(context, series.youtubeTrailer) })
             }
         }
         item {
@@ -930,7 +1088,7 @@ private fun SeriesDetailActions(
     }
 }
 
-private fun copyStreamUrlToClipboard(context: android.content.Context, url: String?) {
+internal fun copyStreamUrlToClipboard(context: android.content.Context, url: String?) {
     if (url.isNullOrBlank()) {
         Toast.makeText(context, context.getString(R.string.stream_url_copy_failed), Toast.LENGTH_SHORT).show()
         return
@@ -940,3 +1098,23 @@ private fun copyStreamUrlToClipboard(context: android.content.Context, url: Stri
     Toast.makeText(context, context.getString(R.string.stream_url_copied), Toast.LENGTH_SHORT).show()
 }
 
+
+/**
+ * Stable, unique LazyColumn keys for episode rows. The slot key (season/episode number) is kept for the
+ * first row of each slot so focus/scroll state survives version switches; repeats of the same slot (two
+ * languages, parts, re-uploads) or of the same id get a disambiguating suffix instead of crashing with
+ * "Key was already used".
+ */
+internal fun episodeRowKeys(episodes: List<Episode>): List<String> {
+    val used = HashSet<String>()
+    return episodes.map { episode ->
+        val base = episode.slot()?.let { "episode/${it.seasonNumber}/${it.episodeNumber}" } ?: "row/${episode.id}"
+        var key = base
+        if (!used.add(key)) {
+            key = "$base/row/${episode.id}"
+            var n = 1
+            while (!used.add(key)) key = "$base/row/${episode.id}/${n++}"
+        }
+        key
+    }
+}

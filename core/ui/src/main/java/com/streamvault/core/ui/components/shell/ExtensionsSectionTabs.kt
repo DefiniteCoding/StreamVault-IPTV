@@ -30,7 +30,9 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
 import com.streamvault.core.ui.design.BrowseFocusSpec
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvButton
+import com.streamvault.core.ui.layout.currentAppLayout
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -40,6 +42,10 @@ fun ExtensionsSectionTabs(
     stremioAddonsLabel: String,
     onTabSelected: (Int) -> Unit,
 ) {
+    if (currentAppLayout().isPhone) {
+        ExtensionsSectionTabsPhone(selectedIndex, pluginsLabel, stremioAddonsLabel, onTabSelected)
+        return
+    }
     val selectedTabFocus = remember { FocusRequester() }
     var needsEntryFocus by rememberSaveable { mutableStateOf(true) }
     // Entering the tabs from any side lands on the current tab (focus landing rule).
@@ -78,7 +84,7 @@ fun ExtensionsSectionTabs(
     }
     LaunchedEffect(selectedIndex) {
         if (needsEntryFocus) {
-            selectedTabFocus.requestFocus()
+            selectedTabFocus.requestFocusSafely()
             needsEntryFocus = false
         }
     }

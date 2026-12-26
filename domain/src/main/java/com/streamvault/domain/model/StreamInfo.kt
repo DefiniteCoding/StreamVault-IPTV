@@ -48,7 +48,9 @@ enum class PlaybackContentKind {
     UNKNOWN,
     LIVE,
     ON_DEMAND,
-    CATCH_UP
+    CATCH_UP,
+    /** A local/loopback timeshift snapshot of a live channel: finite and seekable, with no provider connection. */
+    TIMESHIFT_LOCAL
 }
 
 enum class PlaybackTransportMode {
@@ -144,6 +146,23 @@ data class DrmInfo(
                 "Static license material is supported only for ClearKey"
             }
         }
+    }
+
+    /**
+     * License requests are sent apart from the stream's own requests, so a server that checks
+     * who is asking refuses them without the stream's identity. Only User-Agent, Referer and
+     * Origin are copied: cookies and authorization belong to the stream's host. Headers the
+     * license already has win.
+     */
+    fun withStreamIdentity(userAgent: String?, streamHeaders: Map<String, String>): DrmInfo {
+        if (staticClearKeyLicense != null) return this
+        val added = listOf("User-Agent", "Referer", "Origin").mapNotNull { name ->
+            if (headers.keys.any { it.equals(name, ignoreCase = true) }) return@mapNotNull null
+            val value = userAgent?.takeIf { name == "User-Agent" && it.isNotBlank() }
+                ?: streamHeaders.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
+            value?.takeIf { it.isNotBlank() }?.let { name to it }
+        }
+        return if (added.isEmpty()) this else copy(headers = headers + added)
     }
 
     override fun toString(): String = buildString {

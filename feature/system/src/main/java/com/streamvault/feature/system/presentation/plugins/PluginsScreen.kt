@@ -8,6 +8,7 @@ import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.FocusSafeLazyVerticalGrid
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.layout.AdaptiveRow
+import com.streamvault.core.ui.layout.currentAppLayout
 
 import androidx.compose.foundation.layout.FlowRow
 
@@ -216,6 +217,22 @@ internal fun PluginsContent(
         true,
         false
     ) {
+      if (currentAppLayout().isPhone) {
+        PluginsPhoneContent(
+            uiState = uiState,
+            onNavigateToStremioAddons = onNavigateToStremioAddons,
+            showInstallUrlDialog = showInstallUrlDialog,
+            showInstallOptionsDialog = showInstallOptionsDialog,
+            onShowInstallOptionsDialog = onShowInstallOptionsDialog,
+            onDismissInstallOptionsDialog = onDismissInstallOptionsDialog,
+            onChooseInstallFromUrl = onChooseInstallFromUrl,
+            onShowInstallUrlDialog = onShowInstallUrlDialog,
+            onDismissInstallUrlDialog = onDismissInstallUrlDialog,
+            onInstallFromFile = onInstallFromFile,
+            actions = actions,
+            modifier = modifier.weight(1f)
+        )
+      } else {
         Column(
             modifier = modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -341,6 +358,7 @@ internal fun PluginsContent(
                 }
             }
         }
+      }
         snackbarHostState?.let { hostState ->
             SnackbarHost(hostState = hostState)
         }
@@ -357,7 +375,6 @@ private fun PluginInstallOptionsDialog(
         title = stringResource(R.string.plugins_add),
         subtitle = stringResource(R.string.plugins_install_hint),
         onDismissRequest = onDismiss,
-        heightFraction = null,
         content = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -418,7 +435,7 @@ private fun PluginButton(
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun PluginInstallUrlDialog(
+internal fun PluginInstallUrlDialog(
     installUrl: String,
     isInstalling: Boolean,
     onInstallUrlChange: (String) -> Unit,
@@ -449,7 +466,6 @@ private fun PluginInstallUrlDialog(
             if (!isInstalling) onDismiss()
         },
         widthFraction = 0.5f,
-        heightFraction = null,
         content = {
             // Read inside the dialog: a focus manager from outside it drives the page behind the window.
             val focusManager = LocalFocusManager.current
@@ -901,7 +917,7 @@ private fun PluginConfigurationSelectField(
 }
 
 @Composable
-private fun PluginConfigurationTextField(
+internal fun PluginConfigurationTextField(
     field: PluginConfigurationField,
     value: String,
     error: String?,

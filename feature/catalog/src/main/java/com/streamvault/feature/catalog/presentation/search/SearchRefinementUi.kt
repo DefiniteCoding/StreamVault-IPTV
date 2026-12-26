@@ -40,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -76,6 +77,7 @@ import com.streamvault.core.ui.design.secondarySurfaceColors
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.feature.catalog.R
+import com.streamvault.core.ui.interaction.TvMaterialButton
 
 private val SheetWidth = 320.dp
 private val SheetScrollFadeHeight = 16.dp
@@ -84,7 +86,7 @@ private val ScrimColor = Color.Black.copy(alpha = 0.6f)
 private const val SelectedChipFocusScale = 1.03f
 
 @get:StringRes
-private val SearchSort.labelRes: Int
+internal val SearchSort.labelRes: Int
     get() = when (this) {
         SearchSort.RELEVANCE -> R.string.search_sort_relevance
         SearchSort.NAME_ASC -> R.string.favorites_sort_title_alpha
@@ -93,7 +95,7 @@ private val SearchSort.labelRes: Int
     }
 
 /** Live TV channels carry no date or rating, so only Relevance and A-Z apply there. */
-private fun sortOptionsFor(tab: SearchTab): List<SearchSort> =
+internal fun sortOptionsFor(tab: SearchTab): List<SearchSort> =
     if (tab == SearchTab.LIVE) {
         listOf(SearchSort.RELEVANCE, SearchSort.NAME_ASC)
     } else {
@@ -362,14 +364,11 @@ internal fun SearchFiltersSheet(
         unrefined.refined(SearchRefinements(filters = draft)).total
     }
     // Opens on the first row, not Show results: the chips are what the user came to pick (overrides rule 17 here).
-    // Requested on the first group's Any chip, not on the scroll area: default focus search inside the area lands on
-    // the top-left chip, which in RTL is the last chip of the first row.
-    val firstAnyFocus = remember { FocusRequester() }
-    fun anyModifierFor(isFirstGroup: Boolean) = if (isFirstGroup) Modifier.focusRequester(firstAnyFocus) else Modifier
+    // The first group requests focus on its own active chip (Any when nothing is picked), not on the scroll area:
+    // default focus search inside the area lands on the top-left chip, which in RTL is the last chip of the first row.
     val firstGroupIsYear = options.decades.isNotEmpty()
     val firstGroupIsGenre = !firstGroupIsYear && options.genres.isNotEmpty()
     val firstGroupIsRating = !firstGroupIsYear && !firstGroupIsGenre && options.hasRatings
-    LaunchedEffect(Unit) { firstAnyFocus.requestFocusSafely(tag = "SearchFiltersSheet", target = "First filter row") }
 
     // Back applies the draft too, so leaving the sheet never silently throws away a chip the user picked.
     val applyAndClose = { onApply(draft, matchCount) }
@@ -397,13 +396,16 @@ internal fun SearchFiltersSheet(
                         title = stringResource(R.string.search_filter_year),
                         anySelected = draft.decades.isEmpty(),
                         onAny = { draft = draft.copy(decades = emptySet()) },
-                        anyModifier = anyModifierFor(firstGroupIsYear)
-                    ) {
-                        options.decades.forEach { decade ->
+                        hasActiveChip = options.decades.any { it in draft.decades },
+                        requestInitialFocus = firstGroupIsYear
+                    ) { activeChip ->
+                        val activeIndex = options.decades.indexOfFirst { it in draft.decades }
+                        options.decades.forEachIndexed { index, decade ->
                             RefinementChip(
                                 text = decadeLabel(decade),
                                 selected = decade in draft.decades,
-                                onClick = { draft = draft.copy(decades = draft.decades.toggled(decade)) }
+                                onClick = { draft = draft.copy(decades = draft.decades.toggled(decade)) },
+                                modifier = if (index == activeIndex) Modifier.focusRequester(activeChip) else Modifier
                             )
                         }
                     }
@@ -413,13 +415,18 @@ internal fun SearchFiltersSheet(
                         title = stringResource(R.string.search_filter_genre),
                         anySelected = draft.genres.isEmpty(),
                         onAny = { draft = draft.copy(genres = emptySet()) },
-                        anyModifier = anyModifierFor(firstGroupIsGenre)
-                    ) {
-                        options.genres.forEach { genre ->
+                        hasActiveChip = options.genres.any { genre -> draft.genres.any { it.equals(genre, ignoreCase = true) } },
+                        requestInitialFocus = firstGroupIsGenre
+                    ) { activeChip ->
+                        val activeIndex = options.genres.indexOfFirst { genre ->
+                            draft.genres.any { it.equals(genre, ignoreCase = true) }
+                        }
+                        options.genres.forEachIndexed { index, genre ->
                             RefinementChip(
                                 text = genre,
                                 selected = draft.genres.any { it.equals(genre, ignoreCase = true) },
-                                onClick = { draft = draft.copy(genres = draft.genres.toggledIgnoringCase(genre)) }
+                                onClick = { draft = draft.copy(genres = draft.genres.toggledIgnoringCase(genre)) },
+                                modifier = if (index == activeIndex) Modifier.focusRequester(activeChip) else Modifier
                             )
                         }
                     }
@@ -429,13 +436,15 @@ internal fun SearchFiltersSheet(
                         title = stringResource(R.string.search_filter_rating),
                         anySelected = draft.minRating == 0,
                         onAny = { draft = draft.copy(minRating = 0) },
-                        anyModifier = anyModifierFor(firstGroupIsRating)
-                    ) {
+                        hasActiveChip = draft.minRating in SearchRatingThresholds,
+                        requestInitialFocus = firstGroupIsRating
+                    ) { activeChip ->
                         SearchRatingThresholds.forEach { threshold ->
                             RefinementChip(
                                 text = stringResource(R.string.search_filter_rating_min, threshold),
                                 selected = draft.minRating == threshold,
-                                onClick = { draft = draft.copy(minRating = threshold) }
+                                onClick = { draft = draft.copy(minRating = threshold) },
+                                modifier = if (draft.minRating == threshold) Modifier.focusRequester(activeChip) else Modifier
                             )
                         }
                     }
@@ -445,15 +454,22 @@ internal fun SearchFiltersSheet(
                         title = stringResource(R.string.vod_filter_category_label),
                         anySelected = draft.categories.isEmpty(),
                         onAny = { draft = draft.copy(categories = emptySet()) },
-                        anyModifier = anyModifierFor(!firstGroupIsYear && !firstGroupIsGenre && !firstGroupIsRating)
-                    ) {
-                        options.categories.forEach { category ->
+                        hasActiveChip = options.categories.any { category ->
+                            draft.categories.any { it.equals(category, ignoreCase = true) }
+                        },
+                        requestInitialFocus = !firstGroupIsYear && !firstGroupIsGenre && !firstGroupIsRating
+                    ) { activeChip ->
+                        val activeIndex = options.categories.indexOfFirst { category ->
+                            draft.categories.any { it.equals(category, ignoreCase = true) }
+                        }
+                        options.categories.forEachIndexed { index, category ->
                             RefinementChip(
                                 text = category,
                                 selected = draft.categories.any { it.equals(category, ignoreCase = true) },
                                 onClick = {
                                     draft = draft.copy(categories = draft.categories.toggledIgnoringCase(category))
-                                }
+                                },
+                                modifier = if (index == activeIndex) Modifier.focusRequester(activeChip) else Modifier
                             )
                         }
                     }
@@ -486,7 +502,7 @@ private fun FiltersFooter(
     val spacing = LocalAppSpacing.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
         // The one primary action of the sheet (rule 12).
-        Button(
+        TvMaterialButton(
             onClick = onShowResults,
             modifier = Modifier.fillMaxWidth(),
             colors = browsePrimaryButtonColors(),
@@ -501,7 +517,7 @@ private fun FiltersFooter(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Button(
+        TvMaterialButton(
             onClick = onReset,
             modifier = Modifier.fillMaxWidth(),
             colors = secondaryButtonColors(),
@@ -519,15 +535,28 @@ private fun FiltersFooter(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+// Entering the group (Down or Up from a neighbour, or the sheet opening) lands on its active chip: the first picked
+// chip, or Any when nothing is picked (focus landing rule). The chip lambda attaches the requester to the picked chip.
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun FilterGroup(
     title: String,
     anySelected: Boolean,
     onAny: () -> Unit,
-    anyModifier: Modifier = Modifier,
-    chips: @Composable () -> Unit
+    hasActiveChip: Boolean,
+    requestInitialFocus: Boolean = false,
+    chips: @Composable (activeChip: FocusRequester) -> Unit
 ) {
+    val anyChip = remember { FocusRequester() }
+    val activeChip = remember { FocusRequester() }
+    // A picked value that is no longer among the options has no chip to land on: fall back to Any.
+    val landOnActive = !anySelected && hasActiveChip
+    if (requestInitialFocus) {
+        LaunchedEffect(Unit) {
+            (if (landOnActive) activeChip else anyChip)
+                .requestFocusSafely(tag = "SearchFiltersSheet", target = "First filter row")
+        }
+    }
     val spacing = LocalAppSpacing.current
     val titleSlotPx = with(LocalDensity.current) { spacing.xs.toPx() }
     var firstRowTop by remember { mutableFloatStateOf(0f) }
@@ -552,6 +581,9 @@ private fun FilterGroup(
             modifier = Modifier.onSizeChanged { firstRowTop = it.height + titleSlotPx }
         )
         FlowRow(
+            modifier = Modifier
+                .focusProperties { enter = { if (landOnActive) activeChip else anyChip } }
+                .focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(spacing.xs),
             verticalArrangement = Arrangement.spacedBy(spacing.xs)
         ) {
@@ -559,9 +591,9 @@ private fun FilterGroup(
                 text = stringResource(R.string.search_filter_any),
                 selected = anySelected,
                 onClick = onAny,
-                modifier = anyModifier
+                modifier = Modifier.focusRequester(anyChip)
             )
-            chips()
+            chips(activeChip)
         }
     }
 }
@@ -702,7 +734,7 @@ private fun RemoveFiltersButton(
     focusRequester: FocusRequester,
     onClick: () -> Unit
 ) {
-    Button(
+    TvMaterialButton(
         onClick = onClick,
         modifier = Modifier.focusRequester(focusRequester),
         colors = browsePrimaryButtonColors(),
@@ -720,16 +752,16 @@ private fun RemoveFiltersButton(
 }
 
 @Composable
-private fun decadeLabel(decade: Int): String =
+internal fun decadeLabel(decade: Int): String =
     if (decade == OLDER_DECADE) {
         stringResource(R.string.search_filter_older)
     } else {
         stringResource(R.string.search_filter_decade, decade, decade + 9)
     }
 
-private fun Set<Int>.toggled(value: Int): Set<Int> = if (value in this) this - value else this + value
+internal fun Set<Int>.toggled(value: Int): Set<Int> = if (value in this) this - value else this + value
 
-private fun Set<String>.toggledIgnoringCase(value: String): Set<String> =
+internal fun Set<String>.toggledIgnoringCase(value: String): Set<String> =
     if (any { it.equals(value, ignoreCase = true) }) {
         filterNot { it.equals(value, ignoreCase = true) }.toSet()
     } else {

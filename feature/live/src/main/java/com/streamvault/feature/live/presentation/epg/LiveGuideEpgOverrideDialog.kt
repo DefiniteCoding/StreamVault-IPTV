@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.live.R
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -46,6 +47,8 @@ import com.streamvault.domain.model.ChannelEpgMapping
 import com.streamvault.domain.model.EpgMatchType
 import com.streamvault.domain.model.EpgOverrideCandidate
 import com.streamvault.domain.model.EpgSourceType
+import com.streamvault.core.ui.layout.currentAppLayout
+import com.streamvault.feature.live.presentation.epg.phone.LiveGuideOverrideSheetPhone
 
 data class LiveGuideEpgOverrideLabels(
     val title: String,
@@ -112,6 +115,23 @@ fun LiveGuideEpgOverrideDialog(
     onCandidateSelected: (EpgOverrideCandidate) -> Unit,
     onClearOverride: () -> Unit
 ) {
+    if (currentAppLayout().isPhone) {
+        LiveGuideOverrideSheetPhone(
+            channel = channel,
+            currentMapping = currentMapping,
+            searchQuery = searchQuery,
+            candidates = candidates,
+            isLoading = isLoading,
+            isSaving = isSaving,
+            error = error,
+            labels = labels,
+            onDismiss = onDismiss,
+            onQueryChange = onQueryChange,
+            onCandidateSelected = onCandidateSelected,
+            onClearOverride = onClearOverride
+        )
+        return
+    }
     val currentCandidate = remember(currentMapping, candidates) {
         candidates.firstOrNull {
             it.epgSourceId == currentMapping?.epgSourceId &&
@@ -132,7 +152,7 @@ fun LiveGuideEpgOverrideDialog(
     )
 
     val searchFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { searchFocusRequester.requestFocus() }
+    LaunchedEffect(Unit) { searchFocusRequester.requestFocusSafely() }
 
     LiveGuideModalDialog(onDismiss = onDismiss) {
         Surface(
@@ -153,7 +173,7 @@ fun LiveGuideEpgOverrideDialog(
                     color = OnSurface
                 )
                 Text(
-                    text = if (channel.number > 0) "${channel.number}. ${channel.name}" else channel.name,
+                    text = channel.displayNumber?.let { "$it. ${channel.name}" } ?: channel.name,
                     style = MaterialTheme.typography.bodyMedium,
                     color = OnSurfaceDim
                 )

@@ -5,16 +5,20 @@ package com.streamvault.feature.catalog.presentation.search
 import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.enterOnActiveItem
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.streamvault.core.ui.components.dialogs.rememberDialogOpenGestureBlocker
 import com.streamvault.core.ui.design.focusRingButtonBorder
 import com.streamvault.core.ui.design.secondaryButtonColors
+import com.streamvault.core.ui.interaction.TvMaterialButton
 import com.streamvault.feature.catalog.presentation.components.DetailCloseButton
 
 import androidx.compose.foundation.layout.FlowRow
 
 import com.streamvault.core.ui.layout.isPortraitLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 import android.widget.Toast
 import com.streamvault.core.ui.design.BrowseShapes
@@ -52,7 +56,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -79,10 +85,17 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Star
 import androidx.tv.material3.*
+import com.streamvault.domain.util.SearchQueryRules
 import com.streamvault.feature.catalog.R
 import com.streamvault.feature.catalog.parentalPinRejectedMessage
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.core.ui.components.SearchInput
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBar
+import com.streamvault.core.ui.components.streamcheck.StreamCheckSession
+import com.streamvault.domain.streamcheck.ChannelCheckKey
+import com.streamvault.domain.streamcheck.ChannelCheckState
+import com.streamvault.domain.streamcheck.ChannelStreamChecker
 import com.streamvault.feature.catalog.presentation.components.ChannelCard
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
 import com.streamvault.feature.catalog.presentation.components.LiveChannelRowSurface
@@ -94,6 +107,7 @@ import com.streamvault.feature.catalog.api.CatalogScaffoldContent
 import com.streamvault.feature.catalog.api.CatalogMessage
 import com.streamvault.feature.catalog.api.CatalogUiEvent
 import com.streamvault.core.ui.design.BrowseColors as AppColors
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.feature.catalog.presentation.catalogMessageText
 import com.streamvault.core.ui.interaction.mouseClickable
@@ -103,12 +117,21 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.CatalogCompleteness
 import com.streamvault.domain.model.ContentType
 import com.streamvault.domain.model.Movie
+import com.streamvault.domain.model.Program
 import com.streamvault.domain.model.SearchHistoryScope
 import com.streamvault.domain.model.Series
 import com.streamvault.domain.repository.CategoryRepository
+import com.streamvault.domain.repository.CombinedM3uRepository
+import com.streamvault.domain.model.ActiveLiveSource
+import com.streamvault.domain.model.CombinedM3uProfile
+import com.streamvault.domain.model.CombinedVodScope
+import com.streamvault.domain.model.LegacyProvider
+import com.streamvault.domain.model.contentPolicy
+import com.streamvault.domain.repository.EpgRepository
 import com.streamvault.domain.repository.FavoriteRepository
 import com.streamvault.domain.repository.ProviderRepository
 import com.streamvault.domain.usecase.SearchContent
+import com.streamvault.domain.usecase.SearchContentResult
 import com.streamvault.domain.usecase.SearchContentScope
 import com.streamvault.domain.manager.RecordingManager
 import com.streamvault.domain.model.RecordingStatus
@@ -138,10 +161,25 @@ class SearchViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val recordingManager: RecordingManager,
     private val traktFavorites: TraktFavorites,
+    private val epgRepository: EpgRepository,
+    private val combinedM3uRepository: CombinedM3uRepository,
+    private val streamChecker: ChannelStreamChecker,
 ) : ViewModel() {
     private companion object {
         const val MAX_RECENT_QUERIES = 6
+
+        // Every scope a search can have been saved under. New searches save to ALL; the others hold what older
+        // per-tab versions of the screen saved. EPG is the guide's own search history and stays separate.
+        val RECENT_SEARCH_SCOPES = listOf(
+            SearchHistoryScope.ALL,
+            SearchHistoryScope.LIVE,
+            SearchHistoryScope.MOVIE,
+            SearchHistoryScope.SERIES
+        )
     }
+
+    // Last search parameters, to tell a new search from the same search re-run with a different result limit.
+    private var lastSearchParams: SearchFilterParams? = null
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -167,29 +205,59 @@ class SearchViewModel @Inject constructor(
     private val _uiEvents = MutableSharedFlow<CatalogUiEvent>()
     val uiEvents: SharedFlow<CatalogUiEvent> = _uiEvents.asSharedFlow()
 
-    private val unlockedCategoryIds = providerRepository.getActiveProvider()
+    private val activeProvider = providerRepository.getActiveProvider()
         .onEach { provider -> _activeProviderId.value = provider?.id }
-        .flatMapLatest { provider ->
-            provider?.let { parentalControlManager.unlockedCategoriesForProvider(it.id) } ?: flowOf(emptySet())
-        }
 
-    private val searchProviderWithHiddenCategoryIds = providerRepository.getActiveProvider()
-        .flatMapLatest { provider ->
-            if (provider == null) {
-                flowOf(SearchProviderVisibility())
+    // The profile behind the active live source, or null when the source is a single provider.
+    private val activeCombinedProfile: Flow<CombinedM3uProfile?> = combinedM3uRepository.getActiveLiveSource()
+        .flatMapLatest { source ->
+            if (source is ActiveLiveSource.CombinedM3uSource) {
+                combinedM3uRepository.getProfiles()
+                    .map { profiles -> profiles.firstOrNull { it.id == source.profileId } }
             } else {
-                combine(
-                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.MOVIE),
-                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.SERIES),
-                    preferencesRepository.getHiddenCategoryIds(provider.id, ContentType.LIVE),
-                    preferencesRepository.getHiddenChannelIds(provider.id)
-                ) { movieIds, seriesIds, liveIds, channelIds ->
-                    SearchProviderVisibility(provider, movieIds, seriesIds, liveIds, channelIds)
-                }
+                flowOf(null)
             }
         }
 
+    // Which providers each section searches, plus each of those providers' own visibility and unlock state.
+    private val searchSources: Flow<SearchSources> = combine(activeProvider, activeCombinedProfile) { provider, profile ->
+        planSearchSources(provider, profile)
+    }.distinctUntilChanged().flatMapLatest { plan ->
+        val visibilityFlows = plan.providerIds.map(::observeVisibility)
+        val providerSources = if (visibilityFlows.isEmpty()) {
+            flowOf(SearchSources(plan, emptyMap()))
+        } else {
+            combine(visibilityFlows) { all -> SearchSources(plan, all.associateBy { it.providerId }) }
+        }
+        combine(
+            providerSources,
+            plan.movieScopeId?.let { preferencesRepository.getHiddenCategoryIds(it, ContentType.MOVIE) } ?: flowOf(emptySet()),
+            plan.seriesScopeId?.let { preferencesRepository.getHiddenCategoryIds(it, ContentType.SERIES) } ?: flowOf(emptySet())
+        ) { sources, hiddenMovies, hiddenSeries ->
+            sources.copy(scopeHiddenMovieCategoryIds = hiddenMovies, scopeHiddenSeriesCategoryIds = hiddenSeries)
+        }
+    }
+
+    private fun observeVisibility(providerId: Long): Flow<ProviderVisibility> = combine(
+        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.MOVIE),
+        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.SERIES),
+        preferencesRepository.getHiddenCategoryIds(providerId, ContentType.LIVE),
+        preferencesRepository.getHiddenChannelIds(providerId),
+        parentalControlManager.unlockedCategoriesForProvider(providerId)
+    ) { movieIds, seriesIds, liveIds, channelIds, unlockedIds ->
+        ProviderVisibility(providerId, movieIds, seriesIds, liveIds, channelIds, unlockedIds)
+    }
+
+    val channelChecks = streamChecker.states
+    val channelCheckProgress = streamChecker.progress
+    val channelCheckRanking = streamChecker.ranking
+
+    fun checkChannels(channels: List<Channel>) = streamChecker.start(viewModelScope, channels)
+
+    fun stopChannelCheck() = streamChecker.stop()
+
     init {
+        streamChecker.dropStaleResults()
         viewModelScope.launch {
             preferencesRepository.parentalControlLevel.collect { level ->
                 _parentalControlLevel.value = level
@@ -207,31 +275,34 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    // One history for the whole screen: the tabs filter one search, so they do not keep searches of their own.
+    // One history for the whole screen: the tabs filter one search, so new searches are saved once, but the list
+    // also shows what was saved under the per-tab scopes before.
     val recentQueries: StateFlow<List<String>> = _activeProviderId.flatMapLatest { providerId ->
-        preferencesRepository.getRecentSearchQueries(
-            scope = SearchHistoryScope.ALL,
+        preferencesRepository.getRecentSearchQueriesInScopes(
+            scopes = RECENT_SEARCH_SCOPES,
             providerId = providerId,
             limit = MAX_RECENT_QUERIES
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    // Sort and filters only see what the search returned, so while any is on the search looks deeper than the
+    // default per-section cap; the refined lists are cut back to the cap afterwards.
+    private val refinementsActive: Flow<Boolean> = _refinementsByTab
+        .map { byTab -> byTab.values.any { it.sort != SearchSort.RELEVANCE || it.filters.isActive } }
+        .distinctUntilChanged()
+
     @OptIn(FlowPreview::class)
     private val searchFilterParams = combine(
-        searchProviderWithHiddenCategoryIds,
+        searchSources,
         _query.debounce(300),
         _parentalControlLevel,
-        unlockedCategoryIds
-    ) { providerVisibility, query, level, unlockedIds ->
+        refinementsActive
+    ) { sources, query, level, refined ->
         SearchFilterParams(
-            provider = providerVisibility.provider,
+            resultLimit = if (refined) REFINED_SEARCH_RESULT_LIMIT else MAX_SEARCH_RESULTS_PER_SECTION,
+            sources = sources,
             query = query,
-            level = level,
-            unlockedCategoryIds = unlockedIds,
-            hiddenMovieCategoryIds = providerVisibility.hiddenMovieCategoryIds,
-            hiddenSeriesCategoryIds = providerVisibility.hiddenSeriesCategoryIds,
-            hiddenLiveCategoryIds = providerVisibility.hiddenLiveCategoryIds,
-            hiddenChannelIds = providerVisibility.hiddenChannelIds
+            level = level
         )
     }
 
@@ -239,60 +310,55 @@ class SearchViewModel @Inject constructor(
     // searches again nor flashes the loading state.
     private val searchResults: StateFlow<SearchUiState> = searchFilterParams
         .distinctUntilChanged().flatMapLatest { params ->
-        val provider = params.provider
-        val query = params.query
+        val plan = params.sources.plan
         val level = params.level
-        val unlockedIds = params.unlockedCategoryIds
+        val unlockedIds = params.sources.unlockedCategoryIds
+        val unlockedByProvider = params.sources.unlockedByProvider
+        // Same search with a deeper limit: keep showing the current results instead of a loading flash.
+        val previous = lastSearchParams
+        val deeperOnly = previous != null && previous != params &&
+            previous.copy(resultLimit = params.resultLimit) == params
+        lastSearchParams = params
 
-        val trimmedQueryLength = query.trim().length
-        if (provider == null || trimmedQueryLength < 2) {
+        val trimmedQueryLength = params.query.trim().length
+        val hasSearchSource = plan.providerIds.isNotEmpty()
+        val hiddenTabs = plan.emptyTabs()
+        if (!hasSearchSource || !SearchQueryRules.isSearchable(params.query)) {
             flowOf(
                 SearchUiState(
                     parentalControlLevel = level,
-                    hasActiveProvider = provider != null,
+                    hasActiveProvider = hasSearchSource,
                     queryLength = trimmedQueryLength,
-                    unlockedCategoryIds = unlockedIds
+                    unlockedCategoryIds = unlockedIds,
+                    unlockedCategoryIdsByProvider = unlockedByProvider,
+                    hiddenTabs = hiddenTabs
                 )
             )
         } else {
-            searchContent(
-                providerId = provider.id,
-                query = query,
-                scope = SearchContentScope.ALL,
-                maxResultsPerSection = MAX_SEARCH_RESULTS_PER_SECTION
-            ).combine(liveCategoryNames(provider.id)) { results, categoryNames ->
-                val filterAdult = !AdultContentVisibilityPolicy.showInAggregatedSurfaces(level)
+            combine(plan.providerIds.map { providerId -> searchProvider(providerId, params) }) { outcomes ->
+                val merged = mergeSearchOutcomes(plan, outcomes.toList(), params.resultLimit)
                 SearchUiState(
-                    // Hidden channels and channels in hidden live categories stay hidden in search,
-                    // as they are in Live TV browse.
-                    channels = results.channels.filter { channel ->
-                        channel.id !in params.hiddenChannelIds &&
-                            channel.categoryId?.let(params.hiddenLiveCategoryIds::contains) != true &&
-                            (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
-                    }.map { channel ->
-                        // Sync can store a "Category <id>" placeholder on the channel row when the provider's live
-                        // stream list carries no category name; the category list holds the real one.
-                        val name = channel.categoryId?.let(categoryNames::get) ?: return@map channel
-                        channel.copy(categoryName = name)
-                    },
-                    movies = results.movies.filter { movie ->
-                        movie.categoryId?.let(params.hiddenMovieCategoryIds::contains) != true &&
-                            (!filterAdult || (!movie.isAdult && !movie.isUserProtected))
-                    },
-                    series = results.series.filter { series ->
-                        series.categoryId?.let(params.hiddenSeriesCategoryIds::contains) != true &&
-                            (!filterAdult || (!series.isAdult && !series.isUserProtected))
-                    },
+                    channels = merged.channels,
+                    movies = merged.movies,
+                    series = merged.series,
                     isLoading = false,
                     hasSearched = true,
-                    hasSearchError = results.searchFailed,
-                    catalogCompleteness = results.catalogCompleteness,
+                    hasSearchError = merged.searchFailed,
+                    catalogCompleteness = merged.catalogCompleteness,
                     parentalControlLevel = level,
                     hasActiveProvider = true,
                     queryLength = trimmedQueryLength,
-                    unlockedCategoryIds = unlockedIds
+                    isQuerySearchable = true,
+                    unlockedCategoryIds = unlockedIds,
+                    unlockedCategoryIdsByProvider = unlockedByProvider,
+                    hiddenTabs = hiddenTabs,
+                    providerNames = plan.providerNames,
+                    channelsSpanProviders = merged.channels.spansProviders { it.providerId },
+                    moviesSpanProviders = merged.movies.spansProviders { it.providerId },
+                    seriesSpanProviders = merged.series.spansProviders { it.providerId }
                 )
             }.onStart {
+                if (deeperOnly) return@onStart
                 emit(
                     SearchUiState(
                         isLoading = true,
@@ -300,12 +366,96 @@ class SearchViewModel @Inject constructor(
                         parentalControlLevel = level,
                         hasActiveProvider = true,
                         queryLength = trimmedQueryLength,
-                        unlockedCategoryIds = unlockedIds
+                        isQuerySearchable = true,
+                        unlockedCategoryIds = unlockedIds,
+                        unlockedCategoryIdsByProvider = unlockedByProvider,
+                    hiddenTabs = hiddenTabs
                     )
                 )
             }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchUiState())
+
+    /**
+     * One provider's share of a search: its own results, filtered by its own hidden categories and channels,
+     * parental unlocks and adult setting, with its own category names and programmes on air.
+     */
+    private fun searchProvider(providerId: Long, params: SearchFilterParams): Flow<ProviderSearchOutcome> {
+        val plan = params.sources.plan
+        val visibility = params.sources.visibility[providerId] ?: ProviderVisibility(providerId)
+        val contributesLive = providerId in plan.liveProviderIds
+        val contributesMovies = providerId in plan.movieProviderIds
+        val contributesSeries = providerId in plan.seriesProviderIds
+        val filterAdult = !AdultContentVisibilityPolicy.showInAggregatedSurfaces(params.level)
+        val categoryNames = if (contributesLive) liveCategoryNames(providerId) else flowOf(emptyMap())
+        return searchContent(
+            providerId = providerId,
+            query = params.query,
+            scope = plan.scopeFor(providerId),
+            maxResultsPerSection = params.resultLimit
+        ).map { results ->
+            // Hidden channels and channels in hidden live categories stay hidden in search,
+            // as they are in Live TV browse.
+            val visibleChannels = if (!contributesLive) emptyList() else results.channels.filter { channel ->
+                channel.id !in visibility.hiddenChannelIds &&
+                    channel.categoryId?.let(visibility.hiddenLiveCategoryIds::contains) != true &&
+                    (!filterAdult || (!channel.isAdult && !channel.isUserProtected))
+            }
+            // Looked up here, before the category names join, which emits twice (placeholder, then names).
+            ProviderSearchOutcome(
+                providerId = providerId,
+                channels = visibleChannels,
+                movies = if (!contributesMovies) emptyList() else results.movies.filter { movie ->
+                    movie.categoryId?.let(visibility.hiddenMovieCategoryIds::contains) != true &&
+                        !hiddenInCombined(providerId, movie.categoryId, params.sources.scopeHiddenMovieCategoryIds) &&
+                        (!filterAdult || (!movie.isAdult && !movie.isUserProtected))
+                },
+                series = if (!contributesSeries) emptyList() else results.series.filter { series ->
+                    series.categoryId?.let(visibility.hiddenSeriesCategoryIds::contains) != true &&
+                        !hiddenInCombined(providerId, series.categoryId, params.sources.scopeHiddenSeriesCategoryIds) &&
+                        (!filterAdult || (!series.isAdult && !series.isUserProtected))
+                },
+                programs = currentProgramsFor(providerId, visibleChannels),
+                searchFailed = results.searchFailed,
+                catalogCompleteness = results.catalogCompleteness
+            )
+        }.combine(categoryNames) { outcome, names ->
+            outcome.copy(
+                channels = outcome.channels.map { channel ->
+                    val withProgram = channel.guideKey()?.let(outcome.programs::get)
+                        ?.let { channel.copy(currentProgram = it) } ?: channel
+                    // Sync can store a "Category <id>" placeholder on the channel row when the provider's live
+                    // stream list carries no category name; the category list holds the real one.
+                    val name = channel.categoryId?.let(names::get) ?: return@map withProgram
+                    withProgram.copy(categoryName = name)
+                }
+            )
+        }
+    }
+
+    /**
+     * What is on air now for [channels], by guide key, from one batched lookup. Search results come from the
+     * catalog tables and carry no guide data, which the "has guide data" filter needs. A failed lookup only
+     * leaves the programmes out; it never fails the search.
+     */
+    private suspend fun currentProgramsFor(providerId: Long, channels: List<Channel>): Map<String, Program> {
+        if (channels.isEmpty()) return emptyMap()
+        return try {
+            val now = System.currentTimeMillis()
+            epgRepository.getResolvedProgramsForChannels(
+                providerId = providerId,
+                channelIds = channels.map { it.id },
+                startTime = now,
+                endTime = now + 1L
+            ).mapNotNull { (key, programs) ->
+                programs.firstOrNull { it.startTime <= now && it.endTime > now }?.let { key to it }
+            }.toMap()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
 
     private fun liveCategoryNames(providerId: Long): Flow<Map<Long, String>> =
         categoryRepository.getCategories(providerId)
@@ -324,7 +474,7 @@ class SearchViewModel @Inject constructor(
     val uiState: StateFlow<SearchUiState> = combine(searchResults, _selectedTab, _refinementsByTab) { state, tab, byTab ->
         fun refinementsFor(forTab: SearchTab) = byTab[forTab] ?: SearchRefinements()
         // No counts before a search finishes: zeros would read as "nothing found".
-        val counts = if (state.hasSearched && !state.isLoading && state.queryLength >= 2) {
+        val counts = if (state.hasSearched && !state.isLoading && state.isQuerySearchable) {
             SearchResultSet(state.channels, state.movies, state.series).tabCounts(::refinementsFor)
         } else {
             emptyMap()
@@ -342,12 +492,14 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onQueryChange(newQuery: String) {
+        // The running check is about results that are going away.
+        if (newQuery.trim() != _query.value.trim()) stopChannelCheck()
         _query.value = newQuery
     }
 
     fun onSearchSubmitted() {
         val normalizedQuery = _query.value.trim()
-        if (normalizedQuery.length < 2) return
+        if (!SearchQueryRules.isSearchable(normalizedQuery)) return
 
         _query.value = normalizedQuery
         viewModelScope.launch {
@@ -360,13 +512,13 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onRecentQuerySelected(query: String) {
-        _query.value = query
+        onQueryChange(query)
         onSearchSubmitted()
     }
 
     fun submitExternalQuery(query: String) {
         val normalizedQuery = query.trim()
-        if (normalizedQuery.length < 2) return
+        if (!SearchQueryRules.isSearchable(normalizedQuery)) return
 
         _query.value = normalizedQuery
         onSearchSubmitted()
@@ -382,7 +534,7 @@ class SearchViewModel @Inject constructor(
     fun clearRecentQueries() {
         viewModelScope.launch {
             preferencesRepository.clearRecentSearchQueries(
-                scope = SearchHistoryScope.ALL,
+                scopes = RECENT_SEARCH_SCOPES,
                 providerId = _activeProviderId.value
             )
         }
@@ -403,8 +555,7 @@ class SearchViewModel @Inject constructor(
             lockoutRemainingMs = preferencesRepository.parentalPinLockoutRemainingMs()
         )
 
-    fun unlockCategory(categoryId: Long?) {
-        val providerId = _activeProviderId.value ?: return
+    fun unlockCategory(providerId: Long, categoryId: Long?) {
         val resolvedCategoryId = categoryId ?: return
         parentalControlManager.unlockCategory(providerId, resolvedCategoryId)
     }
@@ -412,13 +563,13 @@ class SearchViewModel @Inject constructor(
     // ג”€ג”€ Search item long-press actions ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€ג”€
 
     fun toggleFavorite(
+        providerId: Long,
         contentId: Long,
         contentType: ContentType,
         currentlyFavorite: Boolean,
         tmdbId: Long? = null,
     ) {
         viewModelScope.launch {
-            val providerId = _activeProviderId.value ?: return@launch
             val favorited = !currentlyFavorite
             if (!favorited) {
                 favoriteRepository.removeFavorite(providerId, contentId, contentType)
@@ -446,8 +597,7 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun hideItemCategory(categoryId: Long, contentType: ContentType) {
-        val providerId = _activeProviderId.value ?: return
+    fun hideItemCategory(providerId: Long, categoryId: Long, contentType: ContentType) {
         viewModelScope.launch {
             preferencesRepository.setCategoryHidden(
                 providerId = providerId,
@@ -458,8 +608,12 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun toggleCategoryProtection(categoryId: Long, contentType: ContentType, currentlyProtected: Boolean) {
-        val providerId = _activeProviderId.value ?: return
+    fun toggleCategoryProtection(
+        providerId: Long,
+        categoryId: Long,
+        contentType: ContentType,
+        currentlyProtected: Boolean
+    ) {
         viewModelScope.launch {
             categoryRepository.setCategoryProtection(
                 providerId = providerId,
@@ -472,23 +626,172 @@ class SearchViewModel @Inject constructor(
 }
 
 private data class SearchFilterParams(
-    val provider: com.streamvault.domain.model.LegacyProvider?,
+    val resultLimit: Int,
+    val sources: SearchSources,
     val query: String,
-    val level: Int,
-    val unlockedCategoryIds: Set<Long>,
-    val hiddenMovieCategoryIds: Set<Long> = emptySet(),
-    val hiddenSeriesCategoryIds: Set<Long> = emptySet(),
-    val hiddenLiveCategoryIds: Set<Long> = emptySet(),
-    val hiddenChannelIds: Set<Long> = emptySet()
+    val level: Int
 )
 
-private data class SearchProviderVisibility(
-    val provider: com.streamvault.domain.model.LegacyProvider? = null,
+/** Which providers feed each section, in result order, and the names to label them with. */
+private data class SearchSourcePlan(
+    val activeProvider: LegacyProvider? = null,
+    val liveProviderIds: List<Long> = emptyList(),
+    val movieProviderIds: List<Long> = emptyList(),
+    val seriesProviderIds: List<Long> = emptyList(),
+    val providerNames: Map<Long, String> = emptyMap(),
+    /** The combined source's Movies or Series scope, whose hidden categories also apply here; null if not included. */
+    val movieScopeId: Long? = null,
+    val seriesScopeId: Long? = null
+) {
+    val providerIds: List<Long> = (liveProviderIds + movieProviderIds + seriesProviderIds).distinct()
+
+    /** The narrowest scope that covers what [providerId] contributes; the rest of ALL is dropped afterwards. */
+    fun scopeFor(providerId: Long): SearchContentScope {
+        val scopes = listOfNotNull(
+            SearchContentScope.LIVE.takeIf { providerId in liveProviderIds },
+            SearchContentScope.MOVIES.takeIf { providerId in movieProviderIds },
+            SearchContentScope.SERIES.takeIf { providerId in seriesProviderIds }
+        )
+        return scopes.singleOrNull() ?: SearchContentScope.ALL
+    }
+}
+
+private data class ProviderVisibility(
+    val providerId: Long,
     val hiddenMovieCategoryIds: Set<Long> = emptySet(),
     val hiddenSeriesCategoryIds: Set<Long> = emptySet(),
     val hiddenLiveCategoryIds: Set<Long> = emptySet(),
-    val hiddenChannelIds: Set<Long> = emptySet()
+    val hiddenChannelIds: Set<Long> = emptySet(),
+    val unlockedCategoryIds: Set<Long> = emptySet()
 )
+
+private data class SearchSources(
+    val plan: SearchSourcePlan,
+    val visibility: Map<Long, ProviderVisibility>,
+    /** Combined category ids hidden in the combined source's Movies and Series (see CombinedVodScope.categoryId). */
+    val scopeHiddenMovieCategoryIds: Set<Long> = emptySet(),
+    val scopeHiddenSeriesCategoryIds: Set<Long> = emptySet()
+) {
+    val unlockedByProvider: Map<Long, Set<Long>> =
+        visibility.mapValues { (_, provider) -> provider.unlockedCategoryIds }
+    val unlockedCategoryIds: Set<Long> = unlockedByProvider.values.flatten().toSet()
+}
+
+/** One provider's filtered results; every item already belongs to [providerId]. */
+private data class ProviderSearchOutcome(
+    val providerId: Long,
+    val channels: List<Channel>,
+    val movies: List<Movie>,
+    val series: List<Series>,
+    val programs: Map<String, Program>,
+    val searchFailed: Boolean,
+    val catalogCompleteness: CatalogCompleteness
+)
+
+private data class MergedSearchResults(
+    val channels: List<Channel>,
+    val movies: List<Movie>,
+    val series: List<Series>,
+    val searchFailed: Boolean,
+    val catalogCompleteness: CatalogCompleteness
+)
+
+/**
+ * Live comes from every enabled member of the active combined source; Movies and Series only when the profile
+ * includes them, otherwise from the active provider alone. Without a combined source this is the active provider.
+ */
+private fun planSearchSources(provider: LegacyProvider?, profile: CombinedM3uProfile?): SearchSourcePlan =
+    planAllSearchSources(provider, profile).withoutTurnedOffSections(provider)
+
+/** Leaves an Xtream or Stalker provider out of the sections its content switches turn off. */
+private fun SearchSourcePlan.withoutTurnedOffSections(provider: LegacyProvider?): SearchSourcePlan {
+    val policy = provider?.contentPolicy()?.takeIf { it.sectionsSwitchable } ?: return this
+    fun List<Long>.keepIf(type: ContentType) = if (policy.allows(type)) this else this - provider.id
+    return copy(
+        liveProviderIds = liveProviderIds.keepIf(ContentType.LIVE),
+        movieProviderIds = movieProviderIds.keepIf(ContentType.MOVIE),
+        seriesProviderIds = seriesProviderIds.keepIf(ContentType.SERIES),
+    )
+}
+
+/** Tabs with no provider left to search; empty when there is no provider at all (the screen says so instead). */
+private fun SearchSourcePlan.emptyTabs(): Set<SearchTab> = if (providerIds.isEmpty()) emptySet() else buildSet {
+    if (liveProviderIds.isEmpty()) add(SearchTab.LIVE)
+    if (movieProviderIds.isEmpty()) add(SearchTab.MOVIES)
+    if (seriesProviderIds.isEmpty()) add(SearchTab.SERIES)
+}
+
+private fun planAllSearchSources(provider: LegacyProvider?, profile: CombinedM3uProfile?): SearchSourcePlan {
+    val members = profile?.members.orEmpty().filter { it.enabled }.sortedBy { it.priority }
+    val activeIds = listOfNotNull(provider?.id)
+    val names = buildMap<Long, String> {
+        members.forEach { member -> if (member.providerName.isNotBlank()) put(member.providerId, member.providerName) }
+        provider?.takeIf { it.id !in this && it.name.isNotBlank() }?.let { put(it.id, it.name) }
+    }
+    if (profile == null || members.isEmpty()) {
+        return SearchSourcePlan(provider, activeIds, activeIds, activeIds, names)
+    }
+    val memberIds = members.map { it.providerId }
+    // A section the combined source leaves out comes from its first provider, as in the Movies and Series tabs.
+    val firstMember = listOf(memberIds.first())
+    return SearchSourcePlan(
+        activeProvider = provider,
+        liveProviderIds = memberIds,
+        movieProviderIds = if (profile.options.includeMovies) memberIds else firstMember,
+        seriesProviderIds = if (profile.options.includeSeries) memberIds else firstMember,
+        providerNames = names,
+        movieScopeId = CombinedVodScope.scopeId(profile.id).takeIf { profile.options.includeMovies },
+        seriesScopeId = CombinedVodScope.scopeId(profile.id).takeIf { profile.options.includeSeries }
+    )
+}
+
+/** Whether a member's category is hidden in the combined source's own Movies or Series list. */
+private fun hiddenInCombined(providerId: Long, categoryId: Long?, hiddenCombinedIds: Set<Long>): Boolean =
+    categoryId != null && hiddenCombinedIds.isNotEmpty() &&
+        CombinedVodScope.categoryId(providerId, categoryId) in hiddenCombinedIds
+
+/** Concatenates each section in the plan's provider order, then caps it. Failed only if every provider failed. */
+private fun mergeSearchOutcomes(
+    plan: SearchSourcePlan,
+    outcomes: List<ProviderSearchOutcome>,
+    limit: Int
+): MergedSearchResults {
+    val byProvider = outcomes.associateBy { it.providerId }
+    return MergedSearchResults(
+        channels = interleaveByRank(plan.liveProviderIds.map { byProvider[it]?.channels.orEmpty() }, limit),
+        movies = interleaveByRank(plan.movieProviderIds.map { byProvider[it]?.movies.orEmpty() }, limit),
+        series = interleaveByRank(plan.seriesProviderIds.map { byProvider[it]?.series.orEmpty() }, limit),
+        searchFailed = outcomes.isNotEmpty() && outcomes.all { it.searchFailed },
+        // The least complete catalog decides what the notice says.
+        catalogCompleteness = outcomes.maxOfOrNull { it.catalogCompleteness } ?: CatalogCompleteness.COMPLETE
+    )
+}
+
+/**
+ * Takes each provider's best remaining result in turn (lists in provider priority order, each already ranked),
+ * so one large provider cannot fill the whole capped section and hide the others.
+ */
+internal fun <T> interleaveByRank(rankedLists: List<List<T>>, limit: Int): List<T> {
+    if (rankedLists.size <= 1) return rankedLists.firstOrNull().orEmpty().take(limit)
+    val result = ArrayList<T>(minOf(limit, rankedLists.sumOf { it.size }))
+    var rank = 0
+    while (result.size < limit) {
+        var added = false
+        for (list in rankedLists) {
+            if (rank < list.size) {
+                result += list[rank]
+                added = true
+                if (result.size == limit) break
+            }
+        }
+        if (!added) break
+        rank++
+    }
+    return result
+}
+
+private fun <T> List<T>.spansProviders(providerId: (T) -> Long): Boolean =
+    asSequence().map(providerId).distinct().take(2).count() > 1
 
 private fun SearchUiState.scopedTo(tab: SearchTab): SearchUiState {
     val scoped = SearchResultSet(channels, movies, series).scopedTo(tab)
@@ -496,7 +799,7 @@ private fun SearchUiState.scopedTo(tab: SearchTab): SearchUiState {
 }
 
 private fun SearchUiState.withRefinements(refinements: SearchRefinements): SearchUiState {
-    val refined = SearchResultSet(channels, movies, series).refined(refinements)
+    val refined = SearchResultSet(channels, movies, series).refined(refinements, MAX_SEARCH_RESULTS_PER_SECTION)
     return copy(
         channels = refined.channels,
         movies = refined.movies,
@@ -513,6 +816,8 @@ enum class SearchTab(@get:StringRes val titleRes: Int) {
 }
 
 data class SearchUiState(
+    /** Tabs the active provider's content switches leave without a source; the tab row skips them. */
+    val hiddenTabs: Set<SearchTab> = emptySet(),
     val channels: List<Channel> = emptyList(),
     val movies: List<Movie> = emptyList(),
     val series: List<Series> = emptyList(),
@@ -522,7 +827,15 @@ data class SearchUiState(
     val parentalControlLevel: Int = 0,
     val hasActiveProvider: Boolean = false,
     val queryLength: Int = 0,
+    val isQuerySearchable: Boolean = false,
     val unlockedCategoryIds: Set<Long> = emptySet(),
+    // Unlocked categories by provider; a combined source holds one slot per member.
+    val unlockedCategoryIdsByProvider: Map<Long, Set<Long>> = emptyMap(),
+    // Provider names by id, and whether a section's results come from more than one provider (then each shows its).
+    val providerNames: Map<Long, String> = emptyMap(),
+    val channelsSpanProviders: Boolean = false,
+    val moviesSpanProviders: Boolean = false,
+    val seriesSpanProviders: Boolean = false,
     val catalogCompleteness: CatalogCompleteness = CatalogCompleteness.COMPLETE,
     // Result count before the user's filters. Above zero while isEmpty means the filters hid everything.
     val unfilteredTotal: Int = 0,
@@ -533,9 +846,13 @@ data class SearchUiState(
     val totalResults: Int get() = channels.size + movies.size + series.size
     // True even when the search also failed: partial results the filters hide still need an undo path.
     val filteredEmpty: Boolean get() = isEmpty && unfilteredTotal > 0
+
+    /** The provider name to show on a result, or null when its section has one provider or the name is unknown. */
+    fun providerLabel(providerId: Long, sectionSpansProviders: Boolean): String? =
+        if (sectionSpansProviders) providerNames[providerId]?.takeIf { it.isNotBlank() } else null
 }
 
-@OptIn(ExperimentalTvMaterial3Api::class)
+@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun SearchScreen(
     initialQuery: String = "",
@@ -549,9 +866,27 @@ fun SearchScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val searchState by viewModel.uiState.collectAsStateWithLifecycle()
+    val refinements by viewModel.refinements.collectAsStateWithLifecycle()
+    val lastCheckRanking by viewModel.channelCheckRanking.collectAsStateWithLifecycle()
+    val channelRanking = if (refinements.sort == SearchSort.NAME_ASC) emptyMap() else lastCheckRanking
+    val uiState = remember(searchState, channelRanking) { searchState.withChannelsRanked(channelRanking) }
+    // A tab the active provider no longer has content for falls back to All.
+    LaunchedEffect(selectedTab, uiState.hiddenTabs) {
+        if (selectedTab in uiState.hiddenTabs) viewModel.onTabSelected(SearchTab.ALL)
+    }
     val recordingChannelIds by viewModel.recordingChannelIds.collectAsStateWithLifecycle()
     val scheduledChannelIds by viewModel.scheduledChannelIds.collectAsStateWithLifecycle()
+    val channelCheckStates by viewModel.channelChecks.collectAsStateWithLifecycle()
+    val channelCheckProgress by viewModel.channelCheckProgress.collectAsStateWithLifecycle()
+    val channelChecks = ChannelChecksUi(
+        states = channelCheckStates,
+        progress = channelCheckProgress,
+        ranking = channelRanking,
+        onStart = viewModel::checkChannels,
+        onStop = viewModel::stopChannelCheck
+    )
+    StreamCheckSession(running = channelCheckProgress != null, onStop = viewModel::stopChannelCheck)
     val nowMs by CatalogChannelProgressTicker.nowMs.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
     val searchFocusRequester = remember { FocusRequester() }
@@ -580,10 +915,16 @@ fun SearchScreen(
     var actionsIsFavorite by remember { mutableStateOf(false) }
     // Separate PIN purpose: unlock-to-play vs toggle-parental-protection
     var pinIsForProtectionToggle by remember { mutableStateOf(false) }
+    var pendingProtectionProviderId by remember { mutableLongStateOf(0L) }
     var pendingProtectionCategoryId by remember { mutableStateOf<Long?>(null) }
     var pendingProtectionContentType by remember { mutableStateOf<ContentType?>(null) }
     var pendingProtectionCurrentlyProtected by remember { mutableStateOf(false) }
 
+    fun openChannel(channel: Channel) {
+        // The player needs the provider connection the check may be using.
+        viewModel.stopChannelCheck()
+        onChannelClick(channel)
+    }
     fun showChannelActions(channel: Channel) {
         actionsChannel = channel; actionsMovie = null; actionsSeries = null
         actionsIsFavorite = channel.isFavorite
@@ -608,14 +949,15 @@ fun SearchScreen(
     val movieRows = remember(uiState.movies, posterColumns) { uiState.movies.chunked(posterColumns) }
     val seriesRows = remember(uiState.series, posterColumns) { uiState.series.chunked(posterColumns) }
 
-    fun isLocked(categoryId: Long?, isAdult: Boolean, isUserProtected: Boolean): Boolean {
+    fun isLocked(providerId: Long, categoryId: Long?, isAdult: Boolean, isUserProtected: Boolean): Boolean {
         if (uiState.parentalControlLevel != 1) {
             return false
         }
         if (!isAdult && !isUserProtected) {
             return false
         }
-        return categoryId == null || categoryId !in uiState.unlockedCategoryIds
+        // Unlocks are kept per provider: a combined source can hold results from several.
+        return categoryId == null || categoryId !in (uiState.unlockedCategoryIdsByProvider[providerId] ?: emptySet())
     }
 
     LaunchedEffect(Unit) {
@@ -656,7 +998,12 @@ fun SearchScreen(
                             val catId = pendingProtectionCategoryId
                             val ct = pendingProtectionContentType
                             if (catId != null && ct != null) {
-                                viewModel.toggleCategoryProtection(catId, ct, pendingProtectionCurrentlyProtected)
+                                viewModel.toggleCategoryProtection(
+                                    pendingProtectionProviderId,
+                                    catId,
+                                    ct,
+                                    pendingProtectionCurrentlyProtected
+                                )
                             }
                             showPinDialog = false
                             pinError = null
@@ -664,12 +1011,12 @@ fun SearchScreen(
                             pendingProtectionCategoryId = null
                             pendingProtectionContentType = null
                         } else {
-                            pendingChannel?.categoryId?.let(viewModel::unlockCategory)
-                            pendingMovie?.categoryId?.let(viewModel::unlockCategory)
-                            pendingSeries?.categoryId?.let(viewModel::unlockCategory)
+                            pendingChannel?.let { viewModel.unlockCategory(it.providerId, it.categoryId) }
+                            pendingMovie?.let { viewModel.unlockCategory(it.providerId, it.categoryId) }
+                            pendingSeries?.let { viewModel.unlockCategory(it.providerId, it.categoryId) }
                             showPinDialog = false
                             pinError = null
-                            pendingChannel?.let { onChannelClick(it) }
+                            pendingChannel?.let { openChannel(it) }
                             pendingMovie?.let { onMovieClick(it) }
                             pendingSeries?.let { onSeriesClick(it) }
                             pendingChannel = null
@@ -691,13 +1038,25 @@ fun SearchScreen(
 
     val resultsFocusRequester = remember { FocusRequester() }
     val resultsListState = rememberLazyListState()
+    val tabsListState = rememberLazyListState()
+    val selectedTabFocus = remember { FocusRequester() }
+    val selectedTabTarget = ActiveRowTarget(selectedTabFocus, selectedTab.ordinal, tabsListState)
+    val resultsEndDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Left else FocusDirection.Right
     // A tab is a different page of the same search, so it opens at its top, title included, whatever the last tab was scrolled to.
     LaunchedEffect(selectedTab) { resultsListState.scrollToItem(0) }
-    val hasResults = uiState.hasActiveProvider && uiState.queryLength >= 2 && !uiState.isLoading && !uiState.isEmpty
+    val hasResults = uiState.hasActiveProvider && uiState.isQuerySearchable && !uiState.isLoading && !uiState.isEmpty
     var searchFieldFocused by remember { mutableStateOf(true) }
     var resultsFocused by remember { mutableStateOf(false) }
     var focusedResultRow by remember { mutableIntStateOf(0) }
     fun onResultRowFocused(row: Int) { focusedResultRow = row }
+    val firstChannelFocusRequester = remember { FocusRequester() }
+    val showsChannelGrid = selectedTab == SearchTab.LIVE
+    ShowBestChannelAfterCheck(
+        ranking = channelRanking,
+        channelFocused = { showsChannelGrid && resultsFocused },
+        scrollToStart = { if (showsChannelGrid) resultsListState.requestScrollToItem(0) },
+        firstChannel = firstChannelFocusRequester
+    )
     // Left leaves for the input pane only from the first card of a row; the legend says so.
     var resultAtRowStart by remember { mutableStateOf(true) }
     fun onResultColumnFocused(atStart: Boolean) { resultAtRowStart = atStart }
@@ -721,20 +1080,28 @@ fun SearchScreen(
     var leftPaneFocused by remember { mutableStateOf(true) }
     var tabsFocused by remember { mutableStateOf(false) }
     var refineFocused by remember { mutableStateOf(false) }
+    var checkFocused by remember { mutableStateOf(false) }
+    val checkFocusRequester = remember { FocusRequester() }
+    // A locked channel is not opened behind the user's back, not even to test it.
+    val checkableChannels = uiState.channels.filterNot { channel ->
+        isLocked(channel.providerId, channel.categoryId, channel.isAdult, channel.isUserProtected)
+    }
+    val showCheckBar = hasResults && checkableChannels.isNotEmpty() &&
+        (selectedTab == SearchTab.ALL || selectedTab == SearchTab.LIVE)
     val hintContext = when {
         searchFieldFocused -> SearchHintContext.FIELD
         leftPaneFocused -> SearchHintContext.LEFT_PANE
         resultsFocused -> if (focusedResultRow <= 0) SearchHintContext.TOP_RESULT else SearchHintContext.RESULTS
         refineFocused -> SearchHintContext.REFINE
-        tabsFocused -> SearchHintContext.TABS
+        // Same keys as on the tabs: OK selects, Down leads to the results.
+        tabsFocused || checkFocused -> SearchHintContext.TABS
         else -> null
     }
     val filteredEmpty = uiState.filteredEmpty
     // Filters stay reachable while they hide everything, otherwise the user could not undo them.
-    val showRefinementBar = uiState.hasActiveProvider && uiState.queryLength >= 2 && !uiState.isLoading &&
+    val showRefinementBar = uiState.hasActiveProvider && uiState.isQuerySearchable && !uiState.isLoading &&
         (hasResults || filteredEmpty)
 
-    val refinements by viewModel.refinements.collectAsStateWithLifecycle()
     var refinementSheet by remember { mutableStateOf<SearchRefinementSheet?>(null) }
     var lastRefinementSheet by remember { mutableStateOf<SearchRefinementSheet?>(null) }
     var focusRemoveFiltersOnClose by remember { mutableStateOf(false) }
@@ -809,6 +1176,8 @@ fun SearchScreen(
             actionsMovie != null -> ContentType.MOVIE
             else -> ContentType.SERIES
         }
+        // The item's own provider: in a combined source the result can belong to any member.
+        val actionsProviderId = actionsChannel?.providerId ?: actionsMovie?.providerId ?: actionsSeries?.providerId ?: 0L
         val actionsItemId = actionsChannel?.id ?: actionsMovie?.id ?: actionsSeries?.id ?: 0L
         SearchItemActionsDialog(
             title = actionsTitle,
@@ -818,6 +1187,7 @@ fun SearchScreen(
             onDismiss = { showActionsDialog = false },
             onToggleFavorite = {
                 viewModel.toggleFavorite(
+                    actionsProviderId,
                     actionsItemId,
                     actionsContentType,
                     actionsIsFavorite,
@@ -827,13 +1197,14 @@ fun SearchScreen(
             },
             onHide = if (actionsCategoryId != null) {
                 {
-                    viewModel.hideItemCategory(actionsCategoryId, actionsContentType)
+                    viewModel.hideItemCategory(actionsProviderId, actionsCategoryId, actionsContentType)
                     showActionsDialog = false
                 }
             } else null,
             onToggleLock = if (actionsCategoryId != null) {
                 {
                     showActionsDialog = false
+                    pendingProtectionProviderId = actionsProviderId
                     pendingProtectionCategoryId = actionsCategoryId
                     pendingProtectionContentType = actionsContentType
                     pendingProtectionCurrentlyProtected = actionsIsProtected
@@ -853,6 +1224,47 @@ fun SearchScreen(
         true,
         false
     ) {
+        if (currentAppLayout().isPhone) {
+            SearchScreenPhone(
+                viewModel = viewModel,
+                initialQuery = initialQuery,
+                query = query,
+                selectedTab = selectedTab,
+                recentQueries = recentQueries,
+                uiState = uiState,
+                channelChecks = channelChecks,
+                nowMs = nowMs,
+                isLocked = { providerId, categoryId, isAdult, isUserProtected -> isLocked(providerId, categoryId, isAdult, isUserProtected) },
+                onChannelActivate = { channel, locked ->
+                    if (locked) {
+                        pendingChannel = channel
+                        showPinDialog = true
+                    } else {
+                        openChannel(channel)
+                    }
+                },
+                onMovieActivate = { movie, locked ->
+                    if (locked) {
+                        pendingMovie = movie
+                        showPinDialog = true
+                    } else {
+                        onMovieClick(movie)
+                    }
+                },
+                onSeriesActivate = { seriesItem, locked ->
+                    if (locked) {
+                        pendingSeries = seriesItem
+                        showPinDialog = true
+                    } else {
+                        onSeriesClick(seriesItem)
+                    }
+                },
+                onChannelActions = { channel -> showChannelActions(channel) },
+                onMovieActions = { movie -> showMovieActions(movie) },
+                onSeriesActions = { seriesItem -> showSeriesActions(seriesItem) },
+                modifier = Modifier.weight(1f)
+            )
+        } else
         Column(modifier = Modifier.fillMaxSize()) {
             SearchPanes(
                 modifier = Modifier.weight(1f),
@@ -881,10 +1293,13 @@ fun SearchScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         SearchScopeTabs(
+                            listState = tabsListState,
+                            selectedTabFocus = selectedTabFocus,
                             modifier = Modifier
                                 .weight(1f)
                                 .onFocusChanged { tabsFocused = it.hasFocus },
                             selectedTab = selectedTab,
+                            hiddenTabs = uiState.hiddenTabs,
                             tabCounts = uiState.tabCounts.takeIf { it.isNotEmpty() },
                             onTabSelected = viewModel::onTabSelected,
                             selectedStateLabel = selectedStateLabel
@@ -900,8 +1315,26 @@ fun SearchScreen(
                             )
                         }
                     }
-                    // Fades the rows at the edges they scroll under. The list is widened by the focus overflow and padded
-                    // back, so the offscreen layer of the fade does not clip the focus ring of a card at the left edge.
+                    if (showCheckBar) {
+                        StreamCheckBar(
+                            state = channelChecks.barStateFor(checkableChannels),
+                            onStart = { channelChecks.onStart(checkableChannels) },
+                            onStop = channelChecks.onStop,
+                            // Room for the focus ring under the tab pills.
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = LocalAppSpacing.current.xs)
+                                .onFocusChanged { checkFocused = it.hasFocus },
+                            buttonModifier = Modifier
+                                .focusRequester(checkFocusRequester)
+                                .focusProperties {
+                                    up = if (selectedTabTarget.isComposed()) selectedTabFocus else FocusRequester.Default
+                                }
+                        )
+                    }
+                    // Fades the rows at the edges they scroll under with backdrop-coloured strips, not an offscreen mask
+                    // over the whole results pane (about 7 ms of TV GPU time on the Movies list in PR 5).
+                    val fadeBackdropAt = rememberBrowseFadeBackdrop()
                     FocusSafeLazyColumn(
                         state = resultsListState,
                         modifier = Modifier
@@ -909,6 +1342,24 @@ fun SearchScreen(
                             .bleedHorizontally(FocusOverflowPadding)
                             .focusRequester(resultsFocusRequester)
                             .onFocusChanged { resultsFocused = it.hasFocus }
+                            .focusProperties {
+                                exit = { direction ->
+                                    when (direction) {
+                                        // Up from the top row goes to the channel check, or without one to the
+                                        // selected tab, not to whatever is nearest.
+                                        FocusDirection.Up -> when {
+                                            showCheckBar -> checkFocusRequester
+                                            selectedTabTarget.isComposed() -> selectedTabFocus
+                                            else -> FocusRequester.Default
+                                        }
+                                        // The results are the last row and the last column of the page: Down and the
+                                        // end side stay put instead of jumping to the recents or to Sort.
+                                        FocusDirection.Down -> FocusRequester.Cancel
+                                        resultsEndDirection -> FocusRequester.Cancel
+                                        else -> FocusRequester.Default
+                                    }
+                                }
+                            }
                             .focusGroup(),
                         verticalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xs),
                         contentPadding = PaddingValues(
@@ -916,7 +1367,8 @@ fun SearchScreen(
                             end = FocusOverflowPadding,
                             bottom = LocalAppSpacing.current.xs
                         ),
-                        fadeHeight = LocalAppSpacing.current.md
+                        fadeHeight = LocalAppSpacing.current.md,
+                        fadeBackdropAt = fadeBackdropAt
                     ) {
                         when {
                             !uiState.hasActiveProvider -> {
@@ -928,7 +1380,7 @@ fun SearchScreen(
                                 }
                             }
 
-                            uiState.queryLength < 2 -> {
+                            !uiState.isQuerySearchable -> {
                                 item {
                                     SearchMessageState(
                                         title = stringResource(R.string.search_type_to_search),
@@ -1004,29 +1456,36 @@ fun SearchScreen(
                                                 keySelector = { it.id },
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 onSeeAll = seeAllFor(uiState.channels.size, SearchTab.LIVE),
+                                                ranking = channelRanking,
                                                 modifier = Modifier.trackResultRow(0, ::onResultRowFocused)
                                             ) { channel ->
                                                 val channelLocked = isLocked(
+                                                    providerId = channel.providerId,
                                                     categoryId = channel.categoryId,
                                                     isAdult = channel.isAdult,
                                                     isUserProtected = channel.isUserProtected
                                                 )
-                                                ChannelCard(
-                                                    channel = channel,
-                                                    nowMs = nowMs,
-                                                    isLocked = channelLocked,
-                                                    isRecording = channel.id in recordingChannelIds,
-                                                    isScheduledRecording = channel.id in scheduledChannelIds,
-                                                    onClick = {
-                                                        if (channelLocked) {
-                                                            pendingChannel = channel
-                                                            showPinDialog = true
-                                                        } else {
-                                                            onChannelClick(channel)
-                                                        }
-                                                    },
-                                                    onLongClick = { showChannelActions(channel) }
-                                                )
+                                                ProviderLabeled(
+                                                    label = uiState.providerLabel(channel.providerId, uiState.channelsSpanProviders)
+                                                ) {
+                                                    ChannelCard(
+                                                        channel = channel,
+                                                        nowMs = nowMs,
+                                                        isLocked = channelLocked,
+                                                        isRecording = channel.id in recordingChannelIds,
+                                                        isScheduledRecording = channel.id in scheduledChannelIds,
+                                                        checkBadge = channelChecks.badgeFor(channel),
+                                                        onClick = {
+                                                            if (channelLocked) {
+                                                                pendingChannel = channel
+                                                                showPinDialog = true
+                                                            } else {
+                                                                openChannel(channel)
+                                                            }
+                                                        },
+                                                        onLongClick = { showChannelActions(channel) }
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -1045,23 +1504,28 @@ fun SearchScreen(
                                                 )
                                             ) { movie ->
                                                 val movieLocked = isLocked(
+                                                    providerId = movie.providerId,
                                                     categoryId = movie.categoryId,
                                                     isAdult = movie.isAdult,
                                                     isUserProtected = movie.isUserProtected
                                                 )
-                                                MovieCard(
-                                                    movie = movie,
-                                                    isLocked = movieLocked,
-                                                    onClick = {
-                                                        if (movieLocked) {
-                                                            pendingMovie = movie
-                                                            showPinDialog = true
-                                                        } else {
-                                                            onMovieClick(movie)
-                                                        }
-                                                    },
-                                                    onLongClick = { showMovieActions(movie) }
-                                                )
+                                                ProviderLabeled(
+                                                    label = uiState.providerLabel(movie.providerId, uiState.moviesSpanProviders)
+                                                ) {
+                                                    MovieCard(
+                                                        movie = movie,
+                                                        isLocked = movieLocked,
+                                                        onClick = {
+                                                            if (movieLocked) {
+                                                                pendingMovie = movie
+                                                                showPinDialog = true
+                                                            } else {
+                                                                onMovieClick(movie)
+                                                            }
+                                                        },
+                                                        onLongClick = { showMovieActions(movie) }
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -1081,23 +1545,28 @@ fun SearchScreen(
                                                 )
                                             ) { seriesItem ->
                                                 val seriesLocked = isLocked(
+                                                    providerId = seriesItem.providerId,
                                                     categoryId = seriesItem.categoryId,
                                                     isAdult = seriesItem.isAdult,
                                                     isUserProtected = seriesItem.isUserProtected
                                                 )
-                                                SeriesCard(
-                                                    series = seriesItem,
-                                                    isLocked = seriesLocked,
-                                                    onClick = {
-                                                        if (seriesLocked) {
-                                                            pendingSeries = seriesItem
-                                                            showPinDialog = true
-                                                        } else {
-                                                            onSeriesClick(seriesItem)
-                                                        }
-                                                    },
-                                                    onLongClick = { showSeriesActions(seriesItem) }
-                                                )
+                                                ProviderLabeled(
+                                                    label = uiState.providerLabel(seriesItem.providerId, uiState.seriesSpanProviders)
+                                                ) {
+                                                    SeriesCard(
+                                                        series = seriesItem,
+                                                        isLocked = seriesLocked,
+                                                        onClick = {
+                                                            if (seriesLocked) {
+                                                                pendingSeries = seriesItem
+                                                                showPinDialog = true
+                                                            } else {
+                                                                onSeriesClick(seriesItem)
+                                                            }
+                                                        },
+                                                        onLongClick = { showSeriesActions(seriesItem) }
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -1125,9 +1594,15 @@ fun SearchScreen(
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 channels = row,
                                                 columns = channelColumns,
+                                                firstFocusRequester = firstChannelFocusRequester.takeIf { rowIndex == 0 },
                                                 nowMs = nowMs,
+                                                checkBadge = channelChecks::badgeFor,
+                                                providerLabel = { channel ->
+                                                    uiState.providerLabel(channel.providerId, uiState.channelsSpanProviders)
+                                                },
                                                 isLocked = { channel ->
                                                     isLocked(
+                                                        providerId = channel.providerId,
                                                         categoryId = channel.categoryId,
                                                         isAdult = channel.isAdult,
                                                         isUserProtected = channel.isUserProtected
@@ -1138,7 +1613,7 @@ fun SearchScreen(
                                                         pendingChannel = channel
                                                         showPinDialog = true
                                                     } else {
-                                                        onChannelClick(channel)
+                                                        openChannel(channel)
                                                     }
                                                 },
                                                 onChannelLongClick = { channel -> showChannelActions(channel) }
@@ -1155,8 +1630,12 @@ fun SearchScreen(
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 movies = row,
                                                 columns = posterColumns,
+                                                providerLabel = { movie ->
+                                                    uiState.providerLabel(movie.providerId, uiState.moviesSpanProviders)
+                                                },
                                                 isLocked = { movie ->
                                                     isLocked(
+                                                        providerId = movie.providerId,
                                                         categoryId = movie.categoryId,
                                                         isAdult = movie.isAdult,
                                                         isUserProtected = movie.isUserProtected
@@ -1184,8 +1663,12 @@ fun SearchScreen(
                                                 onColumnFocused = ::onResultColumnFocused,
                                                 seriesItems = row,
                                                 columns = posterColumns,
+                                                providerLabel = { seriesItem ->
+                                                    uiState.providerLabel(seriesItem.providerId, uiState.seriesSpanProviders)
+                                                },
                                                 isLocked = { seriesItem ->
                                                     isLocked(
+                                                        providerId = seriesItem.providerId,
                                                         categoryId = seriesItem.categoryId,
                                                         isAdult = seriesItem.isAdult,
                                                         isUserProtected = seriesItem.isUserProtected
@@ -1223,6 +1706,7 @@ fun SearchScreen(
                 if (relevant && hintContext != null) {
                     SearchRemoteHints(
                         context = hintContext,
+                        upLeadsToCheck = showCheckBar,
                         atRowStart = resultAtRowStart,
                         hasResults = hasResults,
                         keyboardVisible = WindowInsets.isImeVisible
@@ -1264,6 +1748,7 @@ private fun Modifier.trackResultRow(row: Int, onFocused: (Int) -> Unit): Modifie
 @Composable
 private fun SearchRemoteHints(
     context: SearchHintContext,
+    upLeadsToCheck: Boolean,
     hasResults: Boolean,
     keyboardVisible: Boolean,
     atRowStart: Boolean,
@@ -1291,7 +1776,10 @@ private fun SearchRemoteHints(
         when (context) {
             SearchHintContext.TOP_RESULT -> {
                 SearchRemoteHint(listOf(ok), R.string.search_hint_action_open)
-                SearchRemoteHint(listOf(up), R.string.search_hint_action_up)
+                SearchRemoteHint(
+                    listOf(up),
+                    if (upLeadsToCheck) com.streamvault.core.ui.R.string.stream_check_start else R.string.search_hint_action_up
+                )
                 SearchRemoteHint(listOf(down), R.string.search_hint_action_more)
                 SearchRowHints(side, toResults, atRowStart)
             }
@@ -1537,23 +2025,27 @@ private fun SearchRecentRow(
 
 @Composable
 private fun SearchScopeTabs(
+    listState: LazyListState,
+    selectedTabFocus: FocusRequester,
     selectedTab: SearchTab,
+    hiddenTabs: Set<SearchTab>,
     tabCounts: Map<SearchTab, Int>?,
     onTabSelected: (SearchTab) -> Unit,
     selectedStateLabel: String,
     modifier: Modifier = Modifier
 ) {
-    val listState = rememberLazyListState()
-    val selectedTabFocus = remember { FocusRequester() }
+    val visibleTabs = remember(hiddenTabs) { SearchTab.entries.filterNot { it in hiddenTabs } }
     FocusSafeLazyRow(
         state = listState,
         // Entering the tabs lands on the selected scope (focus landing rule).
         modifier = modifier
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .enterOnActiveItem(ActiveRowTarget(selectedTabFocus, selectedTab.ordinal, listState)),
+            .enterOnActiveItem(
+                ActiveRowTarget(selectedTabFocus, visibleTabs.indexOf(selectedTab).coerceAtLeast(0), listState)
+            ),
         horizontalArrangement = Arrangement.spacedBy(LocalAppSpacing.current.xxs)
     ) {
-        items(SearchTab.values().toList(), key = { it.name }) { tab ->
+        items(visibleTabs, key = { it.name }) { tab ->
             val name = stringResource(tab.titleRes)
             val count = tabCounts?.get(tab)
             val label = when {
@@ -1620,9 +2112,19 @@ private fun <T : Any> SearchResultRail(
     onColumnFocused: (atStart: Boolean) -> Unit,
     onSeeAll: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict> = emptyMap(),
     itemContent: @Composable (T) -> Unit
 ) {
-    Box(modifier = modifier) {
+    val rowState = rememberLazyListState()
+    val firstItemFocusRequester = remember { FocusRequester() }
+    var railFocused by remember { mutableStateOf(false) }
+    ShowBestChannelAfterCheck(
+        ranking = ranking,
+        channelFocused = { railFocused },
+        scrollToStart = { rowState.requestScrollToItem(0) },
+        firstChannel = firstItemFocusRequester
+    )
+    Box(modifier = modifier.onFocusChanged { railFocused = it.hasFocus }) {
         // No inset, so the rail starts under the scope pills; the pane gap above is kept small for the same reason.
         CategoryRow(
             title = title,
@@ -1631,6 +2133,8 @@ private fun <T : Any> SearchResultRail(
             onSeeAll = onSeeAll,
             contentInset = 0.dp,
             headerTopPadding = LocalAppSpacing.current.xs,
+            rowState = rowState,
+            firstItemFocusRequester = firstItemFocusRequester,
             onItemFocused = { item -> onColumnFocused(item == items.firstOrNull()) }
         ) { item ->
             itemContent(item)
@@ -1638,16 +2142,72 @@ private fun <T : Any> SearchResultRail(
     }
 }
 
+/**
+ * A finished check sorts the channels by quality ([ranking] changes): the list then shows its start, where the best
+ * ones are. If focus was on a channel it moves to the best one, because its own card may be gone from view.
+ */
+@Composable
+private fun ShowBestChannelAfterCheck(
+    ranking: Map<ChannelCheckKey, ChannelCheckState.Verdict>,
+    channelFocused: () -> Boolean,
+    scrollToStart: () -> Unit,
+    firstChannel: FocusRequester
+) {
+    var shownRanking by remember { mutableStateOf(ranking) }
+    // Read before the new order is laid out: a card that leaves the list takes the focus with it.
+    val hadFocus = remember(ranking) { channelFocused() }
+    LaunchedEffect(ranking) {
+        if (ranking == shownRanking) return@LaunchedEffect
+        shownRanking = ranking
+        scrollToStart()
+        if (!hadFocus) return@LaunchedEffect
+        withFrameNanos { }
+        firstChannel.requestFocusSafely(tag = "SearchScreen", target = "Best channel")
+    }
+}
+
+/**
+ * A result card with its provider's name under it (text, not colour, tells the sources apart). The column is as
+ * wide as the card, and the name is cut with an ellipsis rather than widening it.
+ */
+@Composable
+private fun ProviderLabeled(label: String?, content: @Composable () -> Unit) {
+    if (label == null) {
+        content()
+        return
+    }
+    Column(modifier = Modifier.width(IntrinsicSize.Min)) {
+        content()
+        ProviderLabelText(label, Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun ProviderLabelText(label: String?, modifier: Modifier = Modifier) {
+    if (label == null) return
+    Text(
+        text = label,
+        style = MaterialTheme.typography.bodySmall,
+        color = AppColors.TextSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier.padding(top = LocalAppSpacing.current.xxs)
+    )
+}
+
 @Composable
 private fun SearchChannelGridRow(
     channels: List<Channel>,
     columns: Int,
     nowMs: Long,
+    checkBadge: (Channel) -> StreamCheckBadge?,
+    providerLabel: (Channel) -> String?,
     isLocked: (Channel) -> Boolean,
     onChannelClick: (Channel, Boolean) -> Unit,
     onChannelLongClick: (Channel) -> Unit,
     onColumnFocused: (atStart: Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    firstFocusRequester: FocusRequester? = null
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -1655,11 +2215,14 @@ private fun SearchChannelGridRow(
     ) {
         channels.forEachIndexed { column, channel ->
             val locked = isLocked(channel)
-            Box(modifier = Modifier.weight(1f).trackResultColumn(column, onColumnFocused)) {
+            val focusTarget = if (column == 0 && firstFocusRequester != null) Modifier.focusRequester(firstFocusRequester) else Modifier
+            Box(modifier = Modifier.weight(1f).then(focusTarget).trackResultColumn(column, onColumnFocused)) {
                 LiveChannelRowSurface(
                     channel = channel,
                     nowMs = nowMs,
+                    sourceBadgeLabel = providerLabel(channel),
                     isLocked = locked,
+                    checkBadge = checkBadge(channel).takeUnless { locked },
                     onClick = { onChannelClick(channel, locked) },
                     onLongClick = { onChannelLongClick(channel) }
                 )
@@ -1674,6 +2237,7 @@ private fun SearchChannelGridRow(
 private fun SearchMovieGridRow(
     movies: List<Movie>,
     columns: Int,
+    providerLabel: (Movie) -> String?,
     isLocked: (Movie) -> Boolean,
     onMovieClick: (Movie, Boolean) -> Unit,
     onMovieLongClick: (Movie) -> Unit,
@@ -1686,13 +2250,16 @@ private fun SearchMovieGridRow(
     ) {
         movies.forEachIndexed { column, movie ->
             val locked = isLocked(movie)
-            Box(modifier = Modifier.weight(1f).aspectRatio(PosterAspectRatio).trackResultColumn(column, onColumnFocused)) {
-                MovieCard(
-                    movie = movie,
-                    isLocked = locked,
-                    onClick = { onMovieClick(movie, locked) },
-                    onLongClick = { onMovieLongClick(movie) }
-                )
+            Column(modifier = Modifier.weight(1f).trackResultColumn(column, onColumnFocused)) {
+                Box(modifier = Modifier.fillMaxWidth().aspectRatio(PosterAspectRatio)) {
+                    MovieCard(
+                        movie = movie,
+                        isLocked = locked,
+                        onClick = { onMovieClick(movie, locked) },
+                        onLongClick = { onMovieLongClick(movie) }
+                    )
+                }
+                ProviderLabelText(providerLabel(movie), Modifier.fillMaxWidth())
             }
         }
         repeat(columns - movies.size) { Spacer(modifier = Modifier.weight(1f)) }
@@ -1703,6 +2270,7 @@ private fun SearchMovieGridRow(
 private fun SearchSeriesGridRow(
     seriesItems: List<Series>,
     columns: Int,
+    providerLabel: (Series) -> String?,
     isLocked: (Series) -> Boolean,
     onSeriesClick: (Series, Boolean) -> Unit,
     onSeriesLongClick: (Series) -> Unit,
@@ -1715,13 +2283,16 @@ private fun SearchSeriesGridRow(
     ) {
         seriesItems.forEachIndexed { column, seriesItem ->
             val locked = isLocked(seriesItem)
-            Box(modifier = Modifier.weight(1f).aspectRatio(PosterAspectRatio).trackResultColumn(column, onColumnFocused)) {
-                SeriesCard(
-                    series = seriesItem,
-                    isLocked = locked,
-                    onClick = { onSeriesClick(seriesItem, locked) },
-                    onLongClick = { onSeriesLongClick(seriesItem) }
-                )
+            Column(modifier = Modifier.weight(1f).trackResultColumn(column, onColumnFocused)) {
+                Box(modifier = Modifier.fillMaxWidth().aspectRatio(PosterAspectRatio)) {
+                    SeriesCard(
+                        series = seriesItem,
+                        isLocked = locked,
+                        onClick = { onSeriesClick(seriesItem, locked) },
+                        onLongClick = { onSeriesLongClick(seriesItem) }
+                    )
+                }
+                ProviderLabelText(providerLabel(seriesItem), Modifier.fillMaxWidth())
             }
         }
         repeat(columns - seriesItems.size) { Spacer(modifier = Modifier.weight(1f)) }
@@ -1766,7 +2337,7 @@ private fun SearchCatalogNotice(
         )
         if (completeness == CatalogCompleteness.PARTIAL || completeness == CatalogCompleteness.TRUNCATED) {
             // Secondary (rule 13): the results below are the screen's focus, so this stays below them in weight.
-            Button(
+            TvMaterialButton(
                 onClick = onBuildCompleteIndex,
                 colors = secondaryButtonColors(),
                 shape = ButtonDefaults.shape(shape = BrowseShapes.Control),
@@ -1810,6 +2381,18 @@ private fun SearchItemActionsDialog(
     onHide: (() -> Unit)?,
     onToggleLock: (() -> Unit)?
 ) {
+    if (currentAppLayout().isPhone) {
+        SearchItemActionsSheetPhone(
+            title = title,
+            isFavorite = isFavorite,
+            isProtected = isProtected,
+            onDismiss = onDismiss,
+            onToggleFavorite = onToggleFavorite,
+            onHide = onHide,
+            onToggleLock = onToggleLock
+        )
+        return
+    }
     // Ghost-click debounce: ignore select key-up inherited from the long-press gesture
     var canInteract by remember { mutableStateOf(false) }
     val firstFocusRequester = remember { FocusRequester() }

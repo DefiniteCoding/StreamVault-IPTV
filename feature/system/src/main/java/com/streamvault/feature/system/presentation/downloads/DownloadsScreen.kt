@@ -1,6 +1,7 @@
 package com.streamvault.feature.system.presentation.downloads
 
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.design.contentOnColor
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -10,7 +11,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,9 +46,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -64,8 +66,11 @@ import coil3.compose.AsyncImage
 import com.streamvault.feature.system.R
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.core.ui.design.BrowseColors as AppColors
+import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.navigation.AppDestination
+import com.streamvault.core.navigation.PlayerNavigationRequest
 import com.streamvault.domain.model.DownloadItem
 import com.streamvault.domain.model.DownloadStatus
 import com.streamvault.feature.system.api.SystemScaffoldContent
@@ -78,11 +83,11 @@ import com.streamvault.core.ui.interaction.TvTertiaryButton
 @Composable
 fun DownloadsScreen(
     scaffold: SystemScaffoldContent,
+    onPlay: (PlayerNavigationRequest) -> Unit,
     viewModel: DownloadsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let(viewModel::onFolderSelected)
@@ -107,7 +112,7 @@ fun DownloadsScreen(
             uiState = uiState,
             scaffold = scaffold,
             onChangeFolder = { folderPicker.launch(null) },
-            onOpen = { download -> viewModel.playDownload(download)?.let(context::startActivity) },
+            onOpen = { download -> viewModel.playbackRequest(download)?.let(onPlay) },
             onResume = viewModel::resumeDownload,
             onDelete = viewModel::showDeleteConfirm,
             onConfirmDelete = viewModel::confirmDelete,
@@ -145,12 +150,7 @@ internal fun DownloadsContent(
     val folderButtonFocus = remember { FocusRequester() }
     val gridState = rememberLazyListState()
     var deletingId by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(folderButtonFocus) {
-        folderButtonFocus.requestFocusSafely(
-            tag = "DownloadsScreen",
-            target = "Initial downloads content"
-        )
-    }
+    var openingFocusPending by remember { mutableStateOf(true) }
     LaunchedEffect(deletingId, uiState.downloads) {
         val id = deletingId ?: return@LaunchedEffect
         if (uiState.downloads.none { it.id == id }) {
@@ -167,14 +167,36 @@ internal fun DownloadsContent(
         true,
         false
     ) {
+      if (currentAppLayout().isPhone) {
+        DownloadsPhoneContent(
+            uiState = uiState,
+            onChangeFolder = onChangeFolder,
+            onOpen = onOpen,
+            onResume = onResume,
+            onDelete = onDelete,
+            onClearTorrentCache = onClearTorrentCache,
+        )
+      } else {
         val downloadFolderLabel = uiState.storageConfig.displayName
             ?: uiState.storageConfig.treeUri
             ?: stringResource(R.string.download_folder_default)
-        val header: @Composable (Dp) -> Unit = { horizontalPadding ->
+        val header: @Composable () -> Unit = {
+            // Focus on opening the screen is asked for here, where the button is composed. The header is a list
+            // item, composed during layout, so an effect on the screen itself can run before the button exists.
+            // Only once: the header is composed again each time it scrolls back into view.
+            if (openingFocusPending) {
+                LaunchedEffect(folderButtonFocus) {
+                    folderButtonFocus.requestFocusSafely(
+                        tag = "DownloadsScreen",
+                        target = "Initial downloads content"
+                    )
+                    openingFocusPending = false
+                }
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = horizontalPadding, vertical = 8.dp),
+                    .padding(horizontal = DownloadsHorizontalPadding, vertical = 8.dp),
                 horizontalAlignment = Alignment.End
             ) {
                 TvPrimaryButton(onClick = onChangeFolder, modifier = Modifier.focusRequester(folderButtonFocus)) {
@@ -197,31 +219,30 @@ internal fun DownloadsContent(
                 status = uiState.torrentCacheStatus,
                 isClearing = uiState.isClearingTorrentCache,
                 onClear = onClearTorrentCache,
-                horizontalPadding = horizontalPadding
+                horizontalPadding = DownloadsHorizontalPadding
             )
         }
 
-        when {
-            uiState.isLoading -> Column(modifier = Modifier.fillMaxSize()) {
-                header(16.dp)
-                DownloadsLoadingState(Modifier.weight(1f))
-            }
-            uiState.downloads.isEmpty() -> Column(modifier = Modifier.fillMaxSize()) {
-                header(16.dp)
-                DownloadsEmptyState(Modifier.weight(1f))
-            }
-            // The header scrolls with the cards: a card is taller than the space left below a fixed header on a TV,
-            // so its buttons would sit off screen where the remote can't reach them.
-            else -> DownloadsGrid(
-                downloads = uiState.downloads,
-                state = gridState,
-                header = { header(0.dp) },
-                onOpenClick = onOpen,
-                onResumeClick = onResume,
-                onDeleteClick = onDelete,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        // One list for every state, so the header is the same node while the downloads load and after. A header
+        // composed separately for each state would dispose the focused folder button when loading ends, and the
+        // remote's focus would fall back to the top menu.
+        // The header scrolls with the cards: a card is taller than the space left below a fixed header on a TV,
+        // so its buttons would sit off screen where the remote can't reach them.
+        DownloadsList(
+            downloads = uiState.downloads,
+            placeholder = when {
+                uiState.isLoading -> DownloadsPlaceholder.Loading
+                uiState.downloads.isEmpty() -> DownloadsPlaceholder.Empty
+                else -> null
+            },
+            state = gridState,
+            header = header,
+            onOpenClick = onOpen,
+            onResumeClick = onResume,
+            onDeleteClick = onDelete,
+            modifier = Modifier.fillMaxSize()
+        )
+      }
     }
 
     uiState.deleteConfirmItem?.let { item ->
@@ -370,9 +391,27 @@ private fun DownloadsEmptyState(modifier: Modifier = Modifier) {
     }
 }
 
+/** What fills the screen below the header while there are no cards to show. */
+private enum class DownloadsPlaceholder { Loading, Empty }
+
+private val DownloadsHorizontalPadding = 16.dp
+
+/**
+ * Lets a list item that fills the list also cover the room [FocusSafeLazyColumn] keeps above and below its items for
+ * focus rings, so its content is laid out as it would be filling the screen without a list.
+ */
+private fun Modifier.coverListFocusRoom(): Modifier = layout { measurable, constraints ->
+    val room = FocusOverflowPadding.roundToPx()
+    val placeable = measurable.measure(
+        constraints.copy(minHeight = constraints.minHeight + room * 2, maxHeight = constraints.maxHeight + room * 2)
+    )
+    layout(placeable.width, constraints.maxHeight) { placeable.place(0, -room) }
+}
+
 @Composable
-private fun DownloadsGrid(
+private fun DownloadsList(
     downloads: List<DownloadItem>,
+    placeholder: DownloadsPlaceholder?,
     state: LazyListState,
     header: @Composable () -> Unit,
     onOpenClick: (DownloadItem) -> Unit,
@@ -382,46 +421,90 @@ private fun DownloadsGrid(
 ) {
     val minCardWidth = if (LocalConfiguration.current.screenWidthDp < 700) 180.dp else 250.dp
     val spacing = 12.dp
+    val sections = remember(downloads) { groupDownloads(downloads) }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         // As many columns as GridCells.Adaptive(minCardWidth) would give.
-        val columns = ((maxWidth - 32.dp + spacing) / (minCardWidth + spacing)).toInt().coerceAtLeast(1)
+        val columns = ((maxWidth - DownloadsHorizontalPadding * 2 + spacing) / (minCardWidth + spacing))
+            .toInt()
+            .coerceAtLeast(1)
+        // The side padding is on each item instead of the list, so the placeholders get the full width.
         FocusSafeLazyColumn(
             state = state,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(spacing)
         ) {
             item(key = "header") {
-                header()
-            }
-            items(downloads.chunked(columns), key = { row -> row.first().id }) { row ->
-                // The cards of a row share one height, so their buttons line up and Up/Down move straight between
-                // rows instead of sideways to whichever card's buttons happen to sit lower.
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(spacing)
-                ) {
-                    row.forEach { download ->
-                        DownloadCard(
-                            download = download,
-                            onOpenClick = { onOpenClick(download) },
-                            onResumeClick = { onResumeClick(download) },
-                            onDeleteClick = { onDeleteClick(download) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                        )
+                Column(
+                    modifier = if (placeholder == null) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .fillParentMaxHeight()
+                            .coverListFocusRoom()
                     }
-                    repeat(columns - row.size) {
-                        Spacer(modifier = Modifier.weight(1f))
+                ) {
+                    header()
+                    when (placeholder) {
+                        DownloadsPlaceholder.Loading -> DownloadsLoadingState(Modifier.weight(1f))
+                        DownloadsPlaceholder.Empty -> DownloadsEmptyState(Modifier.weight(1f))
+                        null -> Unit
+                    }
+                }
+            }
+            if (placeholder == null) sections.forEach { section ->
+                item(key = "section:${section.key}") {
+                    DownloadSectionHeading(section)
+                }
+                items(section.items.chunked(columns), key = { row -> row.first().id }) { row ->
+                    // The cards of a row share one height, so their buttons line up and Up/Down move straight
+                    // between rows instead of sideways to whichever card's buttons happen to sit lower.
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = DownloadsHorizontalPadding)
+                            .height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(spacing)
+                    ) {
+                        row.forEach { download ->
+                            DownloadCard(
+                                download = download,
+                                onOpenClick = { onOpenClick(download) },
+                                onResumeClick = { onResumeClick(download) },
+                                onDeleteClick = { onDeleteClick(download) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                            )
+                        }
+                        repeat(columns - row.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DownloadSectionHeading(section: DownloadSection) {
+    Text(
+        text = when (section) {
+            is DownloadSection.Series -> section.name
+            is DownloadSection.OtherEpisodes -> stringResource(R.string.downloads_section_other_episodes)
+            is DownloadSection.Movies -> stringResource(R.string.downloads_section_movies)
+        },
+        style = MaterialTheme.typography.titleMedium,
+        color = AppColors.TextPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = DownloadsHorizontalPadding)
+            .padding(top = LocalAppSpacing.current.xs)
+            .semantics { heading() }
+    )
 }
 
 @Composable
@@ -621,7 +704,7 @@ private fun DownloadProgress(status: DownloadStatus, progress: Float) {
 }
 
 @Composable
-private fun statusLabel(status: DownloadStatus): String {
+internal fun statusLabel(status: DownloadStatus): String {
     return when (status) {
         DownloadStatus.COMPLETED -> stringResource(R.string.downloads_status_completed)
         DownloadStatus.DOWNLOADING -> stringResource(R.string.downloads_status_downloading)
@@ -668,7 +751,6 @@ private fun ConfirmDialog(
         title = title,
         onDismissRequest = onDismiss,
         widthFraction = 0.44f,
-        heightFraction = null,
         bodyHeightFraction = 0.22f,
         content = {
             Text(

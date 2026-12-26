@@ -39,6 +39,7 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextOverflow
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
@@ -62,7 +63,7 @@ internal fun SportsDiscoverySearch(
     LaunchedEffect(acceptsInput) {
         if (acceptsInput) {
             withFrameNanos { }
-            inputFocusRequester.requestFocus()
+            inputFocusRequester.requestFocusSafely()
             keyboardController?.show()
         }
     }
@@ -228,7 +229,7 @@ private fun InclusionRow(label: String, included: Boolean, onClick: () -> Unit) 
     }
 }
 
-private fun SportType.labelResource(): Int = when (this) {
+internal fun SportType.labelResource(): Int = when (this) {
     SportType.FOOTBALL -> R.string.live_sports_filter_football
     SportType.BASKETBALL -> R.string.live_sports_filter_basketball
     SportType.MOTORSPORT -> R.string.live_sports_filter_motorsport

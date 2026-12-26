@@ -1,5 +1,7 @@
 package com.streamvault.feature.settings.presentation
 
+import com.streamvault.core.ui.layout.currentAppLayout
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -11,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
@@ -21,11 +24,15 @@ import com.streamvault.domain.model.AppTimeFormat
 import com.streamvault.domain.model.LegacyProvider as Provider
 import com.streamvault.domain.model.ProviderStatus
 import com.streamvault.domain.model.ProviderType
+import com.streamvault.domain.model.contentPolicy
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 public fun ProviderSettingsCard(
     provider: Provider,
-    isActive: Boolean,
+    use: ProviderUse,
+    /** The provider flagged active in the database; a combined source leaves that flag on one of the providers. */
+    isActiveProvider: Boolean,
     availability: ProviderAvailabilityUiState,
     isSyncing: Boolean,
     appTimeFormat: AppTimeFormat,
@@ -34,7 +41,8 @@ public fun ProviderSettingsCard(
     xtreamIndexSectionStatuses: Map<String, ProviderCatalogCountStatus>,
     diagnostics: ProviderDiagnosticsUiModel?,
     databaseMaintenance: DatabaseMaintenanceUiModel?,
-    syncWarnings: List<String>,
+    syncWarnings: List<SettingsSyncWarning>,
+    guideLastError: String? = null,
     onRetryWarningAction: (ProviderWarningAction) -> Unit,
     onConnect: () -> Unit,
     onCheckAvailability: () -> Unit,
@@ -51,7 +59,7 @@ public fun ProviderSettingsCard(
     val primaryActionFocusRequester = remember { FocusRequester() }
     val liveOnboardingIncomplete = provider.type == ProviderType.XTREAM_CODES &&
         provider.status == ProviderStatus.PARTIAL &&
-        !isActive
+        !isActiveProvider
     val liveOnboardingMessageRes = if (liveOnboardingIncomplete) {
         xtreamLiveOnboardingMessageRes(xtreamLiveOnboardingPhase)
     } else {
@@ -61,41 +69,47 @@ public fun ProviderSettingsCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .settingsDetailPanel(accented = isActive)
+            .settingsDetailPanel(accented = use != ProviderUse.NotInUse)
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Provider info
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val identity: @Composable (Modifier) -> Unit = { identityModifier ->
+            Column(identityModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = provider.name,
+                    text = breakableProviderName(provider.name),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                     color = OnBackground
                 )
                 Text(
-                    text = diagnostics?.sourceLabel ?: provider.type.name.replace('_', ' '),
+                    text = diagnostics?.sourceLabel ?: stringResource(providerTypeLabelRes(provider)),
                     style = MaterialTheme.typography.labelMedium,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
+        }
+        val badges: @Composable () -> Unit = {
             ProviderConnectionStatusBadge(availability)
-            if (isActive) {
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.settings_provider_in_use),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Primary,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    modifier = Modifier
-                        .background(Primary.copy(alpha = 0.1f), SettingsDetailShapes.Badge)
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
-                )
+            if (use != ProviderUse.NotInUse) {
+                SourceInUseBadge(inCombinedSource = use == ProviderUse.InCombinedSource)
+            }
+        }
+        if (currentAppLayout().isPhone) {
+            // Beside the badges a phone leaves the name a few letters of width, one syllable per line.
+            identity(Modifier.fillMaxWidth())
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) { badges() }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                identity(Modifier.weight(1f))
+                badges()
             }
         }
 
@@ -118,7 +132,7 @@ public fun ProviderSettingsCard(
                         )
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             } else {
                 Spacer(Modifier.weight(1f))
@@ -149,8 +163,23 @@ public fun ProviderSettingsCard(
         Text(
             text = expirationText,
             style = MaterialTheme.typography.bodySmall,
-            color = if (expDate != null && expDate < System.currentTimeMillis() && expDate != Long.MAX_VALUE) ErrorColor else OnSurfaceDim
+            color = if (expDate != null && expDate < System.currentTimeMillis() && expDate != Long.MAX_VALUE) ErrorColor else TextSecondary
         )
+
+        val contentPolicy = provider.contentPolicy()
+        val turnedOff = turnedOffSectionLabels(contentPolicy)
+        if (turnedOff.isNotEmpty()) {
+            Text(
+                text = stringResource(
+                    R.string.settings_provider_content_off,
+                    turnedOff.map { stringResource(it) }.joinToString(", ")
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
 
         if (liveOnboardingMessageRes != null) {
             Text(
@@ -162,7 +191,7 @@ public fun ProviderSettingsCard(
                 Text(
                     text = onboarding.summary,
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim
+                    color = TextSecondary
                 )
             }
         }
@@ -177,7 +206,7 @@ public fun ProviderSettingsCard(
         }
 
         ProviderActionButtons(
-            isActive = isActive,
+            use = use,
             isSyncing = isSyncing,
             liveOnboardingIncomplete = liveOnboardingIncomplete,
             onConnect = onConnect,
@@ -199,18 +228,23 @@ public fun ProviderSettingsCard(
                 color = OnSurface
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ProviderCompactStat(
-                    title = stringResource(R.string.settings_diagnostic_live),
-                    value = model.liveCatalogCount(liveOnboardingIncomplete, xtreamLiveOnboardingPhase),
-                    modifier = Modifier.weight(1f)
-                )
-                ProviderCompactStat(
-                    title = stringResource(R.string.settings_diagnostic_movies),
-                    value = model.movieCatalogCount(xtreamIndexSectionStatuses["MOVIE"]),
-                    syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
-                    modifier = Modifier.weight(1f)
-                )
-                if (provider.type != ProviderType.M3U) {
+                // Sections the provider has turned off have no count to show.
+                if (contentPolicy.showsTile(ContentTile.LIVE)) {
+                    ProviderCompactStat(
+                        title = stringResource(R.string.settings_diagnostic_live),
+                        value = model.liveCatalogCount(liveOnboardingIncomplete, xtreamLiveOnboardingPhase),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (contentPolicy.showsTile(ContentTile.MOVIES)) {
+                    ProviderCompactStat(
+                        title = stringResource(R.string.settings_diagnostic_movies),
+                        value = model.movieCatalogCount(xtreamIndexSectionStatuses["MOVIE"]),
+                        syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (provider.type != ProviderType.M3U && contentPolicy.showsTile(ContentTile.SERIES)) {
                     ProviderCompactStat(
                         title = stringResource(R.string.settings_diagnostic_series),
                         value = model.seriesCatalogCount(xtreamIndexSectionStatuses["SERIES"]),
@@ -218,11 +252,23 @@ public fun ProviderSettingsCard(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                ProviderCompactStat(
-                    title = stringResource(R.string.settings_diagnostic_epg),
-                    value = model.epgCatalogCount(xtreamIndexSectionStatuses["EPG"]),
-                    syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
-                    modifier = Modifier.weight(1f)
+                if (contentPolicy.showsTile(ContentTile.GUIDE)) {
+                    ProviderCompactStat(
+                        title = stringResource(R.string.settings_diagnostic_epg),
+                        value = model.epgCatalogCount(xtreamIndexSectionStatuses["EPG"]),
+                        syncingLabel = stringResource(R.string.settings_catalog_count_indexing),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            guideLastError?.let { reason ->
+                // Technical reason from the last failed guide sync, so a failure is diagnosable without logcat.
+                Text(
+                    text = stringResource(R.string.settings_provider_guide_last_error, reason),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = OnSurfaceDim,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -335,6 +381,31 @@ public fun sectionCatalogCount(
         ProviderCatalogCountUiModel(count, ProviderCatalogCountStatus.PENDING)
     }
 }
+
+/** Labels of the sections an Xtream or Stalker provider has turned off, in card order; empty for other types. */
+internal fun turnedOffSectionLabels(policy: com.streamvault.domain.model.ProviderContentPolicy): List<Int> {
+    if (!policy.sectionsSwitchable) return emptyList()
+    return buildList {
+        if (!policy.liveEnabled) add(R.string.settings_diagnostic_live)
+        if (!policy.moviesEnabled) add(R.string.settings_diagnostic_movies)
+        if (!policy.isEnabled(com.streamvault.domain.model.ProviderContentSection.SERIES)) {
+            add(R.string.settings_diagnostic_series)
+        }
+        // The guide follows Live TV; it is listed on its own only when Live TV is on.
+        if (policy.liveEnabled && !policy.guideEnabled) add(R.string.settings_diagnostic_epg)
+    }
+}
+
+internal enum class ContentTile { LIVE, MOVIES, SERIES, GUIDE }
+
+/** Every tile shows for providers without content switches; Xtream and Stalker hide the ones turned off. */
+internal fun com.streamvault.domain.model.ProviderContentPolicy.showsTile(tile: ContentTile): Boolean =
+    !sectionsSwitchable || when (tile) {
+        ContentTile.LIVE -> liveEnabled
+        ContentTile.MOVIES -> moviesEnabled
+        ContentTile.SERIES -> isEnabled(com.streamvault.domain.model.ProviderContentSection.SERIES)
+        ContentTile.GUIDE -> guideEnabled
+    }
 
 internal fun formatProviderSummary(parts: List<String>): String =
     parts.filter(String::isNotBlank).joinToString(" • ")

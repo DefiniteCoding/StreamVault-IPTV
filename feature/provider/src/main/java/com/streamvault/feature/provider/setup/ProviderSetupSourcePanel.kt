@@ -1,6 +1,10 @@
 package com.streamvault.feature.provider.setup
 
+import com.streamvault.core.ui.design.focusRingShape
+import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseShapes
+import com.streamvault.core.ui.design.selectableFocusBorder
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -19,7 +23,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Icon
-import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -56,14 +59,14 @@ internal fun SourceTypeSelectorPanel(
             Text(
                 text = stringResource(R.string.setup_shell_subtitle),
                 style = MaterialTheme.typography.bodySmall,
-                color = OnSurfaceDim,
+                color = TextSecondary,
                 maxLines = 3,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Text(
                 text = stringResource(R.string.setup_source_type_label),
                 style = MaterialTheme.typography.labelSmall,
-                color = TextTertiary
+                color = TextSecondary
             )
             if (!isEditing || sourceType == SourceType.XTREAM) {
                 SourceTypeCard(
@@ -144,10 +147,17 @@ internal fun SourceTypeCard(
             containerColor = if (selected) BrowseColors.SelectedContainer else SurfaceElevated,
             focusedContainerColor = if (selected) BrowseColors.SelectedContainer else SurfaceHighlight
         ),
+        // The library's 1.1 scale pushes the ring past the panel, which clips it.
+        scale = ClickableSurfaceDefaults.scale(focusedScale = BrowseFocusSpec.FocusedScale),
         // No resting stroke; the ring is the focus state. Selection is the tonal fill plus a check, never color alone.
         border = ClickableSurfaceDefaults.border(
             border = Border.None,
-            focusedBorder = Border(BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder))
+            // Outside the card, so on a selected card it stands against the panel, not the pale selected fill.
+            focusedBorder = Border(
+                border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder),
+                inset = BrowseFocusSpec.SelectableRingInset,
+                shape = focusRingShape(BrowseShapes.Artwork)
+            )
         )
     ) {
         Column(
@@ -171,7 +181,7 @@ internal fun SourceTypeCard(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (selected) BrowseColors.OnSelectedContainer else OnSurfaceDim,
+                color = if (selected) BrowseColors.OnSelectedContainer else TextSecondary,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )

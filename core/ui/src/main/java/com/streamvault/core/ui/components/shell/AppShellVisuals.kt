@@ -58,6 +58,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -66,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -124,6 +126,8 @@ import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.LocalAppTypeTokens
 import com.streamvault.core.ui.interaction.mouseClickable
 import com.streamvault.core.ui.interaction.rememberTvInteractionSounds
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.core.ui.layout.isPortraitLayout
 import java.util.Locale
 
@@ -136,7 +140,9 @@ data class UiDestination(
     val id: String,
     val label: String,
     val icon: ImageVector,
-    val selectedIcon: ImageVector = icon
+    val selectedIcon: ImageVector = icon,
+    /** A label of ten characters or fewer for the phone bar and rail, where [label] would be cut off. */
+    val shortLabel: String = label,
 )
 
 /** Search drawn as an icon-only glass pill before the top bar. Its destination never appears as a tab there. */
@@ -145,6 +151,15 @@ data class TopBarSearch(
     val destinationId: String,
     val contentDescription: String
 )
+
+/** A close (exit app) icon pill at the end of the top bar. Provided through [LocalTopBarClose] when the user enables it. */
+@Immutable
+data class TopBarClose(
+    val contentDescription: String,
+    val onClick: () -> Unit
+)
+
+val LocalTopBarClose = staticCompositionLocalOf<TopBarClose?> { null }
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -166,9 +181,12 @@ fun CoreAppScreenScaffold(
     brand: (@Composable () -> Unit)? = null,
     topBarSearch: TopBarSearch? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    phoneBrandTitle: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val spacing = LocalAppSpacing.current
+    // The one place the shell chooses between the television frame and the phone frame.
+    val appLayout = currentAppLayout()
 
     Box(
         modifier = modifier
@@ -178,7 +196,25 @@ fun CoreAppScreenScaffold(
             .testTag("streamvault.destination:$currentDestinationId")
             .browseBackdrop()
     ) {
-        if (isPortraitLayout()) {
+        if (appLayout.isPhone) {
+            PhoneScaffold(
+                landscape = appLayout == AppLayout.PhoneLandscape,
+                currentDestinationId = currentDestinationId,
+                destinations = destinations,
+                onDestinationSelected = onDestinationSelected,
+                title = title,
+                subtitle = subtitle,
+                topBarVisible = topBarVisible,
+                showScreenHeader = showScreenHeader,
+                header = header,
+                topBarActions = topBarActions,
+                // The brand mark stands in for the title on Home only; other screens name themselves.
+                brand = brand.takeIf { phoneBrandTitle },
+                topBarSearch = topBarSearch,
+                contentPadding = contentPadding,
+                content = content,
+            )
+        } else if (isPortraitLayout()) {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                     if (showScreenHeader) {
@@ -253,6 +289,7 @@ fun CoreAppScreenScaffold(
                             tier = topBarTier,
                             brand = brand,
                             search = topBarSearch,
+                            close = LocalTopBarClose.current,
                             actions = topBarActions,
                             brandScrim = topBarOverlaysContent,
                             downTarget = downTarget.takeIf { topBarOverlaysContent },
@@ -423,6 +460,7 @@ private fun TopNavigationBar(
     tier: GlassTier,
     brand: (@Composable () -> Unit)?,
     search: TopBarSearch?,
+    close: TopBarClose?,
     actions: (@Composable RowScope.() -> Unit)?,
     modifier: Modifier = Modifier,
     brandScrim: Boolean = false,
@@ -524,6 +562,19 @@ private fun TopNavigationBar(
                     }
                 }
             }
+        }
+        val status = LocalTopBarStatus.current
+        if (status != null) {
+            // Before the close button, at the end of the bar. Plain status: nothing here takes focus.
+            TopBarStatusPill(
+                status = status,
+                contentColor = pillColors.restContent,
+                textStyle = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.glassSurface(tier, CircleShape)
+            )
+        }
+        if (close != null) {
+            TopNavigationCloseButton(close = close, tier = tier, colors = pillColors)
         }
         if (actions != null) {
             Row(
@@ -657,6 +708,35 @@ private fun TopNavigationSearchPill(
                 Icon(
                     imageVector = Icons.Default.Search,
                     contentDescription = search.contentDescription,
+                    modifier = Modifier.size(TopNavIconSize)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopNavigationCloseButton(
+    close: TopBarClose,
+    tier: GlassTier,
+    colors: PillColors
+) {
+    Box(
+        modifier = Modifier
+            .size(TopBarHeight)
+            .glassSurface(tier, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        FocusPill(
+            selected = null,
+            colors = colors,
+            role = Role.Button,
+            onClick = close.onClick
+        ) {
+            Box(modifier = Modifier.size(TopNavSearchPillSize), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = close.contentDescription,
                     modifier = Modifier.size(TopNavIconSize)
                 )
             }
@@ -938,13 +1018,29 @@ fun StatusPill(
     // Set for pills drawn over artwork: a near-solid container carrying [contentColor], instead of the fill's own alpha.
     containerAlpha: Float? = null
 ) {
-    val shape = RoundedCornerShape(cornerRadius)
     val resolvedContentColor = when {
         contentColor.isSpecified -> contentColor
         containerAlpha == null && isStatusFill(containerColor) -> contentOnColor(containerColor)
         containerColor.copy(alpha = 1f) == Color.Black -> Color.White
         else -> AppColors.TextPrimary
     }
+    StatusPillContainer(modifier, containerColor, cornerRadius, horizontalPadding, verticalPadding, containerAlpha) {
+        Text(text = label, style = textStyle, color = resolvedContentColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The fill, shape and shadow of a [StatusPill], for pills whose content is more than one label. */
+@Composable
+internal fun StatusPillContainer(
+    modifier: Modifier,
+    containerColor: Color,
+    cornerRadius: Dp,
+    horizontalPadding: Dp,
+    verticalPadding: Dp,
+    containerAlpha: Float? = null,
+    content: @Composable () -> Unit
+) {
+    val shape = RoundedCornerShape(cornerRadius)
     val shadow = remember(containerColor) { pillShadowFor(containerColor) }
     Box(
         modifier = modifier
@@ -968,7 +1064,7 @@ fun StatusPill(
             .background(if (containerAlpha != null) containerColor.copy(alpha = containerAlpha) else containerColor)
             .padding(horizontal = horizontalPadding, vertical = verticalPadding)
     ) {
-        Text(text = label, style = textStyle, color = resolvedContentColor)
+        content()
     }
 }
 
@@ -980,13 +1076,19 @@ fun StatusPill(
 internal fun kindPillContainer(palette: AppPalette): Color = palette.brandMuted.compositeOver(palette.surface)
 
 @Composable
-fun KindPill(label: String, modifier: Modifier = Modifier) {
+fun KindPill(
+    label: String,
+    modifier: Modifier = Modifier,
+    // Settings rows read on a TV pass a 14sp style (project rule 20); the details hero keeps the label style.
+    textStyle: TextStyle = MaterialTheme.typography.labelSmall
+) {
     val palette = AppColors.current
     StatusPill(
         label = label,
         modifier = modifier,
         containerColor = kindPillContainer(palette),
-        contentColor = palette.textPrimary
+        contentColor = palette.textPrimary,
+        textStyle = textStyle
     )
 }
 
