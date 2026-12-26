@@ -2,7 +2,6 @@ package com.streamvault.feature.provider.setup
 
 import com.streamvault.core.ui.design.BrowseShapes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -12,7 +11,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
@@ -20,7 +18,12 @@ import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
 import com.streamvault.feature.provider.pairing.ProviderQrPairingState
 import com.streamvault.feature.provider.pairing.ProviderQrPairingStatus
-import com.streamvault.core.ui.components.shell.StatusPill
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.tv.material3.Icon
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.browse.*
 
 @Composable
@@ -37,13 +40,11 @@ internal fun PhonePairingCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = BrowseShapes.Control,
-        colors = SurfaceDefaults.colors(containerColor = Surface.copy(alpha = 0.72f)),
-        border = Border(
-            border = BorderStroke(
-                1.dp,
-                if (isActive) Primary.copy(alpha = 0.55f) else SurfaceHighlight
-            ),
-            shape = BrowseShapes.Control
+        // Filled card, no stroke: the active state is carried by the status chip label. The card uses
+        // canvas so the surfaceElevated secondary button inside it stays visible at rest. Light themes
+        // keep canvas next to surfaceElevated, so there the card takes the panel surface instead.
+        colors = SurfaceDefaults.colors(
+            containerColor = if (BrowseColors.current.isLight) BrowseColors.Surface else BrowseColors.Canvas
         )
     ) {
         Column(
@@ -59,26 +60,22 @@ internal fun PhonePairingCard(
                     Text(
                         text = stringResource(R.string.setup_phone_pairing_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = OnBackground
+                        color = BrowseColors.TextPrimary
                     )
                     Text(
                         text = message,
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurfaceDim
+                        color = TextSecondary
                     )
                 }
-                StatusPill(
+                PairingStatusChip(
+                    isError = pairingState.status == ProviderQrPairingStatus.ERROR,
                     label = when (pairingState.status) {
                         ProviderQrPairingStatus.IDLE -> stringResource(R.string.setup_phone_pairing_idle)
                         ProviderQrPairingStatus.READY -> stringResource(R.string.setup_phone_pairing_ready)
                         ProviderQrPairingStatus.RECEIVING -> stringResource(R.string.setup_phone_pairing_receiving)
                         ProviderQrPairingStatus.COMPLETE -> stringResource(R.string.setup_phone_pairing_complete)
                         ProviderQrPairingStatus.ERROR -> stringResource(R.string.setup_phone_pairing_error)
-                    },
-                    containerColor = if (pairingState.status == ProviderQrPairingStatus.ERROR) {
-                        ErrorColor.copy(alpha = 0.35f)
-                    } else {
-                        PrimaryGlow
                     }
                 )
             }
@@ -112,13 +109,13 @@ internal fun PhonePairingCard(
                         Text(
                             text = stringResource(R.string.setup_phone_pairing_security_warning),
                             style = MaterialTheme.typography.bodySmall,
-                            color = ErrorColor
+                            color = BrowseColors.Live
                         )
                         pairingState.url?.let { url ->
                             Text(
                                 text = url,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Primary,
+                                color = BrowseColors.TextPrimary,
                                 maxLines = 3
                             )
                         }
@@ -147,5 +144,28 @@ internal fun PhonePairingCard(
                 }
             }
         }
+    }
+}
+
+/** Status chip: tonal fill, no stroke at rest; the label (plus a warning icon on error) carries the state. */
+@Composable
+private fun PairingStatusChip(label: String, isError: Boolean) {
+    val spacing = LocalAppSpacing.current
+    Row(
+        modifier = Modifier
+            .background(BrowseColors.SurfaceAccent, RoundedCornerShape(spacing.xs))
+            .padding(horizontal = spacing.sm, vertical = spacing.xs / 2),
+        horizontalArrangement = Arrangement.spacedBy(spacing.xs / 2),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (isError) {
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = null,
+                modifier = Modifier.size(spacing.md),
+                tint = BrowseColors.TextPrimary
+            )
+        }
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = BrowseColors.TextPrimary)
     }
 }

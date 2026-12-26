@@ -1,6 +1,7 @@
 package com.streamvault.feature.live.home
 
 import com.streamvault.core.ui.layout.isPortraitLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 import com.streamvault.core.ui.design.ActiveRowTarget
 import com.streamvault.core.ui.design.browsePanel
@@ -118,6 +119,39 @@ internal fun resolveFocusRestoreTarget(
     else -> null
 }
 
+/**
+ * The category row a focus restore goes to. Until something on this screen has held focus it is the selected
+ * category, the row Live TV opens on. Without this rule the first restore had nothing to go by and took the channel
+ * list or the rail depending on whether the channels had loaded by then.
+ */
+internal fun categoryRestoreId(
+    lastFocusedCategoryId: Long?,
+    lastFocusedChannelId: Long?,
+    selectedCategoryId: Long?
+): Long? = lastFocusedCategoryId ?: selectedCategoryId.takeIf { lastFocusedChannelId == null }
+
+internal enum class EntryChannelFocus {
+    WAIT,
+    FOCUS_FIRST_CHANNEL,
+    NO_CHANNEL
+}
+
+/**
+ * What the view model's request to open on the first channel (saved default category) does now. The end of loading
+ * and the channel list reach the state in separate updates, so "loaded, channels reported, none published" is still
+ * waiting: settling the request there would drop it and leave focus on the category.
+ */
+internal fun resolveEntryChannelFocus(
+    isLoading: Boolean,
+    hasChannels: Boolean,
+    publishedChannelCount: Int
+): EntryChannelFocus = when {
+    isLoading -> EntryChannelFocus.WAIT
+    publishedChannelCount > 0 -> EntryChannelFocus.FOCUS_FIRST_CHANNEL
+    hasChannels -> EntryChannelFocus.WAIT
+    else -> EntryChannelFocus.NO_CHANNEL
+}
+
 private sealed interface FocusedRemoteShortcutTarget {
     data class CategoryTarget(val category: Category) : FocusedRemoteShortcutTarget
     data class ChannelTarget(val channel: Channel) : FocusedRemoteShortcutTarget
@@ -141,6 +175,8 @@ fun LiveHomeScreen(
     isChannelQueuedForMultiView: (Long) -> Boolean,
     currentRoute: String,
     initialCategoryId: Long? = null,
+    /** The Single stream dialog, supplied by the app; null hides the entry point. */
+    singleStreamContent: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -153,8 +189,13 @@ fun LiveHomeScreen(
         { channel -> uiState.allProviders.firstOrNull { it.id == channel.providerId } ?: uiState.provider }
     }
     val shouldShowLiveSourceSwitcher = uiState.showLiveSourceSwitcher && uiState.liveSourceOptions.isNotEmpty()
+    var showSingleStreamDialog by rememberSaveable { mutableStateOf(false) }
+    if (showSingleStreamDialog && singleStreamContent != null) {
+        singleStreamContent { showSingleStreamDialog = false }
+    }
     val isReorderMode = uiState.isChannelReorderMode
     val portrait = isPortraitLayout()
+    val isPhone = currentAppLayout().isPhone
     val isProMode = uiState.liveTvChannelMode == LiveTvChannelMode.PRO && !portrait
     val isDenseMode = uiState.liveTvChannelMode != LiveTvChannelMode.COMFORTABLE
     val isTelevisionDevice = rememberIsTelevisionDevice()
@@ -221,6 +262,10 @@ fun LiveHomeScreen(
 
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         viewModel.clearPreview()
+        viewModel.setEpgScreenActive(false)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.setEpgScreenActive(true)
     }
 
     DisposableEffect(viewModel) {
@@ -445,6 +490,39 @@ fun LiveHomeScreen(
             stringResource(R.string.nav_live_tv),
             uiState.activeLiveSourceTitle.ifBlank { uiState.provider?.name },
         ) {
+            if (isPhone) {
+                LiveHomePhoneContent(
+                    uiState = uiState,
+                    viewModel = viewModel,
+                    nowMs = nowMs,
+                    snackbarHostState = snackbarHostState,
+                    backEnabled = !hasOverlay,
+                    providerNameById = providerNameById,
+                    onLockedCategory = { category ->
+                        pendingUnlockCategory = category
+                        showPinDialog = true
+                    },
+                    onLockedChannel = { channel ->
+                        pendingUnlockChannel = channel
+                        showPinDialog = true
+                    },
+                    onPlayChannel = { channel ->
+                        onChannelClick(
+                            channel,
+                            uiState.selectedCategory,
+                            resolveProviderForChannel(channel),
+                            (uiState.activeLiveSource as? ActiveLiveSource.CombinedM3uSource)?.profileId,
+                            uiState.selectedCombinedSourceProviderId
+                        )
+                    },
+                    onQuickFilters = { showQuickFiltersDialog = true },
+                    onOpenSplit = { showSplitManagerDialog = true },
+                    onOpenGuide = { onNavigate(LiveRoutePatterns.EPG) },
+                    onRequestExitReorder = requestExitReorder,
+                    onOpenMoveTools = { showChannelMoveDialog = true }
+                )
+                return@scaffold
+            }
             if (isReorderMode) {
                 LiveReorderTopBar(
                     categoryName = uiState.reorderCategory?.name ?: uiState.selectedCategory?.name ?: stringResource(R.string.nav_live_tv),
@@ -516,11 +594,12 @@ fun LiveHomeScreen(
                         categoryMatchesSearch(uiState.categorySearchQuery, it.name, it.localizedName(resources))
                     }
                 }
-                val listCategories = remember(visibleCategories) { visibleCategories.withoutFilterPillCategories() }
+                // Favourites and Recent are rows of the list again, as before the pill row.
+                val listCategories = visibleCategories
                 val selectedCategoryId = uiState.selectedCategory?.id
                 var lastFocusedCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
                 // Entering the rail from the channel list lands on the selected category, else the last focused one
-                // (focus landing rule). A selection that is a filter pill, or hidden by the search, is not in the list.
+                // (focus landing rule). A selection hidden by the search is not in the list.
                 val railEntryTarget = remember(listCategories, selectedCategoryId) {
                     {
                         val ids = listCategories.map { it.id }
@@ -577,6 +656,11 @@ fun LiveHomeScreen(
                         ?.requestFocusSafely(tag = "HomeScreen", target = "Category $resolvedCategoryId")
                         ?: false
                 }
+
+                // Read when a restore runs, not when it was scheduled: the selection can still change in between.
+                val latestSelectedCategoryId by rememberUpdatedState(selectedCategoryId)
+                fun categoryRestoreId(): Long? =
+                    categoryRestoreId(lastFocusedCategoryId, lastFocusedChannelId, latestSelectedCategoryId)
 
                 fun requestChannelFocusFromCategory(): Boolean {
                     if (uiState.filteredChannels.isEmpty()) return false
@@ -693,6 +777,7 @@ fun LiveHomeScreen(
                     uiState.shouldAutoFocusFirstChannelOnEntry,
                     uiState.selectedCategory?.id,
                     uiState.isLoading,
+                    uiState.hasChannels,
                     uiState.filteredChannels,
                     hasOverlay,
                     isReorderMode
@@ -700,11 +785,15 @@ fun LiveHomeScreen(
                     if (!uiState.shouldAutoFocusFirstChannelOnEntry || hasOverlay || isReorderMode) {
                         return@LaunchedEffect
                     }
-                    if (uiState.isLoading) return@LaunchedEffect
+                    val entryChannelFocus = resolveEntryChannelFocus(
+                        isLoading = uiState.isLoading,
+                        hasChannels = uiState.hasChannels,
+                        publishedChannelCount = uiState.filteredChannels.size
+                    )
+                    if (entryChannelFocus == EntryChannelFocus.WAIT) return@LaunchedEffect
 
-                    val firstChannelId = uiState.filteredChannels.firstOrNull()?.id
-                    if (firstChannelId != null) {
-                        lastFocusedChannelId = firstChannelId
+                    if (entryChannelFocus == EntryChannelFocus.FOCUS_FIRST_CHANNEL) {
+                        lastFocusedChannelId = uiState.filteredChannels.first().id
                         preferredRestoreTarget = FocusRestoreTarget.CHANNEL.name
                         pendingRestoreTarget = FocusRestoreTarget.CHANNEL
                         focusRestoreNonce++
@@ -712,7 +801,7 @@ fun LiveHomeScreen(
                     viewModel.consumeInitialChannelFocusRequest()
                 }
 
-                // Pill categories have no list row, so closing their options returns focus to the pill, not the first channel.
+                // Options for Favourites and Recent from the channel header: closing them returns focus to the category.
                 fun openPillCategoryOptions(category: Category) {
                     lastFocusedCategoryId = category.id
                     preferredRestoreTarget = FocusRestoreTarget.CATEGORY.name
@@ -745,8 +834,8 @@ fun LiveHomeScreen(
 
                     val canRestoreChannel = lastFocusedChannelId != null &&
                         uiState.filteredChannels.any { it.id == lastFocusedChannelId }
-                    val canRestoreCategory = lastFocusedCategoryId != null &&
-                        visibleCategories.any { it.id == lastFocusedCategoryId }
+                    val categoryId = categoryRestoreId()
+                    val canRestoreCategory = categoryId != null && visibleCategories.any { it.id == categoryId }
                     val restoreTarget = runCatching {
                         FocusRestoreTarget.valueOf(preferredRestoreTarget)
                     }.getOrDefault(FocusRestoreTarget.CHANNEL)
@@ -755,7 +844,7 @@ fun LiveHomeScreen(
                         preferred = restoreTarget,
                         canRestoreChannel = canRestoreChannel,
                         canRestoreCategory = canRestoreCategory,
-                        canRestoreQuickFiltersPill = isQuickFiltersPillShown,
+                        canRestoreQuickFiltersPill = isQuickFiltersPillShown && !isCategorySidebarHidden,
                         isCategorySidebarHidden = isCategorySidebarHidden,
                         hasChannels = uiState.filteredChannels.isNotEmpty(),
                         hasCategories = visibleCategories.isNotEmpty()
@@ -770,7 +859,7 @@ fun LiveHomeScreen(
                     kotlinx.coroutines.delay(80)
                     val restored = when (restoreTarget) {
                         FocusRestoreTarget.CHANNEL -> requestChannelFocus(lastFocusedChannelId)
-                        FocusRestoreTarget.CATEGORY -> requestCategoryFocus(lastFocusedCategoryId)
+                        FocusRestoreTarget.CATEGORY -> requestCategoryFocus(categoryRestoreId())
                         FocusRestoreTarget.QUICK_FILTERS_PILL ->
                             quickFiltersPillFocusRequester.requestFocusSafely(tag = "HomeScreen", target = "Quick filters pill")
                     }
@@ -803,14 +892,14 @@ fun LiveHomeScreen(
 
                         val canRestoreChannel = lastFocusedChannelId != null &&
                             uiState.filteredChannels.any { it.id == lastFocusedChannelId }
-                        val canRestoreCategory = lastFocusedCategoryId != null &&
-                            visibleCategories.any { it.id == lastFocusedCategoryId }
+                        val categoryId = categoryRestoreId()
+                        val canRestoreCategory = categoryId != null && visibleCategories.any { it.id == categoryId }
 
                         pendingRestoreTarget = resolveFocusRestoreTarget(
                             preferred = restoreTarget,
                             canRestoreChannel = canRestoreChannel,
                             canRestoreCategory = canRestoreCategory,
-                            canRestoreQuickFiltersPill = isQuickFiltersPillShown,
+                            canRestoreQuickFiltersPill = isQuickFiltersPillShown && !isCategorySidebarHidden,
                             isCategorySidebarHidden = isCategorySidebarHidden,
                             hasChannels = uiState.filteredChannels.isNotEmpty(),
                             hasCategories = visibleCategories.isNotEmpty()
@@ -821,41 +910,6 @@ fun LiveHomeScreen(
                     }
                 ) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                if (!isReorderMode) {
-                    val favoritesCategory = remember(uiState.categories) {
-                        uiState.categories.firstOrNull { it.id == VirtualCategoryIds.FAVORITES }
-                    }
-                    val recentCategory = remember(uiState.categories) {
-                        uiState.categories.firstOrNull { it.id == VirtualCategoryIds.RECENT }
-                    }
-                    LiveFilterPillRow(
-                        favorites = favoritesCategory,
-                        recent = recentCategory,
-                        selectedCategoryId = uiState.selectedCategory?.id,
-                        activeCategoryFilter = uiState.activeCategoryFilter,
-                        showQuickFilters = isQuickFiltersPillShown,
-                        quickFiltersFocusRequester = quickFiltersPillFocusRequester,
-                        categoryFocusRequesters = categoryFocusRequesters,
-                        onCategory = { category ->
-                            if (isCategoryLocked(category)) {
-                                pendingUnlockCategory = category
-                                showPinDialog = true
-                            } else {
-                                val collapsed = collapseCategorySidebarForSelection()
-                                viewModel.selectCategory(category)
-                                pendingCategoryContentJumpCategoryId = category.id.takeIf { collapsed }
-                            }
-                        },
-                        onFocusedCategory = { lastFocusedCategoryId = it.id },
-                        onCategoryOptions = ::openPillCategoryOptions,
-                        onQuickFilters = {
-                            // The dialog chain (add filter, hidden lists) all closes back onto the pill that opened it.
-                            preferredRestoreTarget = FocusRestoreTarget.QUICK_FILTERS_PILL.name
-                            showQuickFiltersDialog = true
-                        },
-                        onGuide = { onNavigate(LiveRoutePatterns.EPG) }
-                    )
-                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -940,6 +994,7 @@ fun LiveHomeScreen(
                         }
                         LiveCategorySidebarHeader(
                             title = stringResource(R.string.home_categories_title),
+                            sourceName = uiState.visibleLiveSourceName,
                             currentSource = uiState.activeLiveSource,
                             sourceOptions = uiState.liveSourceOptions,
                             showSourceSwitcher = shouldShowLiveSourceSwitcher,
@@ -951,7 +1006,16 @@ fun LiveHomeScreen(
                             noSourceLabel = stringResource(R.string.playlist_no_provider),
                             selectedLabel = stringResource(R.string.label_selected),
                             unavailableLabel = stringResource(R.string.live_source_unavailable_short),
-                            isReorderMode = isReorderMode
+                            isReorderMode = isReorderMode,
+                            showQuickFilters = isQuickFiltersPillShown,
+                            quickFilterActive = uiState.activeCategoryFilter != null,
+                            quickFiltersFocusRequester = quickFiltersPillFocusRequester,
+                            onQuickFilters = {
+                                // The dialog chain (add filter, hidden lists) all closes back onto this button.
+                                preferredRestoreTarget = FocusRestoreTarget.QUICK_FILTERS_PILL.name
+                                showQuickFiltersDialog = true
+                            },
+                            onSingleStream = singleStreamContent?.let { { showSingleStreamDialog = true } }
                         )
 
                         LiveCategoryListHost(
@@ -1162,7 +1226,7 @@ fun LiveHomeScreen(
                                         accessibilityDescription = buildString {
                                             val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
                                             append(
-                                                channel.number.takeIf { it > 0 }?.let {
+                                                channel.displayNumber?.let {
                                                     stringResource(R.string.a11y_channel_with_number, it, channel.name)
                                                 } ?: channel.name
                                             )
@@ -1260,12 +1324,14 @@ fun LiveHomeScreen(
         }
         }
 
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp)
-        )
+        if (!isPhone) {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 16.dp)
+            )
+        }
     }
 
 }

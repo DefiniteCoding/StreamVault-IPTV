@@ -35,6 +35,7 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.settings.R
 import com.streamvault.core.ui.components.TvEmptyState
 import com.streamvault.core.ui.theme.ErrorColor
@@ -42,7 +43,7 @@ import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
+import com.streamvault.core.ui.theme.TextSecondary
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.Secondary
 import com.streamvault.core.ui.theme.SurfaceElevated
@@ -69,6 +70,23 @@ public fun RecordingBrowserDialog(
     appTimeFormat: AppTimeFormat,
     isTelevisionDevice: Boolean
 ) {
+    if (currentAppLayout().isPhone) {
+        RecordingBrowserPhone(
+            recordingItems = recordingItems,
+            selectedRecordingId = selectedRecordingId,
+            onSelectedRecordingChange = onSelectedRecordingChange,
+            onDismiss = onDismiss,
+            onPlay = onPlay,
+            onStop = onStop,
+            onCancel = onCancel,
+            onSkipOccurrence = onSkipOccurrence,
+            onDelete = onDelete,
+            onRetry = onRetry,
+            onToggleSchedule = onToggleSchedule,
+            appTimeFormat = appTimeFormat
+        )
+        return
+    }
     Dialog(
         // The dialog draws its own full-screen scrim; the window dim would stack on it.
         dimAmount = 0f,
@@ -116,7 +134,7 @@ public fun RecordingBrowserDialog(
                                     stringResource(R.string.settings_recording_empty_title)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = OnSurfaceDim
+                                color = TextSecondary
                             )
                         }
                         CompactRecordingActionChip(
@@ -309,7 +327,7 @@ private fun RecordingPickerRow(
                 Text(
                     text = recordingListSecondaryLine(item, appTimeFormat),
                     style = MaterialTheme.typography.labelSmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -365,7 +383,7 @@ private fun RecordingDetailPanel(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = OnSurfaceDim,
+                        color = TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -413,7 +431,7 @@ private fun RecordingDetailPanel(
                 Text(
                     text = "${stringResource(R.string.settings_recording_output_label)}: ${summarizeRecordingOutputPath(output)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = OnSurfaceDim,
+                    color = TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

@@ -178,7 +178,7 @@ fun ProgramHistoryDialog(
                                     if (program.hasArchive) {
                                         Text(
                                             text = stringResource(R.string.player_archive_badge),
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = AppColors.BrandStrong,
                                             style = MaterialTheme.typography.labelMedium,
                                             modifier = Modifier.padding(start = 8.dp)
                                         )

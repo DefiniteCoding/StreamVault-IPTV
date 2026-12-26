@@ -1,7 +1,6 @@
 package com.streamvault.feature.provider.setup
 
 import com.streamvault.core.ui.design.BrowseShapes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SettingsBackupRestore
@@ -19,7 +18,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -30,8 +28,15 @@ import com.streamvault.core.ui.components.dialogs.PremiumDialog
 import com.streamvault.core.ui.components.dialogs.PremiumDialogFooterButton
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.mouseClickable
-import com.streamvault.core.ui.design.browse.*
+import com.streamvault.core.ui.design.BrowseColors
+import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.selectableFocusBorder
+import com.streamvault.core.ui.interaction.TvSecondaryButton
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.domain.manager.DriveBackupSnapshot
+import androidx.compose.foundation.BorderStroke
+import androidx.tv.material3.Border
+import com.streamvault.core.ui.design.browse.*
 
 @Composable
 internal fun ImportOptionsButton(
@@ -40,44 +45,21 @@ internal fun ImportOptionsButton(
     modifier: Modifier = Modifier,
     compact: Boolean = false
 ) {
-    var isFocused by remember { mutableStateOf(false) }
-
-    TvClickableSurface(
+    // Secondary action: filled surfaceElevated-level container, textPrimary label, no stroke.
+    TvSecondaryButton(
         onClick = onClick,
-        modifier = modifier
-            .height(44.dp)
-            .onFocusEvent { isFocused = it.hasFocus }
-            .semantics { contentDescription = text },
-        shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = com.streamvault.core.ui.design.BrowseColors.SurfaceAccent,
-            focusedContainerColor = SurfaceHighlight
-        ),
-        border = ClickableSurfaceDefaults.border(
-            border = Border.None,
-            focusedBorder = Border(BorderStroke(3.dp, FocusBorder))
-        )
+        modifier = modifier.semantics { contentDescription = text },
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = if (compact) 10.dp else 14.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.SettingsBackupRestore,
-                contentDescription = null,
-                modifier = Modifier.size(if (compact) 18.dp else 22.dp),
-                tint = if (isFocused) TextPrimary else OnSurface
-            )
-            Spacer(modifier = Modifier.width(if (compact) 6.dp else 8.dp))
-            Text(
-                text = text,
-                style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-                color = if (isFocused) TextPrimary else OnSurface
-            )
-        }
+        Icon(
+            imageVector = Icons.Default.SettingsBackupRestore,
+            contentDescription = null,
+            modifier = Modifier.size(if (compact) 18.dp else 22.dp),
+        )
+        Spacer(modifier = Modifier.width(LocalAppSpacing.current.xs))
+        Text(
+            text = text,
+            style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+        )
     }
 }
 
@@ -95,7 +77,6 @@ internal fun ImportOptionsDialog(
         subtitle = stringResource(R.string.settings_restore_subtitle),
         onDismissRequest = onDismiss,
         widthFraction = 0.34f,
-        heightFraction = null,
         bodyHeightFraction = 0.28f,
         content = {
             Column(
@@ -143,7 +124,6 @@ internal fun DriveBackupSnapshotChoiceDialog(
         subtitle = stringResource(R.string.settings_drive_choose_backup_subtitle),
         onDismissRequest = onDismiss,
         widthFraction = 0.52f,
-        heightFraction = 0.82f,
         bodyHeightFraction = 0.64f,
         content = {
             // PremiumDialog already scrolls its body (with the edge fade), so the column needs no scroll of its own.
@@ -160,7 +140,7 @@ internal fun DriveBackupSnapshotChoiceDialog(
                     Text(
                         text = formatDriveSnapshotDetails(snapshot),
                         style = MaterialTheme.typography.bodySmall,
-                        color = OnSurface.copy(alpha = 0.72f),
+                        color = BrowseColors.TextSecondary,
                         modifier = Modifier.padding(horizontal = 8.dp),
                     )
                 }
@@ -193,7 +173,8 @@ private fun ImportDialogActionButton(
     isLoading: Boolean,
     onClick: () -> Unit
 ) {
-    Box(modifier = Modifier.fillMaxWidth(0.72f)) {
+    // Phone: the dialog is a sheet, so the buttons take its full width.
+    Box(modifier = Modifier.fillMaxWidth(if (currentAppLayout().isPhone) 1f else 0.72f)) {
         SmallActionButton(
             text = text,
             isLoading = isLoading,
@@ -217,7 +198,10 @@ internal fun FileSelectorCard(
 
     TvSurface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().height(80.dp).onFocusEvent { isFocused = it.hasFocus }.mouseClickable(onClick = onClick),
+        // Phone: a long file name or a longer translation wraps instead of clipping, so 80dp is a minimum there.
+        modifier = Modifier.fillMaxWidth()
+            .then(if (currentAppLayout().isPhone) Modifier.heightIn(min = 80.dp) else Modifier.height(80.dp))
+            .mouseClickable(onClick = onClick),
         shape = ClickableSurfaceDefaults.shape(BrowseShapes.Artwork),
         border = ClickableSurfaceDefaults.border(
             // Rule 14: no stroke at rest; the filled container tells the card apart.
@@ -227,16 +211,21 @@ internal fun FileSelectorCard(
         colors = ClickableSurfaceDefaults.colors(containerColor = bgColor, focusedContainerColor = bgColor)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
+            // Phone: the card has only a minimum height, so the column carries that minimum itself to stay centred.
+            modifier = if (currentAppLayout().isPhone) {
+                Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(16.dp)
+            } else {
+                Modifier.fillMaxSize().padding(16.dp)
+            },
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (fileName != null) {
                 Text(text = fileName, style = MaterialTheme.typography.bodyLarge, color = OnBackground, textAlign = TextAlign.Center)
-                Text(text = fileSelectedHint, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(text = fileSelectedHint, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             } else {
                 Text(text = emptySelectionTitle, style = MaterialTheme.typography.bodyLarge, color = OnBackground)
-                Text(text = emptySelectionHint, style = MaterialTheme.typography.bodySmall, color = OnSurfaceDim)
+                Text(text = emptySelectionHint, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
         }
     }

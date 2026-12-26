@@ -1,6 +1,6 @@
 package com.streamvault.feature.provider.setup
 
-import androidx.compose.foundation.BorderStroke
+import com.streamvault.core.ui.design.focusRingShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -11,9 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -25,13 +23,17 @@ import androidx.tv.material3.Icon
 import com.streamvault.core.ui.design.BrowseColors
 import com.streamvault.core.ui.design.BrowseFocusSpec
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.focus.focusRequester
 import androidx.tv.material3.Text
 import com.streamvault.feature.provider.R
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.mouseClickable
+import androidx.compose.foundation.BorderStroke
+import androidx.tv.material3.Border
 import com.streamvault.core.ui.design.browse.FocusBorder
 import com.streamvault.core.ui.design.browse.OnSurface
-import com.streamvault.core.ui.design.browse.Primary
 import com.streamvault.core.ui.design.browse.Surface as SurfaceColor
 import com.streamvault.core.ui.design.browse.SurfaceHighlight
 import com.streamvault.core.ui.design.browse.TextPrimary
@@ -105,7 +107,12 @@ private fun TabButton(text: String, isSelected: Boolean, onClick: () -> Unit, mo
         // No resting stroke; the ring is the focus state. Selection is the tonal fill plus a check, never color alone.
         border = ClickableSurfaceDefaults.border(
             border = Border.None,
-            focusedBorder = Border(BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder))
+            // Outside the tab, so on a selected tab it stands against the panel, not the pale selected fill.
+            focusedBorder = Border(
+                border = BorderStroke(BrowseFocusSpec.SelectableRingWidth, FocusBorder),
+                inset = BrowseFocusSpec.SelectableRingInset,
+                shape = focusRingShape(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+            )
         )
     ) {
         Row(

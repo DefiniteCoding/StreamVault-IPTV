@@ -738,6 +738,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
@@ -784,6 +785,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
@@ -815,6 +817,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -848,7 +851,6 @@ class SeriesRepositoryImplTest {
                 serverUrl = "http://example.com",
                 username = "user",
                 password = "pass",
-                xtreamFastSyncEnabled = true,
                 status = ProviderStatus.ACTIVE
             )
         )
@@ -1353,19 +1355,21 @@ class SeriesRepositoryImplTest {
         whenever(seriesDao.search(eq(7L), any(), any())).thenReturn(
             flow { throw SQLiteException("malformed MATCH expression") }
         )
-        whenever(seriesDao.getByProviderPage(eq(7L), any(), any())).thenReturn(
-            flowOf(
-                listOf(
-                    SeriesBrowseEntity(
-                        id = 15L,
-                        seriesId = 1500L,
-                        name = "Drama House",
-                        providerId = 7L
-                    )
+        whenever(seriesDao.getSearchCandidatesByProviderAfter(eq(7L), any(), any())).thenReturn(
+            listOf(com.streamvault.data.local.dao.SeriesSearchCandidate(id = 15L, name = "Drama House"))
+        )
+        whenever(seriesDao.getBrowseByIds(eq(7L), any())).thenReturn(
+            listOf(
+                SeriesBrowseEntity(
+                    id = 15L,
+                    seriesId = 1500L,
+                    name = "Drama House",
+                    providerId = 7L
                 )
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1379,6 +1383,7 @@ class SeriesRepositoryImplTest {
         whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
         whenever(seriesDao.search(eq(7L), any(), any())).thenReturn(flowOf(emptyList()))
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1404,6 +1409,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val repository = createRepository()
 
@@ -1423,6 +1429,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository().browseSeries(
             LibraryBrowseQuery(
@@ -1472,6 +1479,7 @@ class SeriesRepositoryImplTest {
         whenever(seriesDao.getByIds(listOf(17L, 18L))).thenReturn(flowOf(versions))
         whenever(preferencesRepository.getHiddenCategoryIds(7L, ContentType.SERIES)).thenReturn(flowOf(emptySet()))
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
         whenever(playbackHistoryDao.getByProvider(7L)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository(
@@ -1524,6 +1532,7 @@ class SeriesRepositoryImplTest {
             )
         )
         whenever(favoriteDao.getAllByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
+        whenever(favoriteDao.getGlobalByType(7L, ContentType.SERIES.name)).thenReturn(flowOf(emptyList()))
 
         val result = createRepository(
             duplicateHandlingMode = VodDuplicateHandlingMode.SMART,
@@ -1598,6 +1607,109 @@ class SeriesRepositoryImplTest {
         val result = createRepository().getEpisodeStreamInfo(episode)
 
         assertThat((result as Result.Success).data.sidecarSubtitles).containsExactly(subtitle)
+    }
+
+    // ── Series switched off for the provider: stored data only, no network ──
+
+    private fun seriesOffStalker(layout: com.streamvault.domain.model.CatalogLayout = com.streamvault.domain.model.CatalogLayout.SPLIT) =
+        stalkerProvider().copy(
+            disabledContentSections = setOf(com.streamvault.domain.model.ProviderContentSection.SERIES),
+            catalogLayout = layout
+        )
+
+    @Test
+    fun `series off requestCategoryHydration makes no request and succeeds`() = runTest {
+        whenever(seriesCategoryHydrationDao.get(7L, 77L)).thenReturn(null)
+        stubProvider(seriesOffStalker())
+
+        val result = createRepository().requestCategoryHydration(
+            7L, 77L, com.streamvault.domain.model.VodCategoryHydrationRequest.NEXT_PAGE
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(stalkerApiService, never()).getSeriesPage(any(), any(), anyOrNull(), any())
+        verify(syncManager, never()).prioritizeStalkerIndexCategory(any(), any(), any())
+        verify(syncManager, never()).hydrateSplitVodSeriesCategory(any(), any(), any())
+    }
+
+    @Test
+    fun `series off getSeriesByCategory returns stored rows without hydrating`() = runTest {
+        whenever(preferencesRepository.parentalControlLevel).thenReturn(flowOf(0))
+        whenever(seriesDao.getCountByCategory(7L, 77L)).thenReturn(flowOf(0))
+        whenever(seriesDao.getByCategory(7L, 77L)).thenReturn(flowOf(emptyList()))
+        whenever(seriesCategoryHydrationDao.get(7L, 77L)).thenReturn(null)
+        stubProvider(seriesOffStalker())
+
+        val result = createRepository().getSeriesByCategory(7L, 77L).first()
+
+        assertThat(result).isEmpty()
+        verify(stalkerApiService, never()).getSeriesPage(any(), any(), anyOrNull(), any())
+        verify(syncManager, never()).prioritizeStalkerIndexCategory(any(), any(), any())
+    }
+
+    @Test
+    fun `series off getSeriesDetails returns the stored series without a detail fetch`() = runTest {
+        whenever(seriesDao.getById(99L)).thenReturn(
+            SeriesEntity(id = 99L, seriesId = 301L, name = "Stored Series", providerId = 7L)
+        )
+        whenever(episodeDao.getBySeriesSync(99L)).thenReturn(emptyList())
+        stubProvider(
+            Provider(
+                id = 7L, name = "Xtream", type = ProviderType.XTREAM_CODES, serverUrl = "http://example.com",
+                username = "user", password = "pass", status = ProviderStatus.ACTIVE,
+                disabledContentSections = setOf(com.streamvault.domain.model.ProviderContentSection.SERIES)
+            )
+        )
+
+        val result = createRepository().getSeriesDetails(7L, 99L)
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        assertThat(result.getOrNull()?.name).isEqualTo("Stored Series")
+        verify(seriesCatalogSource, never()).hydrateSeries(any(), any())
+        verify(providerCapabilityResolver, never()).resolve(any())
+    }
+
+    @Test
+    fun `unified VOD with both sections off requests no series hydration`() = runTest {
+        whenever(seriesCategoryHydrationDao.get(7L, 77L)).thenReturn(null)
+        stubProvider(
+            stalkerProvider().copy(
+                catalogLayout = com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD,
+                disabledContentSections = setOf(
+                    com.streamvault.domain.model.ProviderContentSection.MOVIES,
+                    com.streamvault.domain.model.ProviderContentSection.SERIES
+                )
+            )
+        )
+
+        val result = createRepository().requestCategoryHydration(
+            7L, 77L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN
+        )
+
+        assertThat(result).isInstanceOf(Result.Success::class.java)
+        verify(stalkerApiService, never()).getSeriesPage(any(), any(), anyOrNull(), any())
+        verify(syncManager, never()).hydrateSplitVodSeriesCategory(any(), any(), any())
+    }
+
+    @Test
+    fun `unified VOD with only series off still hydrates because the unified catalogue is on`() = runTest {
+        whenever(seriesDao.countByCategoryAndOrigin(any(), any(), any())).thenReturn(0)
+        whenever(seriesDao.getCountByCategory(7L, 77L)).thenReturn(flowOf(0))
+        whenever(seriesCategoryHydrationDao.get(7L, 77L)).thenReturn(null)
+        stubProvider(seriesOffStalker(com.streamvault.domain.model.CatalogLayout.UNIFIED_VOD))
+        whenever(stalkerApiService.authenticate(any())).thenReturn(stalkerSessionResult())
+        whenever(stalkerApiService.getSeriesCategories(any(), any())).thenReturn(
+            Result.success(listOf(StalkerCategoryRecord(id = "77", name = "Drama")))
+        )
+        whenever(stalkerApiService.getSeriesPage(any(), any(), anyOrNull(), eq(1))).thenReturn(
+            Result.success(stalkerSeriesPage(page = 1, itemCount = 14))
+        )
+
+        createRepository().requestCategoryHydration(
+            7L, 77L, com.streamvault.domain.model.VodCategoryHydrationRequest.OPEN
+        )
+
+        verify(syncManager).prioritizeStalkerIndexCategory(7L, ContentType.SERIES, 77L)
     }
 
     private fun createRepository(

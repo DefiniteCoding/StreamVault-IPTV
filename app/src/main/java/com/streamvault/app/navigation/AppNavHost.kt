@@ -145,7 +145,19 @@ internal fun AppNavHost(
             consumeSeriesPresentationHint = payloads::consumeSeriesPresentationHint,
             decodeDestination = AppRouteCodec::decode,
         )
-        registerPlaybackGraph(actions, playbackPlatformHost, payloads::consumePlayerRequest)
+        registerPlaybackGraph(
+            actions = actions,
+            platformHost = playbackPlatformHost,
+            consumePlayerRequest = payloads::consumePlayerRequest,
+            singleStreamSaveContent = { entry, onDismiss ->
+                com.streamvault.feature.provider.singlestream.SingleStreamDialog(
+                    onPlay = {},
+                    onDismiss = onDismiss,
+                    initialEntry = entry,
+                    addOnly = true
+                )
+            }
+        )
         registerSettingsGraph(
             actions = actions,
             platformHost = settingsPlatformHost,
@@ -161,6 +173,19 @@ internal fun AppNavHost(
                     onBack = onBack,
                     onAddProvider = dropUnlessResumed {
                         actions.navigate(AppDestination.ProviderSetup())
+                    },
+                    singleStreamContent = { onDismiss ->
+                        com.streamvault.feature.provider.singlestream.SingleStreamDialog(
+                            onPlay = { request ->
+                                onDismiss()
+                                actions.openPlayer(request)
+                            },
+                            onDismiss = onDismiss,
+                            onAddAsProvider = { url ->
+                                onDismiss()
+                                actions.navigate(AppDestination.ProviderSetup(m3uUrl = url))
+                            }
+                        )
                     },
                     onEditProvider = { provider ->
                         actions.navigate(

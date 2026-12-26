@@ -1,10 +1,23 @@
 package com.streamvault.feature.live.presentation.epg
 
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import java.time.ZoneId
 import org.junit.Test
 
 class LiveGuideTimelineTest {
+
+    @Test
+    fun `marker label is hidden when it would run past the end of the timeline`() {
+        assertThat(liveGuideMarkerLabelFits(markerOffset = 1000.dp, labelWidth = 80.dp, totalTimelineWidth = 1200.dp)).isTrue()
+        assertThat(liveGuideMarkerLabelFits(markerOffset = 1120.dp, labelWidth = 80.dp, totalTimelineWidth = 1200.dp)).isTrue()
+        assertThat(liveGuideMarkerLabelFits(markerOffset = 1150.dp, labelWidth = 80.dp, totalTimelineWidth = 1200.dp)).isFalse()
+    }
+    @Test
+    fun `timeline markers skip markers before window start and omit window end`() {
+        assertThat(liveGuideTimelineMarkers(10 * MINUTE_MS, 80 * MINUTE_MS, HALF_HOUR_MS, UTC))
+            .containsExactly(30 * MINUTE_MS, 60 * MINUTE_MS)
+    }
     @Test
     fun `timeline markers start at the first boundary after an unaligned window start`() {
         assertThat(liveGuideTimelineMarkers(20 * MINUTE_MS, 100 * MINUTE_MS, HALF_HOUR_MS, UTC))

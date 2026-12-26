@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,6 +32,10 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import com.streamvault.core.ui.design.fadeToBackdropVertically
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
@@ -52,7 +55,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
@@ -68,17 +70,36 @@ import com.streamvault.core.ui.design.FocusSpec
 import com.streamvault.core.ui.design.LocalBrowseVisuals
 import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
 import com.streamvault.core.ui.design.contentOnColor
-import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.interaction.mouseClickable
+import com.streamvault.core.ui.interaction.CenteredButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
 
 internal val LocalDialogCanInteract = compositionLocalOf { true }
 
 private val ScrollFadeHeight = 16.dp
+
+/** The tallest a dialog may grow. Below it the panel is always as tall as its content. */
+private const val PremiumDialogMaxHeightFraction = 0.95f
+
+/**
+ * Caps the height at [fraction] of the space available and otherwise leaves it to the content. Use it for popup panels
+ * instead of `fillMaxHeight(fraction)`, which makes a short popup as tall as a long one.
+ */
+fun Modifier.maxHeightFraction(fraction: Float): Modifier = layout { measurable, constraints ->
+    val maxHeight = if (constraints.hasBoundedHeight) {
+        (constraints.maxHeight * fraction).toInt()
+    } else {
+        constraints.maxHeight
+    }
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = maxHeight))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
 
 /**
  * Room a focused full-width dialog button needs around the body: half the scale growth of a ~800 px button at the
@@ -107,7 +128,7 @@ private fun Modifier.clipBleed(inset: Dp): Modifier = layout { measurable, const
     }
 }
 
-private val dialogPalette: AppPalette
+internal val dialogPalette: AppPalette
     @Composable get() = if (LocalBrowseVisuals.current) BrowseColors.current else AppColors.current
 
 /**
@@ -120,6 +141,41 @@ fun premiumDialogFieldBackdrops(palette: AppPalette): List<Color> {
     return listOf(palette.surfaceElevated, lerp(tintedTop, palette.surfaceElevated, 0.5f))
 }
 
+/**
+ * Where the dialog panel's gradient sits on screen, so a scroll-edge fade can paint the colour that is really behind
+ * it instead of masking the content in an offscreen layer (see [fadeToBackdropVertically]).
+ */
+internal class DialogPanelBackdrop {
+    var top by mutableFloatStateOf(0f)
+    var height by mutableFloatStateOf(1f)
+
+    /** The panel gradient (brand tint over the elevated surface, then elevated, then surface) at [rootY]. */
+    fun colorAt(palette: AppPalette, rootY: Float): Color {
+        val fraction = ((rootY - top) / height).coerceIn(0f, 1f)
+        val first = palette.brandMuted.copy(alpha = 0.18f).compositeOver(palette.surfaceElevated)
+        return if (fraction <= 0.5f) {
+            lerp(first, palette.surfaceElevated, fraction * 2f)
+        } else {
+            lerp(palette.surfaceElevated, palette.surface, (fraction - 0.5f) * 2f)
+        }
+    }
+}
+
+internal fun Modifier.dialogPanelGradient(palette: AppPalette, backdrop: DialogPanelBackdrop): Modifier = this
+    .onGloballyPositioned {
+        backdrop.top = it.positionInRoot().y
+        backdrop.height = it.size.height.toFloat().coerceAtLeast(1f)
+    }
+    .background(
+        Brush.verticalGradient(
+            colors = listOf(palette.brandMuted.copy(alpha = 0.18f), palette.surfaceElevated, palette.surface)
+        )
+    )
+
+/**
+ * The shared popup. Its height always follows its content: the body scrolls once it passes [bodyHeightFraction] of the
+ * screen, and there is deliberately no way to ask for a fixed height.
+ */
 @Composable
 fun PremiumDialog(
     title: String,
@@ -128,16 +184,18 @@ fun PremiumDialog(
     modifier: Modifier = Modifier,
     widthFraction: Float = 0.42f,
     smallScreenWidthFraction: Float = 0.9f,
-    heightFraction: Float? = 0.88f,
     bodyHeightFraction: Float = 0.5f,
     bodyScrollHint: String? = null,
     initialBodyFocusRequester: androidx.compose.ui.focus.FocusRequester? = null,
     content: @Composable ColumnScope.() -> Unit,
     footer: @Composable RowScope.() -> Unit = {}
 ) {
-    var canInteract by remember { mutableStateOf(false) }
     val isTelevisionDevice = rememberIsTelevisionDevice()
+    // The delay keeps a held OK key from acting on the dialog it opened. A finger has left the screen by then.
+    var canInteract by remember { mutableStateOf(!isTelevisionDevice) }
+    val appLayout = currentAppLayout()
     val blockOpenGesture = rememberDialogOpenGestureBlocker()
+    val panelBackdrop = remember { DialogPanelBackdrop() }
     LaunchedEffect(Unit) { delay(500); canInteract = true }
     BackHandler(enabled = canInteract, onBack = onDismissRequest)
     Dialog(
@@ -157,9 +215,7 @@ fun PremiumDialog(
                     val maxDialogBodyHeight = maxHeight * bodyHeightFraction
                     val dialogModifier = modifier
                         .fillMaxWidth(widthFraction)
-                        .then(
-                            if (heightFraction != null) Modifier.fillMaxHeight(heightFraction) else Modifier
-                        )
+                        .maxHeightFraction(PremiumDialogMaxHeightFraction)
                         .onPreviewKeyEvent(blockOpenGesture)
                     Surface(
                         modifier = dialogModifier,
@@ -168,15 +224,7 @@ fun PremiumDialog(
                     ) {
                         Column(
                             modifier = Modifier
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            dialogPalette.brandMuted.copy(alpha = 0.18f),
-                                            dialogPalette.surfaceElevated,
-                                            dialogPalette.surface
-                                        )
-                                    )
-                                )
+                                .dialogPanelGradient(dialogPalette, panelBackdrop)
                                 .padding(28.dp),
                             verticalArrangement = Arrangement.spacedBy(18.dp)
                         ) {
@@ -196,6 +244,7 @@ fun PremiumDialog(
                             }
 
                             PremiumDialogScrollableBody(
+                                panelBackdrop = panelBackdrop,
                                 maxHeight = maxDialogBodyHeight,
                                 scrollHint = bodyScrollHint,
                                 initialFocusRequester = initialBodyFocusRequester,
@@ -210,6 +259,20 @@ fun PremiumDialog(
                         }
                     }
                 }
+            } else if (appLayout.isPhone) {
+                PremiumDialogPhoneSheet(
+                    title = title,
+                    subtitle = subtitle,
+                    landscape = appLayout == AppLayout.PhoneLandscape,
+                    onDismissRequest = onDismissRequest,
+                    modifier = modifier,
+                    bodyScrollHint = bodyScrollHint,
+                    initialBodyFocusRequester = initialBodyFocusRequester,
+                    panelBackdrop = panelBackdrop,
+                    blockOpenGesture = blockOpenGesture,
+                    content = content,
+                    footer = footer,
+                )
             } else {
                 BoxWithConstraints(
                     modifier = Modifier.fillMaxWidth(),
@@ -223,9 +286,7 @@ fun PremiumDialog(
                     val maxDialogBodyHeight = maxHeight * bodyHeightFraction
                     val dialogModifier = modifier
                         .fillMaxWidth(resolvedWidthFraction)
-                        .then(
-                            if (heightFraction != null) Modifier.fillMaxHeight(heightFraction) else Modifier
-                        )
+                        .maxHeightFraction(PremiumDialogMaxHeightFraction)
                         .onPreviewKeyEvent(blockOpenGesture)
 
                     Surface(
@@ -235,15 +296,7 @@ fun PremiumDialog(
                     ) {
                         Column(
                             modifier = Modifier
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            dialogPalette.brandMuted.copy(alpha = 0.18f),
-                                            dialogPalette.surfaceElevated,
-                                            dialogPalette.surface
-                                        )
-                                    )
-                                )
+                                .dialogPanelGradient(dialogPalette, panelBackdrop)
                                 .padding(28.dp),
                             verticalArrangement = Arrangement.spacedBy(18.dp)
                         ) {
@@ -263,6 +316,7 @@ fun PremiumDialog(
                             }
 
                             PremiumDialogScrollableBody(
+                                panelBackdrop = panelBackdrop,
                                 maxHeight = maxDialogBodyHeight,
                                 scrollHint = bodyScrollHint,
                                 initialFocusRequester = initialBodyFocusRequester,
@@ -308,7 +362,8 @@ private fun Modifier.stepScrollOnDpad(
 private const val DpadScrollStepPx = 240
 
 @Composable
-private fun ColumnScope.PremiumDialogScrollableBody(
+internal fun ColumnScope.PremiumDialogScrollableBody(
+    panelBackdrop: DialogPanelBackdrop,
     maxHeight: androidx.compose.ui.unit.Dp,
     scrollHint: String?,
     initialFocusRequester: androidx.compose.ui.focus.FocusRequester?,
@@ -316,6 +371,8 @@ private fun ColumnScope.PremiumDialogScrollableBody(
 ) {
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
+    val palette = dialogPalette
+    var viewportTop by remember { mutableFloatStateOf(0f) }
     val canScrollUp by remember { derivedStateOf { scrollState.value > 0 } }
     val canScrollDown by remember { derivedStateOf { scrollState.value < scrollState.maxValue } }
     LaunchedEffect(initialFocusRequester) {
@@ -342,7 +399,10 @@ private fun ColumnScope.PremiumDialogScrollableBody(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fadeWhenMoreContentVertically(scrollState, ScrollFadeHeight)
+                    .onGloballyPositioned { viewportTop = it.positionInRoot().y }
+                    .fadeToBackdropVertically(scrollState, ScrollFadeHeight, backdropAt = { edgeY ->
+                        panelBackdrop.colorAt(palette, viewportTop + edgeY)
+                    })
                     .verticalScroll(scrollState)
             ) {
                 Column(
@@ -439,6 +499,11 @@ private fun PremiumDialogButtonColors.toButtonColors() = ButtonDefaults.colors(
     disabledContentColor = disabledContent
 )
 
+/** Phone layouts need 48dp touch targets. The television keeps the button's own height: the modifier is untouched there. */
+@Composable
+private fun Modifier.phoneMinTouchHeight(): Modifier =
+    if (currentAppLayout().isPhone) this.heightIn(min = 48.dp) else this
+
 @Composable
 fun PremiumDialogActionButton(
     label: String,
@@ -457,10 +522,10 @@ fun PremiumDialogActionButton(
         destructiveRestAlpha = ActionButtonDestructiveAlpha
     )
 
-    Button(
+    CenteredButton(
         onClick = { if (canInteract) onClick() },
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
+        modifier = modifier.fillMaxWidth().phoneMinTouchHeight().mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
         shape = if (LocalBrowseVisuals.current) ButtonDefaults.shape(BrowseShapes.Control) else ButtonDefaults.shape(),
         colors = buttonColors.toButtonColors(),
         border = ButtonDefaults.border(
@@ -468,13 +533,14 @@ fun PremiumDialogActionButton(
                 border = BorderStroke(if (LocalBrowseVisuals.current) BrowseFocusSpec.SelectableRingWidth else FocusSpec.BorderWidth, dialogPalette.focus)
             )
         ),
-        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
+        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale),
+        content = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+    )
 }
 
 /**
@@ -498,10 +564,11 @@ fun PremiumDialogCheckRow(
         destructiveRestAlpha = ActionButtonDestructiveAlpha
     )
 
-    Button(
+    CenteredButton(
         onClick = { if (canInteract) onToggle() },
         modifier = modifier
             .fillMaxWidth()
+            .phoneMinTouchHeight()
             .mouseClickable(onClick = { if (canInteract) onToggle() })
             .semantics {
                 role = Role.Checkbox
@@ -570,10 +637,10 @@ fun PremiumDialogFooterButton(
         destructiveRestAlpha = FooterButtonDestructiveAlpha
     )
 
-    Button(
+    CenteredButton(
         onClick = { if (canInteract) onClick() },
         enabled = enabled,
-        modifier = modifier.mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
+        modifier = modifier.phoneMinTouchHeight().mouseClickable(enabled = enabled, onClick = { if (canInteract) onClick() }),
         shape = if (LocalBrowseVisuals.current) ButtonDefaults.shape(BrowseShapes.Control) else ButtonDefaults.shape(),
         colors = buttonColors.toButtonColors(),
         border = ButtonDefaults.border(
@@ -581,8 +648,9 @@ fun PremiumDialogFooterButton(
                 border = BorderStroke(if (LocalBrowseVisuals.current) BrowseFocusSpec.SelectableRingWidth else FocusSpec.BorderWidth, dialogPalette.focus)
             )
         ),
-        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale)
-    ) {
-        Text(text = label, style = MaterialTheme.typography.labelLarge)
-    }
+        scale = ButtonDefaults.scale(focusedScale = if (LocalBrowseVisuals.current) BrowseFocusSpec.FocusedScale else FocusSpec.FocusedScale),
+        content = {
+            Text(text = label, style = MaterialTheme.typography.labelLarge)
+        }
+    )
 }

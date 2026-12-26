@@ -18,6 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -44,7 +47,10 @@ import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.AppSpacing
 import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvClickableSurface
+import com.streamvault.core.ui.layout.currentAppLayout
 import com.streamvault.feature.playback.R
+import com.streamvault.feature.playback.player.phone.VodPanelChipPhone
+import com.streamvault.feature.playback.player.phone.VodPanelFramePhone
 
 private val PanelSpacing = AppSpacing()
 private val PanelShape = RoundedCornerShape(24.dp)
@@ -76,6 +82,7 @@ internal fun VodPanelFrame(
     onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (currentAppLayout().isPhone) { VodPanelFramePhone(title, icon, onDismiss, onBack, content); return }
     AppDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -84,6 +91,8 @@ internal fun VodPanelFrame(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                // Tap outside the panel dismisses it. pointerInput (unlike clickable) keeps the scrim out of D-pad focus.
+                .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
                 .padding(top = PanelTopMargin, end = VOD_OVERLAY_HORIZONTAL_PADDING, bottom = PanelBottomMargin),
             contentAlignment = Alignment.BottomEnd,
         ) {
@@ -91,6 +100,8 @@ internal fun VodPanelFrame(
                 Column(
                     modifier = Modifier
                         .width(PanelWidth)
+                        // Swallow taps on the panel body so they do not reach the scrim behind it.
+                        .pointerInput(Unit) { detectTapGestures { } }
                         .clip(PanelShape)
                         .background(AppColors.Surface)
                         .padding(PanelSpacing.lg),
@@ -119,6 +130,14 @@ internal fun VodPanelFrame(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        // Touch-reachable close (48dp target). Last in the header, so panel content keeps initial focus.
+                        VodControlButton(onDismiss, modifier = Modifier.size(48.dp)) {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = stringResource(R.string.player_close),
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
                     }
                     content()
                 }
@@ -242,6 +261,7 @@ internal fun VodPanelChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    if (currentAppLayout().isPhone) { VodPanelChipPhone(label, selected, modifier, onClick); return }
     TvClickableSurface(
         onClick = onClick,
         modifier = modifier,

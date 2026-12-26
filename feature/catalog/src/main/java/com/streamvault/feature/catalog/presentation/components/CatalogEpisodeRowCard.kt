@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.focus.focusProperties
@@ -30,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
@@ -80,6 +83,9 @@ import com.streamvault.domain.model.Channel
 import com.streamvault.domain.model.Episode
 import com.streamvault.domain.model.Movie
 import com.streamvault.domain.model.Series
+import com.streamvault.core.ui.components.streamcheck.StreamCheckBadge
+import com.streamvault.core.ui.components.streamcheck.StreamCheckPill
+import com.streamvault.core.ui.components.streamcheck.streamCheckLabel
 
 @Composable
 fun LiveChannelRowCard(
@@ -88,7 +94,8 @@ fun LiveChannelRowCard(
     nowMs: Long,
     sourceBadgeLabel: String? = null,
     modifier: Modifier = Modifier,
-    rowHeight: Dp = 68.dp
+    rowHeight: Dp = 68.dp,
+    checkBadge: StreamCheckBadge? = null
 ) {
     val isUltraCompact = rowHeight <= 60.dp
     val isDense = rowHeight <= 56.dp
@@ -139,10 +146,16 @@ fun LiveChannelRowCard(
                         horizontalArrangement = Arrangement.spacedBy(badgeSpacing),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StatusPill(label = stringResource(R.string.card_live_badge), containerColor = AppColors.Live)
+                        // A narrow row has no room for both, and the check result says more than "Live".
+                        if (checkBadge != null) {
+                            StreamCheckPill(checkBadge)
+                        } else {
+                            StatusPill(label = stringResource(R.string.card_live_badge), containerColor = AppColors.Live)
+                        }
                         sourceBadgeLabel?.takeIf { it.isNotBlank() }?.let { label ->
                             StatusPill(
                                 label = label,
+                                modifier = Modifier.weight(1f, fill = false).widthIn(max = 120.dp),
                                 containerColor = AppColors.SurfaceEmphasis,
                                 contentColor = AppColors.TextPrimary
                             )
@@ -157,11 +170,11 @@ fun LiveChannelRowCard(
                 }
                 Text(
                     text = buildString {
-                        val numberLabel = channel.number.takeIf { it > 0 }?.toString()?.padStart(2, '0')
+                        val numberLabel = channel.displayNumber?.toString()?.padStart(2, '0')
                         if (numberLabel != null) {
                             append(numberLabel)
                             append("  ")
-                        } else if (channel.number == 0) {
+                        } else if (channel.numberVisible) {
                             append("--  ")
                         }
                         append(channel.name)
@@ -220,8 +233,10 @@ fun LiveChannelRowSurface(
     isLocked: Boolean = false,
     isReorderMode: Boolean = false,
     isDragging: Boolean = false,
-    rowHeight: Dp = 68.dp
+    rowHeight: Dp = 68.dp,
+    checkBadge: StreamCheckBadge? = null
 ) {
+    val checkLabel = checkBadge?.let { streamCheckLabel(it) }
     var isFocused by remember { mutableStateOf(false) }
     val sounds = rememberTvInteractionSounds()
     val focusRequester = remember { FocusRequester() }
@@ -231,7 +246,7 @@ fun LiveChannelRowSurface(
     val hasUsableArchive = channel.archivePlaybackCapability().canBuildReplayCandidate
     val channelDescription = buildString {
         append(
-            channel.number.takeIf { it > 0 }?.let {
+            channel.displayNumber?.let {
                 stringResource(R.string.a11y_channel_with_number, it, channel.name)
             } ?: channel.name
         )
@@ -246,6 +261,10 @@ fun LiveChannelRowSurface(
         if (hasUsableArchive) {
             append(". ")
             append(catchUpLabel)
+        }
+        if (checkLabel != null) {
+            append(". ")
+            append(checkLabel)
         }
     }
     val reducedMotionEnabled = rememberReducedMotionEnabled()
@@ -311,7 +330,8 @@ fun LiveChannelRowSurface(
                 nowMs = nowMs,
                 sourceBadgeLabel = sourceBadgeLabel,
                 modifier = Modifier.fillMaxWidth(),
-                rowHeight = rowHeight
+                rowHeight = rowHeight,
+                checkBadge = checkBadge
             )
             if (isLocked) {
                 Box(
@@ -365,7 +385,7 @@ fun MoviePosterCard(movie: Movie, modifier: Modifier = Modifier) {
     PosterCard(
         imageUrl = movie.posterUrl,
         title = movie.name,
-        subtitle = movie.year,
+        subtitle = posterSubtitle(movie.year, LocalVodProviderLabels.current[movie.providerId]),
         modifier = modifier
     )
 }
@@ -375,7 +395,7 @@ fun SeriesPosterCard(series: Series, modifier: Modifier = Modifier) {
     PosterCard(
         imageUrl = series.posterUrl,
         title = series.name,
-        subtitle = series.releaseDate ?: series.genre,
+        subtitle = posterSubtitle(series.releaseDate ?: series.genre, LocalVodProviderLabels.current[series.providerId]),
         modifier = modifier
     )
 }
@@ -383,9 +403,11 @@ fun SeriesPosterCard(series: Series, modifier: Modifier = Modifier) {
 internal val EpisodeCardWidth = 280.dp
 private val EpisodeDownloadSize = 40.dp
 private val EpisodeDownloadInset = 10.dp
+private val EpisodeActionGap = 8.dp
 
 /**
- * One episode in the series detail row: art with an episode badge, title, duration and a download icon.
+ * One episode in the series detail row: art with an episode badge, title, duration and an icon row (copy link and cast when wired,
+ * then download).
  * The icon is a sibling of the card surface, not a child, so Down and Up move between two real focus targets
  * (the icon is always composed: adding a control on focus change costs main-thread time on the TV).
  */
@@ -396,10 +418,14 @@ fun EpisodeCard(
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
     fallbackImageUrl: String? = null,
-    hasVersionRowBelow: Boolean = false
+    hasVersionRowBelow: Boolean = false,
+    onCopyUrl: (() -> Unit)? = null,
+    onCast: (() -> Unit)? = null,
+    isCasting: Boolean = false
 ) {
     val cardFocus = remember { FocusRequester() }
     val downloadFocus = remember { FocusRequester() }
+    val hasExtraActions = onCopyUrl != null || onCast != null
     val durationMs = episode.durationSeconds.toLong() * 1000L
     val showProgress = episode.watchProgress > 5000L && durationMs > 0L &&
         !isPlaybackComplete(episode.watchProgress, durationMs)
@@ -473,9 +499,10 @@ fun EpisodeCard(
                         .fillMaxWidth()
                         .padding(
                             start = 12.dp,
-                            end = EpisodeDownloadSize + EpisodeDownloadInset * 2,
+                            // One action sits beside the duration line; three need their own strip under the text.
+                            end = if (hasExtraActions) 12.dp else EpisodeDownloadSize + EpisodeDownloadInset * 2,
                             top = 10.dp,
-                            bottom = 12.dp
+                            bottom = if (hasExtraActions) EpisodeDownloadSize + EpisodeDownloadInset + 12.dp else 12.dp
                         ),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
@@ -499,40 +526,86 @@ fun EpisodeCard(
                 }
             }
         }
-        TvIconButton(
-            onClick = onDownload,
+        val episodeName = episodeDisplayName(episode.title, episode.episodeNumber)
+        Row(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                // A focused Surface is raised above its siblings, which would hide the icon behind the card.
+                // A focused Surface is raised above its siblings, which would hide the icons behind the card.
                 .zIndex(1f)
-                .padding(end = EpisodeDownloadInset, bottom = EpisodeDownloadInset)
-                .size(EpisodeDownloadSize)
-                .focusRequester(downloadFocus)
-                // Up returns to its card. Down stays put (rule 18) unless a version row sits below, which Down must reach.
-                .focusProperties {
-                    up = cardFocus
-                    if (!hasVersionRowBelow) down = FocusRequester.Cancel
-                },
-            scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale),
-            shape = ButtonDefaults.shape(shape = CircleShape),
-            border = ButtonDefaults.border(
-                focusedBorder = Border(
-                    border = BorderStroke(FocusSpec.SelectableRingWidth, AppColors.Focus),
-                    shape = CircleShape
-                )
-            ),
-            colors = ButtonDefaults.colors(
-                containerColor = AppColors.ControlContainer,
-                contentColor = AppColors.TextPrimary,
-                focusedContainerColor = AppColors.SurfaceAccent,
-                focusedContentColor = AppColors.TextPrimary
-            )
+                .padding(end = EpisodeDownloadInset, bottom = EpisodeDownloadInset),
+            horizontalArrangement = Arrangement.spacedBy(EpisodeActionGap)
         ) {
-            Icon(
-                imageVector = Icons.Filled.Download,
-                contentDescription = stringResource(R.string.series_episode_download_cd, episodeDisplayName(episode.title, episode.episodeNumber))
+            if (onCopyUrl != null) {
+                EpisodeActionIconButton(
+                    icon = Icons.Filled.ContentCopy,
+                    contentDescription = stringResource(R.string.series_episode_copy_cd, episodeName),
+                    onClick = onCopyUrl,
+                    cardFocus = cardFocus
+                )
+            }
+            if (onCast != null) {
+                EpisodeActionIconButton(
+                    icon = Icons.Filled.Cast,
+                    contentDescription = if (isCasting) {
+                        stringResource(R.string.cast_launching)
+                    } else {
+                        stringResource(R.string.series_episode_cast_cd, episodeName)
+                    },
+                    onClick = onCast,
+                    cardFocus = cardFocus,
+                    enabled = !isCasting
+                )
+            }
+            EpisodeActionIconButton(
+                icon = Icons.Filled.Download,
+                contentDescription = stringResource(R.string.series_episode_download_cd, episodeName),
+                onClick = onDownload,
+                cardFocus = cardFocus,
+                modifier = Modifier.focusRequester(downloadFocus),
+                hasVersionRowBelow = hasVersionRowBelow
             )
         }
+    }
+}
+
+@Composable
+private fun EpisodeActionIconButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    cardFocus: FocusRequester,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    hasVersionRowBelow: Boolean = false
+) {
+    TvIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .size(EpisodeDownloadSize)
+            // Up returns to its card. Down stays put (rule 18) unless a version row sits below, which Down must reach.
+            .focusProperties {
+                up = cardFocus
+                if (!hasVersionRowBelow) down = FocusRequester.Cancel
+            },
+        scale = ButtonDefaults.scale(focusedScale = FocusSpec.FocusedScale),
+        shape = ButtonDefaults.shape(shape = CircleShape),
+        border = ButtonDefaults.border(
+            focusedBorder = Border(
+                border = BorderStroke(FocusSpec.SelectableRingWidth, AppColors.Focus),
+                shape = CircleShape
+            )
+        ),
+        colors = ButtonDefaults.colors(
+            containerColor = AppColors.ControlContainer,
+            contentColor = AppColors.TextPrimary,
+            focusedContainerColor = AppColors.SurfaceAccent,
+            focusedContentColor = AppColors.TextPrimary,
+            disabledContainerColor = AppColors.ControlContainer,
+            disabledContentColor = AppColors.TextDisabled
+        )
+    ) {
+        Icon(imageVector = icon, contentDescription = contentDescription)
     }
 }
 

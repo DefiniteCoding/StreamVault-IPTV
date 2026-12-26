@@ -9,12 +9,13 @@ import org.junit.Test
 class GlassLayersTest {
 
     @Test
-    fun `dark theme bar keeps its translucent fill and sheen`() {
+    fun `dark theme bar keeps its translucent fill and has no sheen`() {
         val palette = AppPalette.classicBlue()
         val layers = glassLayersFor(palette, GlassTier.Bar, reducedEffects = false)
 
         assertColor(layers.fill, palette.glassBar)
-        assertThat(layers.sheen).isEqualTo(palette.glassSheen)
+        // The bar sits on every screen and the sheen cost 4 to 5 ms of GPU p50 on the TV.
+        assertThat(layers.sheen).isNull()
         assertThat(layers.stroke).isEqualTo(palette.glassStroke)
         assertThat(layers.highlight).isEqualTo(palette.glassHighlight)
     }
@@ -36,6 +37,13 @@ class GlassLayersTest {
         val palette = AppPalette.forest()
 
         assertColor(glassLayersFor(palette, GlassTier.Panel, reducedEffects = false).fill, palette.glassPanel)
+    }
+
+    @Test
+    fun `panel tier keeps the sheen`() {
+        val palette = AppPalette.classicBlue()
+
+        assertThat(glassLayersFor(palette, GlassTier.Panel, reducedEffects = false).sheen).isEqualTo(palette.glassSheen)
     }
 
     @Test

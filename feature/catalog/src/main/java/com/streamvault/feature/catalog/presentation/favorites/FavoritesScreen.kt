@@ -2,6 +2,7 @@ package com.streamvault.feature.catalog.presentation.favorites
 
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
@@ -92,6 +93,7 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.core.ui.accessibility.rememberReducedMotionEnabled
+import com.streamvault.core.ui.layout.currentAppLayout
 
 @Composable
 fun FavoritesScreen(
@@ -388,7 +390,25 @@ fun FavoritesScreen(
             true,
             false
         ) {
-            when {
+            if (currentAppLayout().isPhone) {
+                FavoritesPhoneContent(
+                    uiState = uiState,
+                    filteredSections = filteredSections,
+                    visibleContinueWatching = visibleContinueWatching,
+                    visibleRecentLive = visibleRecentLive,
+                    visibleManagedGroups = visibleManagedGroups,
+                    hasVisibleContent = hasVisibleContent,
+                    viewModel = viewModel,
+                    onOpenFavorite = { item ->
+                        if (item.favorite.contentType == ContentType.SERIES) {
+                            onDestinationRequested(AppDestination.SeriesDetail(item.favorite.contentId))
+                        } else {
+                            onItemClick(item)
+                        }
+                    },
+                    onHistoryClick = onHistoryClick
+                )
+            } else when {
                 uiState.isLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
@@ -419,11 +439,13 @@ fun FavoritesScreen(
 
                 else -> {
                     Box(modifier = Modifier.fillMaxSize()) {
+                        val fadeBackdropAt = rememberBrowseFadeBackdrop()
                         FocusSafeLazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(bottom = 32.dp - FocusOverflowPadding),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            fadeBackdropAt = fadeBackdropAt
                         ) {
                         item(key = "summary") {
                             SavedLibrarySummaryCard(
@@ -659,7 +681,7 @@ fun FavoritesScreen(
         }
     }
 
-    uiState.itemDialogItem?.let { item ->
+    uiState.itemDialogItem?.takeUnless { currentAppLayout().isPhone }?.let { item ->
         SavedItemOptionsDialog(
             item = item,
             moveTargets = uiState.itemMoveTargets,

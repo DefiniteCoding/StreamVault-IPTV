@@ -1,5 +1,6 @@
 package com.streamvault.feature.playback.player.overlay
 
+import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -15,6 +16,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -26,6 +28,7 @@ import androidx.tv.material3.Text
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.domain.model.Category
 import com.streamvault.feature.playback.R
 import com.streamvault.feature.playback.player.playerCategoryOverlayItemKey
@@ -38,6 +41,8 @@ fun CategoryListOverlay(
     overlayFocusRequester: FocusRequester = remember { FocusRequester() },
     isCategoryLocked: (Category) -> Boolean = { false },
     onSelectCategory: (Category) -> Unit,
+    /** The arrow away from the list's docking side: opens the focused category, like OK. */
+    channelsKeyCode: Int = KeyEvent.KEYCODE_DPAD_RIGHT,
     onDismiss: () -> Unit,
     onOverlayInteracted: () -> Unit = {}
 ) {
@@ -52,7 +57,7 @@ fun CategoryListOverlay(
     LaunchedEffect(currentCategoryId, hasCategories) {
         if (categories.isNotEmpty()) listState.scrollToItem((currentIndex - 2).coerceAtLeast(0))
         withFrameNanos { }
-        if (categories.isEmpty()) backFocus.requestFocus()
+        if (categories.isEmpty()) backFocus.requestFocusSafely()
         else runCatching { overlayFocusRequester.requestFocus() }
     }
     BackHandler(onBack = onDismiss)
@@ -82,7 +87,7 @@ fun CategoryListOverlay(
             )
         }
         FocusSafeLazyColumn(
-            fadeHeight = 0.dp,
+            fadeBackdropAt = rememberPlayerFadeBackdrop(AppColors.Canvas),
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(spacing.xs),
@@ -94,6 +99,19 @@ fun CategoryListOverlay(
                     selected = selected,
                     onClick = { onOverlayInteracted(); onSelectCategory(category) },
                     modifier = Modifier.fillMaxWidth().semantics { this.selected = selected }
+                        .onPreviewKeyEvent { event ->
+                            val result = overlaySwitchKeyResult(
+                                keyCode = event.nativeKeyEvent.keyCode,
+                                action = event.nativeKeyEvent.action,
+                                repeatCount = event.nativeKeyEvent.repeatCount,
+                                switchKeyCode = channelsKeyCode
+                            )
+                            if (result == OverlaySwitchKeyResult.Switch) {
+                                onOverlayInteracted()
+                                onSelectCategory(category)
+                            }
+                            result != OverlaySwitchKeyResult.Pass
+                        }
                         .then(if (index == currentIndex) Modifier.focusRequester(overlayFocusRequester) else Modifier)
                         .focusProperties { if (index == 0) up = backFocus }
                         .onFocusChanged { if (it.isFocused) onOverlayInteracted() }
@@ -103,14 +121,25 @@ fun CategoryListOverlay(
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            category.localizedName(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = AppColors.TextPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                category.localizedName(),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = AppColors.TextPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            // Combined source: the provider under the category name, in the count's ink.
+                            category.providerLabel?.let { provider ->
+                                Text(
+                                    provider,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = AppColors.TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                         if (isCategoryLocked(category)) {
                             Icon(
                                 Icons.Default.Lock,

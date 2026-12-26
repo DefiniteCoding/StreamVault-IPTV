@@ -156,11 +156,14 @@ class CategoryRowFocusTest {
         }
     }
 
-    // Focus requested before the lazy row has settled is dropped, so wait for idle on both sides.
+    // requestFocus on a later poster does not stick on tcl_sim (the row is entered through focusRestorer), so enter at the
+    // first poster, as the D-pad does, then walk Right to the wanted one. Focus requested before the lazy row has settled
+    // is dropped, so wait for idle first.
     private fun focusPoster(index: Int) {
         composeRule.waitForIdle()
-        poster(index).requestFocus()
+        poster(0).requestFocus()
         composeRule.waitForIdle()
+        repeat(index) { pressKey(Key.DirectionRight) }
     }
 
     private fun poster(index: Int) = composeRule.onNodeWithTag("poster-$index")

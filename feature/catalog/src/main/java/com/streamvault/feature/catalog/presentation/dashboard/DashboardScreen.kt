@@ -5,6 +5,7 @@ import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.MoreContentFadeHeight
 import com.streamvault.core.ui.design.ProvideClearOfFadeBringIntoView
 import com.streamvault.core.ui.design.fadeWhenMoreContentVertically
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.design.shellHorizontalInset
 import com.streamvault.core.ui.design.LocalAppSpacing
 import com.streamvault.core.ui.design.FocusSafeLazyRow
@@ -42,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -75,10 +77,13 @@ import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.streamvault.feature.catalog.R
+import com.streamvault.feature.catalog.presentation.vod.ProtectedVodPinDialog
+import kotlinx.coroutines.launch
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.core.ui.image.ChannelLogoBadge
 import com.streamvault.feature.catalog.presentation.components.CatalogChannelProgressTicker
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
+import com.streamvault.feature.catalog.presentation.vod.TraktListMedia
 import com.streamvault.feature.catalog.presentation.components.HeroTrailingGap
 import com.streamvault.feature.catalog.presentation.components.RowHeaderTopPadding
 import com.streamvault.feature.catalog.presentation.components.RowEndCard
@@ -92,6 +97,7 @@ import com.streamvault.feature.catalog.presentation.components.MovieCard
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.feature.catalog.presentation.components.SeriesCard
 import com.streamvault.core.ui.components.AppDialogButton
+import com.streamvault.core.ui.components.shell.OnTabReselected
 import com.streamvault.core.ui.components.shell.AppMessageState
 import com.streamvault.core.ui.components.shell.LocalTopBarContentInset
 import com.streamvault.core.ui.components.shell.LocalTopBarDownTarget
@@ -126,6 +132,17 @@ import java.util.Locale
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvButton
 import com.streamvault.core.ui.interaction.TvIconButton
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
+import com.streamvault.core.ui.layout.AppLayout
+import com.streamvault.core.ui.layout.currentAppLayout
+
+private data class PendingProtectedChannel(
+    val channel: Channel,
+    val isFavorite: Boolean,
+    val combinedProfileId: Long?
+)
 
 private val ContinueWatchingShelves = setOf(
     AppHomeDashboardShelf.CONTINUE_WATCHING,
@@ -150,12 +167,54 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isIncognito by viewModel.isIncognito.collectAsStateWithLifecycle()
     val recordingChannelIds by viewModel.recordingChannelIds.collectAsStateWithLifecycle()
     val scheduledChannelIds by viewModel.scheduledChannelIds.collectAsStateWithLifecycle()
     val nowMs by CatalogChannelProgressTicker.nowMs.collectAsStateWithLifecycle()
     val provider = uiState.provider
     val snackbarHostState = remember { SnackbarHostState() }
     var showHomeCustomizationDialog by remember { mutableStateOf(false) }
+    val pinScope = rememberCoroutineScope()
+    var pendingProtectedChannel by remember { mutableStateOf<PendingProtectedChannel?>(null) }
+    var pinError by remember { mutableStateOf<String?>(null) }
+    val requestChannelPlay: (Channel, Boolean) -> Unit = { channel, isFavorite ->
+        val profileId = uiState.currentCombinedProfileId
+        pinScope.launch {
+            if (viewModel.channelRequiresPin(channel)) {
+                pinError = null
+                pendingProtectedChannel = PendingProtectedChannel(channel, isFavorite, profileId)
+            } else if (isFavorite) {
+                onFavoriteChannelClick(channel, profileId)
+            } else {
+                onRecentChannelClick(channel, profileId)
+            }
+        }
+    }
+    ProtectedVodPinDialog(
+        visible = pendingProtectedChannel != null,
+        error = pinError,
+        incorrectPinMessage = stringResource(R.string.movies_incorrect_pin),
+        onDismissRequest = {
+            pendingProtectedChannel = null
+            pinError = null
+        },
+        onVerified = {
+            val pending = pendingProtectedChannel
+            pendingProtectedChannel = null
+            pinError = null
+            if (pending != null) {
+                if (pending.isFavorite) {
+                    onFavoriteChannelClick(pending.channel, pending.combinedProfileId)
+                } else {
+                    onRecentChannelClick(pending.channel, pending.combinedProfileId)
+                }
+            }
+        },
+        onErrorChange = { pinError = it },
+        verifyPin = viewModel::verifyPin,
+        explainRejectedPin = viewModel::explainRejectedPin
+    )
+
     var channelMenuTarget by remember { mutableStateOf<Channel?>(null) }
     val recentChannelRequesters = remember { HashMap<Long, FocusRequester>() }
     var recentRemovalHandoff by remember { mutableStateOf<Pair<Long, Long?>?>(null) }
@@ -168,12 +227,29 @@ fun DashboardScreen(
     }
 
     val orderedSections = rememberDashboardSections(uiState)
+    val traktListShelves = remember(uiState.traktListShelves, uiState.homeDashboardShelves) {
+        resolveVisibleTraktListShelves(uiState)
+    }
     // The update notice owns the screen's one primary button, so the hero steps aside while it shows.
-    val heroTarget = remember(uiState.continueWatching, uiState.continueWatchingSeries, uiState.recentMovies, uiState.recentSeries, uiState.updateNotice) {
+    val heroTarget = remember(
+        uiState.continueWatching,
+        uiState.continueWatchingSeries,
+        uiState.continueWatchingBlockedMovieIds,
+        uiState.recentMovies,
+        uiState.recentSeries,
+        uiState.updateNotice,
+        orderedSections
+    ) {
         if (uiState.updateNotice != null) {
             null
         } else {
-            pickHomeHero(uiState.continueWatching, uiState.recentMovies, uiState.recentSeries) { history ->
+            pickHomeHero(
+                continueWatching = uiState.continueWatching,
+                recentMovies = uiState.recentMovies,
+                recentSeries = uiState.recentSeries,
+                visibleShelves = orderedSections.toSet(),
+                blockedMovieIds = uiState.continueWatchingBlockedMovieIds
+            ) { history ->
                 uiState.continueWatchingSeries.presentedFor(history)
             }
         }
@@ -198,6 +274,24 @@ fun DashboardScreen(
         snapshotFlow { initialTargetPlaced }.first { it }
         initialFocusRequested = true
         initialFocusRequester.requestFocusSafely(tag = "DashboardScreen", target = "Home initial card")
+    }
+
+    // The hero arrives after the shelves and is inserted above them, which leaves the list scrolled past it. With
+    // keys the initial focus request above scrolls the hero back into view. Under touch nothing takes focus, so the
+    // list is put at the top here, unless the user has already scrolled further down.
+    val homeListState = rememberLazyListState()
+    val inputModeManager = LocalInputModeManager.current
+    val touchLayout = currentAppLayout() != AppLayout.Tv
+    val isPhoneLayout = currentAppLayout().isPhone
+    val hasHero = heroTarget != null
+    // The hero is inserted above the shelves after the first layout. With a remote, focus landing on its button
+    // scrolls it into view. Under a finger nothing takes focus, so the list is put at its top here. Never on TV.
+    LaunchedEffect(hasHero) {
+        if (touchLayout && hasHero && inputModeManager.inputMode == InputMode.Touch &&
+            homeListState.firstVisibleItemIndex <= 1
+        ) {
+            homeListState.scrollToItem(0)
+        }
     }
 
     LaunchedEffect(uiState.recentChannels) {
@@ -230,6 +324,32 @@ fun DashboardScreen(
             true,
             false
         ) {
+            // Phone shell only: tapping the Home tab again returns to the top. Nothing provides the signal on TV.
+            OnTabReselected { homeListState.animateScrollToItem(0) }
+            if (isPhoneLayout) {
+                DashboardScreenPhone(
+                    uiState = uiState,
+                    orderedSections = orderedSections,
+                    heroTarget = heroTarget,
+                    listState = homeListState,
+                    nowMs = nowMs,
+                    isIncognito = isIncognito,
+                    recordingChannelIds = recordingChannelIds,
+                    scheduledChannelIds = scheduledChannelIds,
+                    viewModel = viewModel,
+                    requestChannelPlay = requestChannelPlay,
+                    onChannelMenu = { channel -> channelMenuTarget = channel },
+                    onDestinationRequested = onDestinationRequested,
+                    onAddProvider = onAddProvider,
+                    onMovieClick = onMovieClick,
+                    onPlayMovie = onPlayMovie,
+                    onSeriesClick = onSeriesClick,
+                    onPlaybackHistoryClick = onPlaybackHistoryClick,
+                    onOpenHistoryDetails = onOpenHistoryDetails,
+                    stremioContent = stremioContent
+                )
+                return@scaffold
+            }
             val downTarget = LocalTopBarDownTarget.current
             DisposableEffect(downTarget, hasInitialTarget) {
                 // Without a target node the requester would be empty, and default focus search already works.
@@ -248,8 +368,16 @@ fun DashboardScreen(
                 ) {
                     val hasStremio = stremioContent()
                     if (!hasStremio) Box(Modifier.fillMaxWidth().height(380.dp)) {
-                        EmptyDashboard(onAddProvider = onAddProvider,
-                            onOpenSettings = { onDestinationRequested(AppDestination.Settings()) })
+                        if (uiState.isLoading) {
+                            // The provider has not arrived yet (a background refresh can delay it): say nothing
+                            // about missing providers until loading is over. No CTA, so the top bar keeps focus.
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator(color = Primary)
+                            }
+                        } else {
+                            EmptyDashboard(onAddProvider = onAddProvider,
+                                onOpenSettings = { onDestinationRequested(AppDestination.Settings()) })
+                        }
                     }
                 }
                 }
@@ -265,19 +393,24 @@ fun DashboardScreen(
                 onOpenDetails = { history ->
                     presentedSeriesFor(history)?.let(onSeriesClick) ?: onOpenHistoryDetails(history)
                 },
-                onMarkWatched = viewModel::onMarkContinueWatchingWatched
+                onMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito }
             )
 
             // Rows scroll under the floating top bar, so a focused row is kept below it, not only below the fade.
+            val fadeBackdropAt = rememberBrowseFadeBackdrop()
             FocusSafeLazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = homeListState,
                 // The hero reaches under the floating bar by itself; without one the rows start below it.
                 contentPadding = PaddingValues(
-                    top = if (heroTarget != null) 0.dp else LocalTopBarContentInset.current - FocusOverflowPadding,
+                    // The portrait layout has no floating bar, so its inset is 0 and the difference would be negative.
+                    top = if (heroTarget != null) 0.dp
+                    else (LocalTopBarContentInset.current - FocusOverflowPadding).coerceAtLeast(0.dp),
                     bottom = 28.dp - FocusOverflowPadding
                 ),
                 topClearance = LocalTopBarContentInset.current,
-                edgeBleed = if (heroTarget != null) heroEdgeBleed() else 0.dp
+                edgeBleed = if (heroTarget != null) heroEdgeBleed() else 0.dp,
+                fadeBackdropAt = fadeBackdropAt
             ) {
                 heroTarget?.let { target ->
                     item(key = "hero") {
@@ -351,7 +484,7 @@ fun DashboardScreen(
                         channels = uiState.favoriteChannels,
                         onSeeAll = { onDestinationRequested(AppDestination.LiveTv(com.streamvault.domain.model.VirtualCategoryIds.FAVORITES)) },
                         onChannelClick = { channel ->
-                            onFavoriteChannelClick(channel, uiState.currentCombinedProfileId)
+                            requestChannelPlay(channel, true)
                         }
                     )
 
@@ -366,7 +499,7 @@ fun DashboardScreen(
                             nowMs = nowMs,
                             isRecording = channel.id in recordingChannelIds,
                             isScheduledRecording = channel.id in scheduledChannelIds,
-                            onClick = { onRecentChannelClick(channel, uiState.currentCombinedProfileId) },
+                            onClick = { requestChannelPlay(channel, false) },
                             onLongClick = { channelMenuTarget = channel },
                             modifier = if (
                                 initialFocusShelf == AppHomeDashboardShelf.RECENT_CHANNELS &&
@@ -496,6 +629,35 @@ fun DashboardScreen(
                     }
                 }
             }
+                items(
+                    items = traktListShelves,
+                    key = { it.key },
+                    contentType = { "trakt_list_shelf" }
+                ) { shelf ->
+                    when (shelf.media) {
+                        TraktListMedia.MOVIE -> CategoryRow(
+                            title = shelf.title,
+                            items = shelf.movies,
+                            keySelector = { it.id },
+                            onSeeAll = { onDestinationRequested(AppDestination.Movies) }
+                        ) { movie ->
+                            MovieCard(movie = movie, onClick = { onMovieClick(movie) })
+                        }
+
+                        TraktListMedia.SERIES -> CategoryRow(
+                            title = shelf.title,
+                            items = shelf.series,
+                            keySelector = { it.id },
+                            onSeeAll = { onDestinationRequested(AppDestination.Series) }
+                        ) { series ->
+                            SeriesCard(
+                                series = series,
+                                subtitle = series.releaseDate ?: stringResource(R.string.dashboard_updated_series_badge),
+                                onClick = { onSeriesClick(series) }
+                            )
+                        }
+                    }
+                }
             }
         }
 
@@ -518,7 +680,7 @@ fun DashboardScreen(
         ActionMenuDialog(
             title = channel.name,
             entries = listOf(
-                ActionMenuEntry(openLabel) { onRecentChannelClick(channel, uiState.currentCombinedProfileId) },
+                ActionMenuEntry(openLabel) { requestChannelPlay(channel, false) },
                 ActionMenuEntry(favoriteLabel) { viewModel.onToggleChannelFavorite(channel, isFavorite) },
                 ActionMenuEntry(removeLabel) {
                     val recent = uiState.recentChannels
@@ -544,7 +706,7 @@ fun DashboardScreen(
     }
 }
 
-private fun List<Series>.presentedFor(history: PlaybackHistory): Series? {
+internal fun List<Series>.presentedFor(history: PlaybackHistory): Series? {
     val rawSeriesId = history.seriesId ?: history.contentId
     val isSeriesHistory = history.contentType == com.streamvault.domain.model.ContentType.SERIES ||
         history.contentType == com.streamvault.domain.model.ContentType.SERIES_EPISODE

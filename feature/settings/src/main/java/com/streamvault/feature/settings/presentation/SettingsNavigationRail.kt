@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.*
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.interaction.TvIconButton
 import com.streamvault.core.ui.theme.*
@@ -39,6 +40,7 @@ import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.design.selectableSurfaceColors
+import com.streamvault.core.ui.layout.currentAppLayout
 
 internal val SettingsCategory.icon: ImageVector get() = when (this) {
     SettingsCategory.SOURCES -> Icons.Rounded.Dns
@@ -60,7 +62,7 @@ internal val SettingsCategory.icon: ImageVector get() = when (this) {
  * otherwise leave the selected entry off screen. Scrolls once, on entry, and only when it is not visible.
  */
 @Composable
-private fun rememberRailListState(
+internal fun rememberRailListState(
     selectedCategory: Int,
     headerItemCount: Int,
     contentHasFocus: Boolean,
@@ -91,6 +93,7 @@ public fun SettingsNavigationRail(
     onCategorySelected: (Int) -> Unit,
     onBack: () -> Unit = {},
     onSearch: () -> Unit = {},
+    onExit: (() -> Unit)? = null,
     searchModifier: Modifier = Modifier,
     compact: Boolean = LocalConfiguration.current.screenWidthDp < 600
 ) {
@@ -99,10 +102,10 @@ public fun SettingsNavigationRail(
     LaunchedEffect(compact, selectedCategory, selectedEntryPlaced) {
         if (!selectedEntryPlaced) return@LaunchedEffect
         if (compact) {
-            focusRequester.requestFocus()
+            focusRequester.requestFocusSafely()
         } else if (requestEntryFocus) {
             // Screen entry on TV: the user picks a category before focus moves into its items.
-            focusRequester.requestFocus()
+            focusRequester.requestFocusSafely()
             onEntryFocusRequested()
         }
     }
@@ -122,7 +125,7 @@ public fun SettingsNavigationRail(
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(category.icon, null, modifier = Modifier.size(20.dp))
-                Text(stringResource(category.title), style = MaterialTheme.typography.labelLarge,
+                Text(stringResource(category.titleFor(currentAppLayout().isPhone)), style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
@@ -140,7 +143,10 @@ public fun SettingsNavigationRail(
                 description = "",
                 parentTitle = stringResource(R.string.settings_back_to_app),
                 onBack = onBack,
+                // A phone hides the "Back" caption, which would leave the icon announced as "Back to Back".
+                backDescription = if (currentAppLayout().isPhone) stringResource(R.string.settings_back_to_app) else null,
                 onSearch = onSearch,
+                onExit = onExit,
                 searchModifier = searchModifier,
             )
             LazyColumn(
@@ -152,6 +158,15 @@ public fun SettingsNavigationRail(
                 items(SettingsCategory.entries, key = { it.legacyId }) { entry(it) }
             }
         }
+    } else if (currentAppLayout().isPhone) {
+        // Phone on its side or upright tablet: a narrow list beside the content, with 48dp touch targets.
+        SettingsNavigationRailPhone(
+            state = rememberRailListState(selectedCategory, headerItemCount = 0, contentHasFocus = contentHasFocus),
+            onBack = onBack,
+            onSearch = onSearch,
+            searchModifier = searchModifier,
+            entry = entry,
+        )
     } else {
         // FocusSafeLazyColumn adds FocusOverflowPadding above and below, so the vertical padding is reduced by it.
         FocusSafeLazyColumn(

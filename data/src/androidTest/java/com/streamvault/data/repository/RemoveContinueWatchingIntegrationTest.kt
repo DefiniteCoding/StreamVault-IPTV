@@ -7,7 +7,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.streamvault.data.local.RoomDatabaseTransactionRunner
 import com.streamvault.data.local.StreamVaultDatabase
+import com.streamvault.data.local.entity.MovieEntity
 import com.streamvault.data.local.entity.ProviderEntity
+import com.streamvault.data.local.entity.SeriesEntity
 import com.streamvault.data.mapper.toEntity
 import com.streamvault.data.preferences.PreferencesCorruptionRecovery
 import com.streamvault.data.preferences.PreferencesRepository
@@ -100,8 +102,20 @@ class RemoveContinueWatchingIntegrationTest {
         assertThat(db.playbackHistoryDao().get(9L, ContentType.SERIES_EPISODE.name, PROVIDER)).isNotNull()
     }
 
-    private suspend fun seed(vararg rows: PlaybackHistory) =
-        rows.forEach { db.playbackHistoryDao().insertOrUpdate(it.toEntity()) }
+    // The recent lists hide history whose catalog item is gone (HISTORY_RESOLVABLE), so every seeded row gets one:
+    // a movie row for a movie, the series row for an episode.
+    private suspend fun seed(vararg rows: PlaybackHistory) = rows.forEach { row ->
+        when (row.contentType) {
+            ContentType.MOVIE -> db.movieDao().insert(
+                MovieEntity(id = row.contentId, streamId = row.contentId, name = row.title, providerId = PROVIDER)
+            )
+            ContentType.SERIES_EPISODE -> db.seriesDao().insert(
+                SeriesEntity(id = row.seriesId!!, seriesId = row.seriesId!!, name = "Series ${row.seriesId}", providerId = PROVIDER)
+            )
+            else -> Unit
+        }
+        db.playbackHistoryDao().insertOrUpdate(row.toEntity())
+    }
 
     private suspend fun shelf(): List<PlaybackHistory> {
         val result = GetContinueWatching(repository)(PROVIDER).first()

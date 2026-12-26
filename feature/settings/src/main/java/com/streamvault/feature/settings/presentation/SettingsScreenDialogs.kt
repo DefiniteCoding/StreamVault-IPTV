@@ -22,6 +22,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.streamvault.core.ui.components.dialogs.PinDialog
+import com.streamvault.core.ui.design.requestFocusSafely
+import com.streamvault.feature.settings.parental.ParentalPinLockoutViewModel
+import com.streamvault.feature.settings.parental.parentalPinRejectedMessage
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -39,7 +46,6 @@ import com.streamvault.core.ui.interaction.TvClickableSurface
 import com.streamvault.core.ui.theme.OnBackground
 import com.streamvault.core.ui.theme.OnPrimary
 import com.streamvault.core.ui.theme.OnSurface
-import com.streamvault.core.ui.theme.OnSurfaceDim
 import com.streamvault.core.ui.theme.Primary
 import com.streamvault.core.ui.theme.SurfaceElevated
 import com.streamvault.core.ui.theme.TextSecondary
@@ -58,6 +64,9 @@ public fun SettingsScreenDialogs(
     onCancelSync: () -> Unit
 ) {
     val providerState = rememberSettingsProviderSectionState(dialogState)
+    val importPinLockout: ParentalPinLockoutViewModel = hiltViewModel()
+    var showImportPinDialog by remember { mutableStateOf(false) }
+    var importPinError by remember { mutableStateOf<String?>(null) }
 
     SyncingOverlay(
         isSyncing = uiState.isSyncing,
@@ -206,6 +215,8 @@ public fun SettingsScreenDialogs(
         onShowPlaybackBufferModeDialogChange = { dialogState.showPlaybackBufferModeDialog = it },
         showAudioOutputPreferenceDialog = dialogState.showAudioOutputPreferenceDialog,
         onShowAudioOutputPreferenceDialogChange = { dialogState.showAudioOutputPreferenceDialog = it },
+        showCastAudioConversionDialog = dialogState.showCastAudioConversionDialog,
+        onShowCastAudioConversionDialogChange = { dialogState.showCastAudioConversionDialog = it },
         showSurfaceModeDialog = dialogState.showSurfaceModeDialog,
         onShowSurfaceModeDialogChange = { dialogState.showSurfaceModeDialog = it },
         showVodHttpProtocolDialog = dialogState.showVodHttpProtocolDialog,
@@ -297,8 +308,43 @@ public fun SettingsScreenDialogs(
             onImportRecordingSchedulesChanged = { viewModel.setImportRecordingSchedules(it) },
             onImportStremioAddonsChanged = { viewModel.setImportStremioAddons(it) },
             isImporting = uiState.isImportingBackup,
-            onConfirm = { viewModel.confirmBackupImport() }
+            onConfirm = {
+                if (viewModel.backupImportRequiresPin()) {
+                    importPinError = null
+                    showImportPinDialog = true
+                } else {
+                    viewModel.confirmBackupImport()
+                }
+            }
         )
+    }
+
+    // Importing preferences can replace or remove the parental PIN, so it needs the current PIN.
+    if (showImportPinDialog && backupPreview != null) {
+        PinDialog(
+            cancelLabel = stringResource(R.string.pin_dialog_cancel),
+            onDismissRequest = {
+                showImportPinDialog = false
+                importPinError = null
+            },
+            onPinEntered = { pin ->
+                viewModel.confirmBackupImport(
+                    pin = pin,
+                    onPinRejected = {
+                        importPinError = parentalPinRejectedMessage(context, importPinLockout.lockoutRemainingMs())
+                    }
+                )
+            },
+            title = stringResource(R.string.settings_enter_pin),
+            error = importPinError
+        )
+    }
+    // Close the PIN dialog once the import is running or the preview is gone.
+    LaunchedEffect(uiState.isImportingBackup, backupPreview) {
+        if (uiState.isImportingBackup || backupPreview == null) {
+            showImportPinDialog = false
+            importPinError = null
+        }
     }
 
     val syncableRestoreProviders = uiState.pendingRestoreProviders.withIndex().filter { (_, reference) ->
@@ -327,7 +373,7 @@ public fun SettingsScreenDialogs(
                                 onCheckedChange = { viewModel.toggleRestoreSyncProvider(index) },
                                 colors = CheckboxDefaults.colors(
                                     checkedColor = Primary,
-                                    uncheckedColor = OnSurfaceDim,
+                                    uncheckedColor = TextSecondary,
                                     checkmarkColor = OnPrimary
                                 )
                             )
@@ -352,7 +398,7 @@ public fun SettingsScreenDialogs(
                 ) {
                     Text(
                         text = stringResource(R.string.settings_restore_sync_selected),
-                        color = if (hasSelectedRestoreProvider) Primary else OnSurfaceDim
+                        color = if (hasSelectedRestoreProvider) Primary else TextSecondary
                     )
                 }
             },
@@ -409,7 +455,7 @@ public fun SettingsScreenDialogs(
         val canScrollDown by remember { derivedStateOf { scrollState.value < scrollState.maxValue } }
 
         LaunchedEffect(report.fileName, report.timestamp) {
-            focusRequester.requestFocus()
+            focusRequester.requestFocusSafely()
         }
 
         AlertDialog(

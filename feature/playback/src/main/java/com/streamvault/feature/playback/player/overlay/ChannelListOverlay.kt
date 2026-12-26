@@ -33,6 +33,7 @@ import com.streamvault.core.ui.design.FocusSafeLazyRow
 import com.streamvault.core.ui.design.AppColors
 import com.streamvault.core.ui.design.LocalAppShapes
 import com.streamvault.core.ui.design.LocalAppSpacing
+import com.streamvault.core.ui.design.requestFocusSafely
 import com.streamvault.core.ui.design.scrollListToTopOnFocus
 import com.streamvault.core.ui.design.selectableFocusBorder
 import com.streamvault.core.ui.interaction.TvClickableSurface
@@ -50,6 +51,8 @@ fun ChannelListOverlay(
     lastVisitedCategoryName: String? = null,
     onOpenLastGroup: () -> Unit = {},
     onOpenCategories: () -> Unit = {},
+    /** The arrow toward the panel's side; pressing it on a channel opens the categories. */
+    categoriesKeyCode: Int = KeyEvent.KEYCODE_DPAD_LEFT,
     onSelectChannel: (Long) -> Unit,
     onDismiss: () -> Unit,
     onOverlayInteracted: () -> Unit = {}
@@ -71,7 +74,7 @@ fun ChannelListOverlay(
             listState.scrollToItem((currentIndex - 2).coerceAtLeast(0) + recentItemCount)
         }
         withFrameNanos { }
-        if (channels.isEmpty()) categoriesFocus.requestFocus()
+        if (channels.isEmpty()) categoriesFocus.requestFocusSafely()
         else runCatching { overlayFocusRequester.requestFocus() }
     }
     BackHandler(onBack = onDismiss)
@@ -120,7 +123,7 @@ fun ChannelListOverlay(
             }
         }
         FocusSafeLazyColumn(
-            fadeHeight = 0.dp,
+            fadeBackdropAt = rememberPlayerFadeBackdrop(AppColors.Canvas),
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(spacing.xs),
@@ -174,16 +177,17 @@ fun ChannelListOverlay(
                     modifier = Modifier.fillMaxWidth()
                         .heightIn(min = spacing.channelListMinTouchTarget)
                         .onPreviewKeyEvent { event ->
-                            val categoriesKey = if (layoutDirection == LayoutDirection.Rtl) {
-                                KeyEvent.KEYCODE_DPAD_RIGHT
-                            } else KeyEvent.KEYCODE_DPAD_LEFT
-                            if (event.nativeKeyEvent.keyCode == categoriesKey) {
-                                if (event.nativeKeyEvent.action == KeyEvent.ACTION_UP) {
-                                    onOverlayInteracted()
-                                    onOpenCategories()
-                                }
-                                true
-                            } else false
+                            val result = overlaySwitchKeyResult(
+                                keyCode = event.nativeKeyEvent.keyCode,
+                                action = event.nativeKeyEvent.action,
+                                repeatCount = event.nativeKeyEvent.repeatCount,
+                                switchKeyCode = categoriesKeyCode
+                            )
+                            if (result == OverlaySwitchKeyResult.Switch) {
+                                onOverlayInteracted()
+                                onOpenCategories()
+                            }
+                            result != OverlaySwitchKeyResult.Pass
                         }
                         .then(if (index == currentIndex) Modifier.focusRequester(overlayFocusRequester) else Modifier)
                         .focusProperties { if (index == 0 && recentChannels.isEmpty()) up = categoriesFocus }
@@ -194,14 +198,16 @@ fun ChannelListOverlay(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm)
                     ) {
-                        Text(
-                            (channel.number.takeIf { it > 0 } ?: index + 1).toString(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = AppColors.TextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.width(spacing.xl)
-                        )
+                        if (channel.numberVisible) {
+                            Text(
+                                (channel.displayNumber ?: index + 1).toString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = AppColors.TextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.width(spacing.xl)
+                            )
+                        }
                         Text(
                             channel.name,
                             style = MaterialTheme.typography.titleMedium,

@@ -1,5 +1,7 @@
 ﻿package com.streamvault.feature.catalog.presentation.series
 
+import com.streamvault.feature.catalog.presentation.components.LocalVodProviderLabels
+import androidx.compose.runtime.CompositionLocalProvider
 import com.streamvault.core.ui.design.BrowseColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.streamvault.feature.catalog.presentation.components.heroEdgeBleed
+import com.streamvault.core.ui.components.shell.OnTabReselected
 import com.streamvault.core.ui.components.shell.LocalTopBarContentInset
 import com.streamvault.core.ui.components.shell.LocalTopBarDownTarget
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -43,12 +46,14 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.streamvault.core.ui.design.FocusOverflowPadding
 import com.streamvault.core.ui.design.FocusSafeLazyColumn
+import com.streamvault.core.ui.design.rememberBrowseFadeBackdrop
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
 import com.streamvault.feature.catalog.presentation.components.CategoryRow
 import com.streamvault.feature.catalog.presentation.components.PinnedRowFocusKeeper
 import com.streamvault.feature.catalog.presentation.components.isVodTitleLocked
 import com.streamvault.feature.catalog.presentation.components.savedItemsCountText
-import com.streamvault.feature.catalog.presentation.components.firstUnlockedHeroTitle
+import com.streamvault.feature.catalog.presentation.components.featuredHeroTitle
+import com.streamvault.feature.catalog.presentation.components.featuredModeLabelRes
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingMenuActions
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRow
 import com.streamvault.feature.catalog.presentation.components.ContinueWatchingRemovalDialog
@@ -122,7 +127,7 @@ import com.streamvault.feature.catalog.presentation.components.rememberLibraryFi
 import com.streamvault.feature.catalog.presentation.components.rememberLibrarySortChips
 import com.streamvault.feature.catalog.presentation.components.rememberInlineLibrarySortChips
 import com.streamvault.feature.catalog.presentation.vod.vodReorderMoveDirection
-import kotlinx.coroutines.delay
+import com.streamvault.core.ui.layout.currentAppLayout
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -134,10 +139,35 @@ fun SeriesScreen(
     scaffold: CatalogScaffoldContent,
     viewModel: SeriesViewModel = hiltViewModel()
 ) {
+    // A combined source: tiles name the provider each title comes from.
+    val providerLabels by viewModel.providerLabels.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalVodProviderLabels provides providerLabels) {
+        SeriesScreenBody(
+            onSeriesClick = onSeriesClick,
+            onSeriesIdClick = onSeriesIdClick,
+            onFeaturedPlay = onFeaturedPlay,
+            onContinueWatchingPlay = onContinueWatchingPlay,
+            scaffold = scaffold,
+            viewModel = viewModel
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SeriesScreenBody(
+    onSeriesClick: (Series) -> Unit,
+    onSeriesIdClick: (Long) -> Unit,
+    onFeaturedPlay: (PlaybackHistory) -> Unit = {},
+    onContinueWatchingPlay: (PlaybackHistory) -> Unit,
+    scaffold: CatalogScaffoldContent,
+    viewModel: SeriesViewModel
+) {
     LaunchedEffect(viewModel) {
         viewModel.resetPreviewRowsForScreenEntry()
     }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isIncognito by viewModel.isIncognito.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val initialContentFocusRequester = remember { FocusRequester() }
     VodSelectedCategoryFocus(
@@ -187,10 +217,8 @@ fun SeriesScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         FocusRestoreHost(
             enabled = !uiState.isLoading && uiState.errorMessage == null,
-            onRestore = {
-                delay(100)
-                initialContentFocusRequester.requestFocusSafely(tag = "SeriesScreen", target = "Initial series content")
-            }
+            // Retried until the target composes, so a fast Back from a detail page still lands in the content.
+            restoreRequester = initialContentFocusRequester
         ) {
         scaffold(
             com.streamvault.core.navigation.AppDestination.Series,
@@ -201,6 +229,29 @@ fun SeriesScreen(
             true,
             false
         ) {
+        if (currentAppLayout().isPhone) {
+            SeriesScreenPhone(
+                uiState = uiState,
+                viewModel = viewModel,
+                isIncognito = isIncognito,
+                onSeriesClick = onSeriesClick,
+                onSeriesIdClick = onSeriesIdClick,
+                onFeaturedPlay = onFeaturedPlay,
+                onContinueWatchingPlay = onContinueWatchingPlay,
+                onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
+                onProtectedSeriesClick = { series ->
+                    pendingCategory = null
+                    pendingSeries = series
+                    showPinDialog = true
+                },
+                onProtectedCategoryClick = { category ->
+                    pendingSeries = null
+                    pendingCategory = category
+                    showPinDialog = true
+                }
+            )
+            return@scaffold
+        }
         val topInset = LocalTopBarContentInset.current
         // The floating bar's Down key needs an explicit target; it falls through when nothing carries the requester.
         val downTarget = LocalTopBarDownTarget.current
@@ -211,7 +262,7 @@ fun SeriesScreen(
         if (uiState.isReorderMode && uiState.reorderCategory != null) {
             ReorderTopBar(
                 modifier = Modifier.padding(top = topInset),
-                categoryName = uiState.reorderCategory!!.name,
+                categoryName = uiState.reorderCategory!!.oneLineLabel,
                 onSave = { viewModel.saveReorder() },
                 onCancel = { viewModel.exitCategoryReorderMode() },
                 subtitle = stringResource(R.string.series_reorder_subtitle)
@@ -274,7 +325,7 @@ fun SeriesScreen(
                 onFeaturedPlay = { history -> viewModel.playFeaturedHistory(history, onFeaturedPlay, onSeriesIdClick) },
                 onRequestContinueWatchingRemoval = { pendingContinueWatchingRemoval = it },
                 onContinueWatchingRemove = viewModel::onRemoveContinueWatching,
-                onContinueWatchingMarkWatched = viewModel::onMarkContinueWatchingWatched,
+                onContinueWatchingMarkWatched = (viewModel::onMarkContinueWatchingWatched).takeUnless { isIncognito },
                 onContinueWatchingPlay = onContinueWatchingPlay,
                 onProtectedSeriesClick = { series ->
                     pendingCategory = null
@@ -403,7 +454,7 @@ private fun SeriesVodContent(
     uiState: SeriesUiState,
     topInset: Dp,
     onContinueWatchingRemove: (PlaybackHistory) -> Unit,
-    onContinueWatchingMarkWatched: (PlaybackHistory) -> Unit,
+    onContinueWatchingMarkWatched: ((PlaybackHistory) -> Unit)?,
     onContinueWatchingPlay: (PlaybackHistory) -> Unit,
     selectedFilterType: LibraryFilterType,
     onSelectedFilterTypeChange: (LibraryFilterType) -> Unit,
@@ -497,12 +548,9 @@ private fun SeriesVodContent(
             )
         }
     }
-    // A locked title never reaches the hero: its backdrop and plot would show what the lock hides.
-    val heroSeries = remember(freshSeries, topRatedSeries, favoriteSeries, isSeriesLocked) {
-        firstUnlockedHeroTitle(listOf(freshSeries, topRatedSeries, favoriteSeries), isSeriesLocked)
-    }
-    val featuredSeries = uiState.featured?.candidate?.series?.takeUnless(isSeriesLocked)
-    val heroTitle = featuredSeries ?: heroSeries
+    // The hero is the title the configured featured mode chose, nothing else; a locked title never reaches it.
+    val featuredSeries = featuredHeroTitle(uiState.featured?.candidate?.series, isSeriesLocked)
+    val heroTitle = featuredSeries
     val hasHero = heroTitle != null
     val openProtectedCategory: (Category) -> Unit = onProtectedCategoryClick
     val browseCategoryKeys = remember(uiState.categoryKeys, uiState.providerCategories, uiState.categories, uiState.favoriteCategoryKey) {
@@ -552,6 +600,7 @@ private fun SeriesVodContent(
         uiState.unlockedCategoryIds,
         uiState.traktWatchlistConnected,
         uiState.traktWatchlistCount,
+        uiState.traktListCategories,
         uiState.traktTrendingCount,
         uiState.traktPopularCount,
         uiState.showTraktTrendingSeries,
@@ -585,6 +634,16 @@ private fun SeriesVodContent(
                         name = traktWatchlistLabel,
                         count = uiState.traktWatchlistCount,
                         onClick = { onSelectCategory(VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY) }
+                    )
+                )
+            }
+            uiState.traktListCategories.forEach { listCategory ->
+                add(
+                    VodCategoryOption(
+                        name = listCategory.name,
+                        count = listCategory.count,
+                        onClick = { onSelectCategory(listCategory.key) },
+                        key = listCategory.key.value
                     )
                 )
             }
@@ -651,6 +710,7 @@ private fun SeriesVodContent(
 
     if (shouldShowVodPreview(uiState.selectedCategory, uiState.isReorderMode)) {
         val previewListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        OnTabReselected { previewListState.animateScrollToItem(0) }
         val pinKeeper = remember { PinnedRowFocusKeeper() }
         val pinnedRowKeys = remember(pinnedCatEntries) { pinnedCatEntries.map { it.key.value } }
         val unpinnedRowKeys = remember(unpinnedCatEntries) { unpinnedCatEntries.map { it.key.value } }
@@ -662,25 +722,30 @@ private fun SeriesVodContent(
             isLoading = uiState.isLoadingPreviewRows,
             onLoadMore = onLoadMorePreviewRows
         )
+        // The page backdrop is a vertical gradient from CanvasElevated to Canvas, so a painted strip matches it and the
+        // fade needs no offscreen layer over the whole screen.
+        val fadeBackdropAt = rememberBrowseFadeBackdrop()
         FocusSafeLazyColumn(
             state = previewListState,
             modifier = Modifier.fillMaxSize(),
             // The hero reaches under the floating bar by itself; without one the rows start below it.
             contentPadding = PaddingValues(
-                top = if (hasHero) 0.dp else topInset - FocusOverflowPadding,
+                top = if (hasHero) 0.dp else (topInset - FocusOverflowPadding).coerceAtLeast(0.dp),
                 bottom = 28.dp - FocusOverflowPadding
             ),
             topClearance = topInset,
             edgeBleed = if (hasHero) heroEdgeBleed() else 0.dp,
+            fadeBackdropAt = fadeBackdropAt,
             content = pinKeeper.counting {
             heroTitle?.let { title ->
                 item(key = "hero") {
                     val shown = rememberHeroDetails(title, onResolveHero) ?: title
-                    val featured = uiState.featured?.takeIf { featuredSeries != null }
+                    val featured = uiState.featured
+                    val featuredModeLabel = featured?.mode?.let { stringResource(featuredModeLabelRes(it, series = true)) }
                     val episode = featured?.episode
                     val history = featured?.history
                     VodHero(
-                        model = shown.toVodHeroModel().withCategoryName(shown.categoryId?.let { categoryNamer(VodCategoryKey.provider(it)) }),
+                        model = shown.toVodHeroModel().withCategoryName(featuredModeLabel),
                         actionLabel = stringResource(
                             when {
                                 episode != null -> R.string.featured_up_next
@@ -743,6 +808,16 @@ private fun SeriesVodContent(
                                 )
                             )
                         }
+                        uiState.traktListCategories.forEach { listCategory ->
+                            add(
+                                VodActionChip(
+                                    key = listCategory.key.value,
+                                    label = listCategory.name,
+                                    detail = listCategory.count.takeIf { it > 0 }?.toString(),
+                                    onClick = { onSelectCategory(listCategory.key) }
+                                )
+                            )
+                        }
                         if (uiState.showTraktTrendingSeries) {
                             add(
                                 VodActionChip(
@@ -768,7 +843,7 @@ private fun SeriesVodContent(
                                 VodActionChip(
                                     key = "favorites",
                                     label = stringResource(R.string.favorites_title),
-                                    detail = savedItemsCountText(favoriteSeries.size),
+                                    detail = savedItemsCountText(uiState.categoryCounts[uiState.favoriteCategoryKey] ?: favoriteSeries.size),
                                     onClick = { onSelectCategory(uiState.favoriteCategoryKey) }
                                 )
                             )
@@ -1011,6 +1086,7 @@ private fun SeriesVodContent(
     }
 
     val modernGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    OnTabReselected { modernGridState.animateScrollToItem(0) }
     val gridToTop = rememberGridToTopScroller(modernGridState)
     InfiniteScrollEffect(
         gridState = modernGridState,
@@ -1158,7 +1234,7 @@ private fun SeriesVodContent(
                                     (uiState.selectedCategory == VodBrowseDefaults.TRAKT_TRENDING_SERIES_CATEGORY && uiState.traktTrendingFailed) ||
                                     (uiState.selectedCategory == VodBrowseDefaults.TRAKT_POPULAR_SERIES_CATEGORY && uiState.traktPopularFailed)
                                 ) R.string.trakt_discovery_load_failed else R.string.trakt_discovery_series_no_matches
-                                else -> R.string.series_no_found_subtitle
+                                else -> if (VodBrowseDefaults.traktListId(uiState.selectedCategory) != null) R.string.vod_classic_empty_category else R.string.series_no_found_subtitle
                             }
                         )
                     )
@@ -1403,6 +1479,7 @@ private fun SeriesVodClassicContent(
             uiState.parentalControlLevel,
             uiState.traktWatchlistConnected,
             uiState.traktWatchlistCount,
+            uiState.traktListCategories,
             uiState.traktTrendingCount,
             uiState.traktPopularCount,
             uiState.showTraktTrendingSeries,
@@ -1439,6 +1516,17 @@ private fun SeriesVodClassicContent(
                             count = uiState.traktWatchlistCount,
                             isSelected = selectedKey == "trakt_watchlist",
                             onClick = { onSelectCategory(VodBrowseDefaults.TRAKT_WATCHLIST_CATEGORY) }
+                        )
+                    )
+                }
+                uiState.traktListCategories.forEach { listCategory ->
+                    add(
+                        VodClassicCategoryOption(
+                            key = "category:${listCategory.key.value}",
+                            label = listCategory.name,
+                            count = listCategory.count,
+                            isSelected = selectedKey == "category:${listCategory.key.value}",
+                            onClick = { onSelectCategory(listCategory.key) }
                         )
                     )
                 }
@@ -1575,6 +1663,7 @@ private fun SeriesVodClassicContent(
             }
 
             val classicGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            OnTabReselected { classicGridState.animateScrollToItem(0) }
             InfiniteScrollEffect(
                 gridState = classicGridState,
                 enabled = uiState.vodInfiniteScroll && !uiState.isReorderMode,
@@ -1722,7 +1811,7 @@ private fun seriesLibraryLensLabel(lens: SeriesLibraryLens): String =
         SeriesLibraryLens.FRESH -> stringResource(R.string.library_lens_fresh_series)
     }
 
-private fun Series.rawSeriesIdsForNavigation(): List<Long> =
+internal fun Series.rawSeriesIdsForNavigation(): List<Long> =
     variants.map { it.rawSeriesId }.ifEmpty { listOf(selectedVariantId ?: id) }
 
 

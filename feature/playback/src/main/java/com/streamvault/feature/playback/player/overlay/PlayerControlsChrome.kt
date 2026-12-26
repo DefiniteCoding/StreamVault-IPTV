@@ -71,8 +71,10 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.SurfaceDefaults
 import androidx.tv.material3.Text
+import com.streamvault.core.ui.platform.LocalCastAvailable
 import com.streamvault.feature.playback.R
 import com.streamvault.core.ui.device.rememberIsTelevisionDevice
+import com.streamvault.feature.playback.player.rememberSupportsPictureInPicture
 import com.streamvault.core.ui.image.rememberCrossfadeImageModel
 import com.streamvault.domain.playback.isArchivePlayable
 import com.streamvault.feature.playback.player.NumericChannelInputState
@@ -123,6 +125,7 @@ fun PlayerControlsOverlay(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     playbackSpeed: Float = 1f,
     mediaTitle: String?,
@@ -222,6 +225,7 @@ fun PlayerControlsOverlay(
                 audioTrackCount = audioTrackCount,
                 videoQualityCount = videoQualityCount,
                 currentRecordingStatus = currentRecordingStatus,
+                isSingleStream = isSingleStream,
                 isMuted = isMuted,
                 playbackSpeed = playbackSpeed,
                 mediaTitle = mediaTitle,
@@ -575,6 +579,7 @@ private fun PlayerBottomBar(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     playbackSpeed: Float,
     mediaTitle: String?,
@@ -675,6 +680,7 @@ private fun PlayerBottomBar(
                         audioTrackCount = audioTrackCount,
                         videoQualityCount = videoQualityCount,
                         currentRecordingStatus = currentRecordingStatus,
+                        isSingleStream = isSingleStream,
                         isMuted = isMuted,
                         mediaTitle = mediaTitle,
                         sleepTimerUiState = sleepTimerUiState,
@@ -775,6 +781,7 @@ private fun PlayerLiveInfo(
     audioTrackCount: Int,
     videoQualityCount: Int,
     currentRecordingStatus: RecordingStatus?,
+    isSingleStream: Boolean = false,
     isMuted: Boolean,
     mediaTitle: String?,
     sleepTimerUiState: SleepTimerUiState,
@@ -813,9 +820,8 @@ private fun PlayerLiveInfo(
     showExternalPlayerAction: Boolean,
     onOpenExternalPlayer: () -> Unit
 ) {
-    // Android TV leaves the app for Home instead of shrinking it; PiP is an Android-device feature.
-    val pictureInPictureAvailable = !rememberIsTelevisionDevice()
-    val castAvailable = pictureInPictureAvailable
+    val pictureInPictureAvailable = rememberSupportsPictureInPicture()
+    val castAvailable = LocalCastAvailable.current
     val showTimeshiftControls = timeshiftUiState.available && !isCastConnected
     val appTimeFormat = LocalUiTimeFormat.current
     val timeFormat = remember(appTimeFormat) { appTimeFormat.createTimeFormat() }
@@ -868,11 +874,13 @@ private fun PlayerLiveInfo(
         if (showExternalPlayerAction) {
             add(PlayerActionSpec("external_player", stringResource(R.string.player_open_in_external_player), onOpenExternalPlayer))
         }
-        if (canRestartProgram) {
+        if (canRestartProgram && !isSingleStream) {
             add(PlayerActionSpec("restart", stringResource(R.string.player_restart), onRestartProgram))
             add(PlayerActionSpec("archive", stringResource(R.string.player_archive), onOpenArchive))
         }
-        if (currentRecordingStatus == RecordingStatus.RECORDING) {
+        if (isSingleStream) {
+            // Recording needs a provider channel.
+        } else if (currentRecordingStatus == RecordingStatus.RECORDING) {
             add(PlayerActionSpec("stop_recording", stringResource(R.string.player_stop_recording), onStopRecording))
         } else {
             add(PlayerActionSpec("record", stringResource(R.string.player_record), onStartRecording))
@@ -896,7 +904,7 @@ private fun PlayerLiveInfo(
         if (audioVideoSyncEnabled && !isCastConnected) {
             add(PlayerActionSpec("audio_video_sync", stringResource(R.string.player_av_sync_short), onOpenAudioVideoSync))
         }
-        add(PlayerActionSpec("split_screen", stringResource(R.string.multiview_nav), onOpenSplitScreen))
+        if (!isSingleStream) add(PlayerActionSpec("split_screen", stringResource(R.string.multiview_nav), onOpenSplitScreen))
     }
 
     Row(verticalAlignment = Alignment.Top) {
@@ -1074,8 +1082,8 @@ private fun PlayerVodInfo(
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val isTelevisionDevice = rememberIsTelevisionDevice()
-    val pictureInPictureAvailable = !isTelevisionDevice
-    val castAvailable = !isTelevisionDevice
+    val pictureInPictureAvailable = rememberSupportsPictureInPicture()
+    val castAvailable = LocalCastAvailable.current
     val compactControls = screenWidth < 700.dp
     val tabletControls = !isTelevisionDevice && screenWidth >= 700.dp && screenWidth < 1280.dp
     val transportButtonSize = when {
